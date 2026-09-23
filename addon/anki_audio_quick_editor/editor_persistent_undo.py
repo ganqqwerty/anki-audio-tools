@@ -131,12 +131,12 @@ def record_standard_persistent_undo(
     old_state: AudioEditState | None,
     new_state: AudioEditState,
     status_summary: str,
-) -> None:
+) -> int | None:
     """Append a persistent undo row for a standard editor render."""
     note_id = getattr(getattr(editor, "note", None), "id", None)
     if note_id is None:
         logger.debug("persistent undo record skipped reason=no_note_id field_index=%s", field_index)
-        return
+        return None
     media_dir = Path(editor.mw.col.media.dir())
     old_path = existing_media_file_path(media_dir, old_filename)
     new_path = existing_media_file_path(media_dir, new_filename)
@@ -150,7 +150,7 @@ def record_standard_persistent_undo(
             old_filename,
             new_filename,
         )
-        return
+        return None
     old_fingerprint = media_fingerprint(old_path)
     new_fingerprint = media_fingerprint(new_path)
     operation_id = repository_for_editor(editor).append_operation(
@@ -181,6 +181,7 @@ def record_standard_persistent_undo(
         old_filename,
         new_filename,
     )
+    return operation_id
 
 
 def restore_persistent_undo(editor: Any, session: EditorSession, deps: PersistentUndoDeps) -> bool:
@@ -224,11 +225,10 @@ def restore_persistent_undo_steps(editor: Any, session: EditorSession, steps: in
     state = audio_edit_state_from_json(operation.old_state_json) or AudioEditState(operation.old_filename)
     entry = UndoEntry(state, operation.old_filename, status_summary=operation.status_summary)
     session.pending_editor_intent = None
+    repository_for_editor(editor).set_undone(
+        [item.id for item in operations[:steps]], undone_at_ms=_now_ms(),
+    )
     editor.note.fields[field_index] = restored_html
-    repository = repository_for_editor(editor)
-    undone_at_ms = _now_ms()
-    for restored_operation in operations[:steps]:
-        repository.mark_undone(restored_operation.id, undone_at_ms=undone_at_ms)
     session.state = state
     session.current_filename = operation.old_filename
     session.field_index = field_index
@@ -363,3 +363,18 @@ def _media_matches(path: Path, sha256: str, size: int) -> bool:
 
 def _now_ms() -> int:
     return int(time.time() * 1000)
+
+
+class HistoryJournalError(RuntimeError):
+    """The requested history traversal could not be committed."""
+
+
+def update_history_journal(editor: Any, entries: list[UndoEntry], *, undo: bool) -> None:
+    """Commit journal changes before changing fields or memory stacks."""
+    operation_ids = [entry.persistent_operation_id for entry in entries if entry.persistent_operation_id is not None]
+    if operation_ids:
+        try:
+            repository_for_editor(editor).set_undone(operation_ids, undone_at_ms=_now_ms() if undo else None)
+        except (PersistentHistoryUnavailableError, OSError) as exc:
+            logger.warning("Could not commit audio history traversal", exc_info=True)
+            raise HistoryJournalError(str(exc)) from exc

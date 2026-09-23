@@ -376,3 +376,8 @@ in the test name. Rule 36 uses that declaration to require
 drivers. If a transform changes the addressable signal itself, first add an
 independent transform-aware reference/model; do not weaken the oracle or infer
 the verdict from application state.
+
+
+**TEST-FIX-1:** `tests/test_editor_history_journal.py` covers memory Undo/Redo followed by session reset, transactional history jumps, and journal failures. `tests/test_trigger_sequence_recovery.py` covers ordered rules, manual source changes, partial failure, live-generation suppression, and orphan checkpoint recovery. It also starts a fresh Python process to verify that persisted jobs do not inherit live reservations. Recording tests check cleanup after current and late analysis failures.
+
+**TEST-FIX-2:** `e2e/test_processing_format_regressions.py` checks real encoder output for high-rate conversion and preset no-op/format handling. The persistent Undo workflow includes two edits, memory Undo, and reopening. `e2e/test_editor_audible_learner_handoff_workflow.py` captures real WebView PCM and uses the independent addressable-audio oracle to detect surviving repeat timers after Play yours.

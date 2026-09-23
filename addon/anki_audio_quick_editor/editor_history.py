@@ -11,6 +11,10 @@ from .editor_history_settings import (
     normalize_editor_history_size,
 )
 from .editor_history_snapshot import HistorySnapshot, history_snapshot_for_field
+from .editor_persistent_undo import (
+    HistoryJournalError,
+    update_history_journal,
+)
 from .editor_reload_status import reload_editor_with_pending_status
 from .editor_session import EditorSession
 from .editor_status import (
@@ -71,7 +75,7 @@ def undo(editor: Any, deps: HistoryDeps) -> None:
     if deps.is_busy(session):
         deps.eval_status(editor, deps.still_processing_message, kind="processing")
         return
-    previous = session.undo_history.pop()
+    previous = session.undo_history.entries[-1] if session.undo_history.entries else None
     if previous is None:
         if deps.restore_persistent_undo(editor, session):
             sync_history_availability(editor, session, deps)
@@ -79,6 +83,9 @@ def undo(editor: Any, deps: HistoryDeps) -> None:
             return
         deps.eval_status(editor, t("editor.status.nothing_to_undo"))
         return
+    if not _commit_journal(editor, [previous], True, deps):
+        return
+    session.undo_history.pop()
     deps.restore_history_entry(
         editor,
         session,
@@ -94,10 +101,13 @@ def redo(editor: Any, deps: HistoryDeps) -> None:
     if deps.is_busy(session):
         deps.eval_status(editor, deps.still_processing_message, kind="processing")
         return
-    next_entry = session.redo_history.pop()
+    next_entry = session.redo_history.entries[-1] if session.redo_history.entries else None
     if next_entry is None:
         deps.eval_status(editor, t("editor.status.nothing_to_redo"))
         return
+    if not _commit_journal(editor, [next_entry], False, deps):
+        return
+    session.redo_history.pop()
     deps.restore_history_entry(
         editor,
         session,
@@ -123,7 +133,11 @@ def history_jump(editor: Any, payload: Any, deps: HistoryDeps) -> None:
             return
         deps.eval_status(editor, t("editor.status.history_selection_unavailable"))
         return
+    if not _commit_journal(editor, entries, direction == "undo", deps):
+        return
+    stack = session.undo_history if direction == "undo" else session.redo_history
     for entry in entries:
+        stack.pop()
         deps.restore_history_entry(
             editor,
             session,
@@ -170,13 +184,16 @@ def _history_jump_entries(
     stack = session.undo_history if direction == "undo" else session.redo_history
     if len(stack.entries) < steps:
         return None
-    entries: list[UndoEntry] = []
-    for _index in range(steps):
-        entry = stack.pop()
-        if entry is None:
-            return None
-        entries.append(entry)
-    return entries
+    return list(reversed(stack.entries[-steps:]))
+
+
+def _commit_journal(editor: Any, entries: list[UndoEntry], undo: bool, deps: HistoryDeps) -> bool:
+    try:
+        update_history_journal(editor, entries, undo=undo)
+    except (HistoryJournalError, OSError) as exc:
+        deps.eval_status(editor, str(exc), kind="error")
+        return False
+    return True
 
 
 def restore_history_entry(
@@ -203,12 +220,14 @@ def restore_history_entry(
             current_state,
             current_filename,
             status_summary=session.status_summary,
+            persistent_operation_id=entry.persistent_operation_id,
         )
     else:
         session.undo_history.push(
             current_state,
             current_filename,
             status_summary=session.status_summary,
+            persistent_operation_id=entry.persistent_operation_id,
         )
     session.state = entry.state
     session.current_filename = entry.filename

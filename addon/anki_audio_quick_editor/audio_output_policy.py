@@ -217,7 +217,7 @@ def _resolve_output_format(
 
 
 def _codec_args(output_format: str, metadata: AudioSourceMetadata) -> tuple[str, ...]:
-    sample_args = _sample_args(metadata)
+    sample_args = _sample_args(metadata, output_format)
     if output_format == "mp3":
         return *_mp3_args(metadata), *sample_args
     if output_format in {"m4a", "aac"}:
@@ -241,10 +241,14 @@ def _mp3_args(metadata: AudioSourceMetadata) -> tuple[str, ...]:
     return FFMPEG_AUDIO_CODEC_ARG, "libmp3lame", "-b:a", _bitrate(metadata, "128k")
 
 
-def _sample_args(metadata: AudioSourceMetadata) -> tuple[str, ...]:
+def _sample_args(metadata: AudioSourceMetadata, output_format: str) -> tuple[str, ...]:
     args: list[str] = []
     if metadata.sample_rate is not None and metadata.sample_rate > 0:
-        args.extend(("-ar", str(metadata.sample_rate)))
+        sample_rate = metadata.sample_rate
+        if output_format == "mp3":
+            supported = (8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000)
+            sample_rate = min(supported, key=lambda rate: (abs(rate - sample_rate), rate))
+        args.extend(("-ar", str(sample_rate)))
     if metadata.channels is not None and metadata.channels > 0:
         args.extend(("-ac", str(metadata.channels)))
     return tuple(args)

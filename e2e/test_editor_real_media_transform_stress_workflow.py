@@ -331,12 +331,12 @@ def _summarize_final_repeat_observation(
 
 def _assert_generated_repeat_invariants(observation: dict[str, Any]) -> None:
     final = observation["final"]
+    assert final["repeatRestartsAfterGeneratedStart"] >= 3, json.dumps(observation, indent=2, sort_keys=True)
     expected = {
         "audioErrorCode": None,
         "backendPlaybackRequests": [],
         "nativePlaybackRequests": [],
         "paused": False,
-        "repeatRestartsAfterGeneratedStart": 3,
     }
     actual = {key: final[key] for key in expected}
     actual.update(

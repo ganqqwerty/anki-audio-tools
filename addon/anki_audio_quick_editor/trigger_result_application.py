@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from typing import Any
 
 from .batch_operation_types import BatchNoteResult
@@ -15,7 +16,13 @@ from .trigger_jobs import (
     TriggerJob,
     trigger_source_filename,
 )
-from .trigger_state import TriggerStateStore, mark_failed, mark_succeeded
+from .trigger_state import (
+    TriggerStateStore,
+    is_latest,
+    mark_failed,
+    mark_succeeded,
+    trigger_state_lock,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -29,10 +36,21 @@ def apply_trigger_result(
     note = col.get_note(result.note_id)
     if _note_source_filename(note, job.rule.source_field) != job.input_filename:
         return TriggerExecutionResult(stale_trigger_result(job))
-    conflict = _apply_result_fields(note, result)
-    if conflict is not None:
-        return TriggerExecutionResult(conflict)
-    changes = col.update_note(note)
+    with trigger_state_lock:
+        store = TriggerStateStore.load(job.state_path)
+        entry = store.get(job.state_key)
+        if not is_latest(entry, job.generation_token):
+            return TriggerExecutionResult(stale_trigger_result(job))
+        assert entry is not None
+        conflict = _apply_result_fields(note, result)
+        if conflict is not None:
+            return TriggerExecutionResult(conflict)
+        updates = result.field_updates
+        if updates is None and result.target_field is not None and result.target_html is not None:
+            updates = {result.target_field: result.target_html}
+        store.set(job.state_key, replace(entry, input_filename=job.input_filename, pending_field_updates=updates, pending_output_filename=result.written_filename))
+        store.save()
+        changes = col.update_note(note)
     return TriggerExecutionResult(result, changes)
 
 
@@ -55,9 +73,21 @@ def _apply_result_fields(note: Any, result: BatchNoteResult) -> BatchNoteResult 
     return None
 
 
-def complete_trigger_job(job: TriggerJob, result: BatchNoteResult) -> None:
+def complete_trigger_job(
+    job: TriggerJob, result: BatchNoteResult, *,
+    source_changes: dict[str, tuple[str | None, str]] | None = None,
+) -> None:
     """Persist latest trigger completion status."""
+    with trigger_state_lock:
+        _complete_trigger_job(job, result, source_changes or {})
+
+
+def _complete_trigger_job(
+    job: TriggerJob, result: BatchNoteResult, source_changes: dict[str, tuple[str | None, str]],
+) -> None:
     store = TriggerStateStore.load(job.state_path)
+    if not is_latest(store.get(job.state_key), job.generation_token):
+        return
     if result.written or is_handled_trigger_skip(result):
         mark_succeeded(
             store,
@@ -66,9 +96,20 @@ def complete_trigger_job(job: TriggerJob, result: BatchNoteResult) -> None:
             _handled_source_filename(job, result),
             result.written_filename,
         )
-    elif not is_stale_trigger_completion(result):
+    else:
         mark_failed(store, job.state_key, job.generation_token, result.message)
+    _normalize_sequence_sources(store, job.note_id, source_changes)
     store.save()
+
+
+def _normalize_sequence_sources(
+    store: TriggerStateStore, note_id: int, changes: dict[str, tuple[str | None, str]],
+) -> None:
+    for key, entry in tuple(store.entries.items()):
+        change = changes.get(key.source_field)
+        if (key.note_id == note_id and entry.status == "succeeded" and change is not None
+                and entry.last_handled_field_filename == change[0]):
+            store.set(key, replace(entry, last_handled_field_filename=change[1]))
 
 
 def publish_trigger_changes(mw: Any, changes: Any) -> None:

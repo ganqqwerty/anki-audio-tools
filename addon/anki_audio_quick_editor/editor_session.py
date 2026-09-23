@@ -175,6 +175,7 @@ class EditorSession:
         new_source_mtime: int | None = None,
         backend_source_mtime_ns: int | None = None,
         clear_visualization: bool = False,
+        persistent_operation_id: int | None = None,
     ) -> bool:
         """Apply a completed edit result.
 
@@ -182,7 +183,7 @@ class EditorSession:
         playback-clear-on-processing (X1), and post-edit generation bump (X6).
         Returns whether graph needs redraw.
         """
-        self.undo_history.push(self.state, self.current_filename, self.status_summary)
+        self.undo_history.push(self.state, self.current_filename, self.status_summary, persistent_operation_id)
         self.redo_history.clear()
         self.state = new_state
         self.current_filename = new_filename

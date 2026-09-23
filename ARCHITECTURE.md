@@ -208,3 +208,14 @@ The enforced rules are located in [`tests/test_architecture/`](tests/test_archit
 - Broad exception handlers must stay in the function-qualified architecture allowlist with a reason.
 
 When a boundary becomes important enough to explain, make it executable in tests first. This keeps the documentation focused on the principle and the test suite responsible for the exact rule.
+
+
+### Reviewed bug fixes: history, triggers, and recording ownership
+
+**ARCH-FIX-1:** In-memory history entries carry the optional persistent operation ID. Undo, Redo, and history jumps update those journal rows in one transaction before changing the field. A failed journal write leaves both memory stacks intact. The editor adapter keeps SQLite details outside the history coordinator.
+
+**ARCH-FIX-2:** Trigger scheduling reserves process-local generation tokens and submits one ordered collection task per note event. `trigger_sequence.py` passes only applied predecessor outputs to later rules. It updates handled-source names for successful rules while preserving each rule's output name. Manual source and target changes still fail the existing conflict guards.
+
+**ARCH-FIX-3:** A saved `running` flag does not prove that a worker exists. Scheduling checks process-local liveness. Before applying a trigger output, the worker saves its intended field updates. `trigger_recovery.py` reconciles an abandoned checkpoint only when every intended field matches the current note. The state lock protects read-modify-write operations; a temporary file and atomic replace protect sidecar writes.
+
+**ARCH-FIX-4:** RecorderService removes unpublished capture and analysis files on cancellation or failure. Late worker callbacks retry cleanup. Published paths remain protected after the editor releases its take. Playback practice binds to a source identity, and a fresh learner playback request cancels the prior practice program and its timers.

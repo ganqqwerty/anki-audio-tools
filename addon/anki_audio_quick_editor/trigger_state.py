@@ -7,8 +7,12 @@ import json
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import RLock
 from typing import Literal
 from uuid import uuid4
+
+trigger_state_lock = RLock()
+_live_tokens: set[tuple[Path, TriggerStateKey, str]] = set()
 
 TriggerProcessingStatus = Literal["idle", "running", "succeeded", "failed"]
 
@@ -34,6 +38,8 @@ class TriggerStateEntry:
     last_successful_output_filename: str | None
     updated_at: str
     last_error: str | None
+    pending_field_updates: dict[str, str] | None = None
+    pending_output_filename: str | None = None
 
 
 class TriggerStateStore:
@@ -72,7 +78,12 @@ class TriggerStateStore:
                 key=lambda item: _key_to_storage(item[0]),
             )
         }
-        self.path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
+        temporary = self.path.with_name(f".{self.path.name}.{uuid4().hex}.tmp")
+        try:
+            temporary.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
+            temporary.replace(self.path)
+        finally:
+            temporary.unlink(missing_ok=True)
 
     def get(self, key: TriggerStateKey) -> TriggerStateEntry | None:
         """Return the entry for ``key`` when present."""
@@ -94,6 +105,8 @@ def should_schedule(
     entry: TriggerStateEntry | None,
     filename: str,
     fingerprint: str,
+    *,
+    live: bool = False,
 ) -> bool:
     """Return whether a matching trigger should schedule work."""
     if entry is None:
@@ -101,7 +114,7 @@ def should_schedule(
     if entry.action_fingerprint != fingerprint:
         return True
     if entry.status == "running":
-        return entry.input_filename != filename
+        return not live or entry.input_filename != filename
     if entry.status == "succeeded":
         return entry.last_handled_field_filename != filename
     return True
@@ -232,6 +245,8 @@ def _entry_from_raw(raw: object) -> TriggerStateEntry | None:
         last_successful_output_filename=_optional_str(raw.get("last_successful_output_filename")),
         updated_at=str(raw.get("updated_at", "")),
         last_error=_optional_str(raw.get("last_error")),
+        pending_field_updates=_field_updates(raw.get("pending_field_updates")),
+        pending_output_filename=_optional_str(raw.get("pending_output_filename")),
     )
 
 
@@ -241,3 +256,27 @@ def _optional_str(value: object) -> str | None:
 
 def _now_iso() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def _field_updates(raw: object) -> dict[str, str] | None:
+    if isinstance(raw, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in raw.items()):
+        return raw
+    return None
+
+
+def reserve_trigger(path: Path, key: TriggerStateKey, token: str) -> None:
+    """Reserve a generation before submitting its background task."""
+    with trigger_state_lock:
+        _live_tokens.add((path.resolve(), key, token))
+
+
+def release_trigger(path: Path, key: TriggerStateKey, token: str) -> None:
+    """Release only the completed generation, retaining its replacement."""
+    with trigger_state_lock:
+        _live_tokens.discard((path.resolve(), key, token))
+
+
+def is_live_trigger(path: Path, key: TriggerStateKey, token: str | None) -> bool:
+    """Return process-local liveness; persisted running state is not enough."""
+    with trigger_state_lock:
+        return token is not None and (path.resolve(), key, token) in _live_tokens

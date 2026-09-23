@@ -32,7 +32,7 @@ def learner_recording_analysis_finished(
     take = deps.recorder_service.finish_analysis(attempt_id, media, payload)
     session = deps.sessions.get(editor)
     if take is None or session is None or session.editor_session_id != take.origin.editor_session_id:
-        _cleanup_unpublished(media, session)
+        deps.recorder_service.cleanup_unpublished(media)
         return
     session.learner_take = take
     session.recorder = RecorderProjection()
@@ -47,8 +47,12 @@ def fail_learner_recording(
     attempt_id: RecordingAttemptId,
     message: str,
     deps: RecordingDeps,
+    *,
+    media: FinalizedMedia | None = None,
 ) -> None:
     """Fail only the current attempt and suppress every later callback."""
+    if media is not None:
+        deps.recorder_service.cleanup_unpublished(media)
     attempt = deps.recorder_service.active_attempt
     if attempt is None or attempt.attempt_id != attempt_id:
         return
@@ -61,13 +65,3 @@ def fail_learner_recording(
     deps.set_busy_for_field(editor, attempt.target.field_index, False)
     eval_learner_recording_state(editor, session.recorder, session.learner_take)
     deps.eval_status(editor, coded_error(AQE_RECORDING_FAILED, message), kind="error")
-
-
-def _cleanup_unpublished(finalized_media: FinalizedMedia, session: Any | None) -> None:
-    take = session.learner_take if session is not None else None
-    if take is not None and take.finalized_media.path.resolve() == finalized_media.path.resolve():
-        return
-    try:
-        finalized_media.path.unlink(missing_ok=True)
-    except OSError:
-        pass

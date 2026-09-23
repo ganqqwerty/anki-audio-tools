@@ -196,17 +196,21 @@ class PersistentHistoryRepository:
 
     def mark_undone(self, operation_id: int, *, undone_at_ms: int) -> None:
         """Mark an operation as undone."""
-        self._migrate()
-        with closing(self._connect()) as connection, connection:
-            connection.execute(
-                """
-                    update persistent_undo_operations
-                    set undone_at_ms = ?
-                    where id = ?
-                    """,
-                (undone_at_ms, operation_id),
-            )
+        self.set_undone([operation_id], undone_at_ms=undone_at_ms)
         logger.debug("persistent undo marked undone id=%s undone_at_ms=%s", operation_id, undone_at_ms)
+
+    def set_undone(self, operation_ids: list[int], *, undone_at_ms: int | None) -> None:
+        """Update a whole history traversal in one transaction, including redo."""
+        sqlite = _require_sqlite()
+        try:
+            self._migrate()
+            with closing(self._connect()) as connection, connection:
+                connection.executemany(
+                    "update persistent_undo_operations set undone_at_ms = ? where id = ?",
+                    [(undone_at_ms, operation_id) for operation_id in operation_ids],
+                )
+        except sqlite.Error as exc:
+            raise PersistentHistoryUnavailableError("Could not update the audio undo journal.") from exc
 
     def mark_expired(self, operation_id: int, *, expired_at_ms: int) -> None:
         """Mark an operation as unavailable due to retention pruning."""

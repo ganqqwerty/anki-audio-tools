@@ -25,15 +25,16 @@ function playbackSnapshotFor(
 ): PlaybackSnapshot {
   const s = readFieldState(ord);
   const transport = readHtmlAudioTransportSnapshot(ord);
+  const isTarget = "source" in transport.session && transport.session.source?.kind === "source";
   const programPlaybackState = editorPracticePlaybackState(ord);
   const playbackState = programPlaybackState !== "stopped"
     ? programPlaybackState
-    : transport.session.kind === "paused"
+    : isTarget && transport.session.kind === "paused"
     ? "paused"
-    : transport.active ? "playing" : "stopped";
+    : isTarget && transport.active ? "playing" : "stopped";
   return {
     anchorMs: s.cursor.anchorMs,
-    currentProgressMs: transport.active || transport.session.kind === "paused"
+    currentProgressMs: isTarget && (transport.active || transport.session.kind === "paused")
       ? readHtmlAudioTransportPosition(ord)
       : s.cursor.progressMs,
     cursorMs: s.cursor.ms,

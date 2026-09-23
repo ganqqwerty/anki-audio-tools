@@ -225,8 +225,9 @@ def replace_current_field_after_render(
     )
     old_state = session.state if session else None
     status_summary = session.processing.next_status_summary if session else ""
+    persistent_operation_id = None
     try:
-        deps.record_standard_persistent_undo(
+        persistent_operation_id = deps.record_standard_persistent_undo(
             editor,
             field_index=field_index,
             old_field_html=old_field_html,
@@ -253,6 +254,7 @@ def replace_current_field_after_render(
         saved_name,
         updated_state,
         backend_source_mtime_ns=saved_mtime_ns,
+        persistent_operation_id=persistent_operation_id,
     )
     deps.request_playback_after_edit(
         editor,
@@ -301,6 +303,7 @@ def _replace_standard_render_session_state(
     updated_state: AudioEditState,
     *,
     backend_source_mtime_ns: int | None = None,
+    persistent_operation_id: int | None = None,
 ) -> bool:
     if session is None:
         return False
@@ -310,6 +313,7 @@ def _replace_standard_render_session_state(
         saved_name,
         session.processing.next_status_summary or session.status_summary,
         backend_source_mtime_ns=backend_source_mtime_ns,
+        persistent_operation_id=persistent_operation_id,
     )
 
 

@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from anki_audio_quick_editor.audio_recording import AudioRecordingError, RecordingResult
 from anki_audio_quick_editor.audio_state import AudioProcessingConfig
 from anki_audio_quick_editor.editor_recording import (
@@ -152,7 +154,10 @@ def test_stop_learner_recording_analysis_failure_sets_failed_state(
 ) -> None:
     editor, session, source_path = _editor_with_target(tmp_path)
 
+    analyzed: list[Path] = []
+
     def analyzer(_media_path: Path, _config: AudioProcessingConfig) -> Any:
+        analyzed.append(_media_path)
         raise AudioProcessingError("analysis failed")
 
     deps = _deps(editor, session, source_path, analyzer=analyzer)
@@ -162,6 +167,9 @@ def test_stop_learner_recording_analysis_failure_sets_failed_state(
 
     assert session.recorder.status == "failed"
     assert session.recorder.failure_message == "analysis failed"
+    assert analyzed
+    assert not analyzed[0].exists()
+    assert source_path.is_file()
     assert not any("__aqeSetLearnerVisualizer" in call for call in editor.web.eval_calls)
 
 
@@ -192,7 +200,8 @@ def test_stop_learner_recording_ignores_stale_completion(tmp_path: Path) -> None
     assert not any("__aqeSetLearnerVisualizer" in call for call in editor.web.eval_calls)
 
 
-def test_late_analysis_cannot_publish_and_cleans_unpublished_media(tmp_path: Path) -> None:
+@pytest.mark.parametrize("analysis_fails", [False, True])
+def test_late_analysis_cannot_publish_and_cleans_unpublished_media(tmp_path: Path, analysis_fails: bool) -> None:
     editor, session, source_path = _editor_with_target(tmp_path)
     callbacks: list[Any] = []
 
@@ -205,6 +214,10 @@ def test_late_analysis_cannot_publish_and_cleans_unpublished_media(tmp_path: Pat
             pass
 
     deps = _deps(editor, session, source_path)
+    if analysis_fails:
+        def fail_analysis(*_args):
+            raise AudioProcessingError("late analysis failed")
+        deps.analyze_prosody_cached = fail_analysis
     deps.threading = type("Threading", (), {"Thread": DeferredThread})
 
     record_learner_voice(editor, deps)

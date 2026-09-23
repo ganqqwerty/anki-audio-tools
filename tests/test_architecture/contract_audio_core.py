@@ -64,6 +64,7 @@ AUDIO_CORE_CONTRACTS: dict[str, ModuleContract] = {
             "audio_operations",
             "audio_processing_presets",
             "audio_state",
+            "errors",
         ),
         allowed_side_effects=(SideEffect.TEMP_FILESYSTEM_CLEANUP,),
     ),

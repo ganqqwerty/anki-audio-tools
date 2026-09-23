@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from e2e.editor_note_helpers import (
     ADDON_NUMERIC_ID,
     _basic_audio_note,
@@ -129,3 +131,42 @@ def _reset_persistent_undo_db(anki_mw) -> None:
 def _persistent_undo_db_path(anki_mw) -> Path:
     addon_dir = Path(anki_mw.addonManager.addonsFolder(ADDON_NUMERIC_ID))
     return addon_dir / "user_files" / "persistent_undo.sqlite3"
+
+
+@pytest.mark.parametrize("continuation", ["undo", "redo", "new_edit"])
+def test_memory_undo_then_reopen_restores_original_audio(anki_mw, ffmpeg_config, continuation) -> None:
+    _reset_persistent_undo_db(anki_mw)
+    media_dir = Path(anki_mw.col.media.dir())
+    source = media_dir / "memory_persistent_chain.wav"
+    generate_tone(ffmpeg_config, source, duration_s=1.2)
+    note = _basic_audio_note(anki_mw, source.name)
+    _configure_ffmpeg(anki_mw, ffmpeg_config)
+    editor, parent = _open_editor(anki_mw, note)
+    try:
+        first = _click_and_wait_for_new_file(editor, note, media_dir, "aqe:faster", source.name)
+        second = _click_and_wait_for_new_file(editor, note, media_dir, "aqe:faster", first)
+        _wait_for_history_button(editor, "aqe:undo", disabled=False)
+        click_selector(editor.web, _button_selector("aqe:undo"))
+        wait_for_condition(lambda: _sound_filename(note.fields[0]) == first, timeout=5.0)
+        if continuation == "redo":
+            _wait_for_history_button(editor, "aqe:redo", disabled=False)
+            click_selector(editor.web, _button_selector("aqe:redo"))
+            wait_for_condition(lambda: _sound_filename(note.fields[0]) == second, timeout=5.0)
+        elif continuation == "new_edit":
+            _click_and_wait_for_new_file(editor, note, media_dir, "aqe:slower", first)
+            _wait_for_history_button(editor, "aqe:undo", disabled=False)
+            click_selector(editor.web, _button_selector("aqe:undo"))
+            wait_for_condition(lambda: _sound_filename(note.fields[0]) == first, timeout=5.0)
+    finally:
+        editor.set_note(None)
+        parent.close()
+    reopened, parent = _open_editor(anki_mw, note)
+    try:
+        _wait_for_history_button(reopened, "aqe:undo", disabled=False)
+        click_selector(reopened.web, _button_selector("aqe:undo"))
+        expected = first if continuation == "redo" else source.name
+        wait_for_condition(lambda: _sound_filename(note.fields[0]) == expected, timeout=5.0)
+        assert all((media_dir / filename).is_file() for filename in (source.name, first, second))
+    finally:
+        reopened.set_note(None)
+        parent.close()

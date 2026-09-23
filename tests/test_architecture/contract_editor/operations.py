@@ -86,6 +86,7 @@ EDITOR_OPERATION_CONTRACTS: dict[str, ModuleContract] = {
         layer=Layer.UI_ADAPTER,
         allowed_addon_deps=(
             "editor_edit_history",
+            "editor_persistent_undo",
             "editor_reload_status",
             "editor_session",
             "editor_status",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, Callable, Protocol
@@ -14,6 +15,7 @@ from .model import (
     CaptureCompleted,
     CaptureSpec,
     FinalizedMedia,
+    Finalizing,
     Idle,
     LearnerTake,
     LearnerTakeId,
@@ -32,6 +34,8 @@ from .model import (
     state_owns_handle,
 )
 from .validation import RecorderViolation, validate_recorder_state
+
+logger = logging.getLogger(__name__)
 
 
 class RecorderServiceBusyError(RuntimeError):
@@ -67,6 +71,7 @@ class RecorderService:
         self._next_take_id = 0
         self._capture_terminal_attempts: set[RecordingAttemptId] = set()
         self._takes: dict[int, LearnerTake] = {}
+        self._published_paths: set[Path] = set()
 
     @property
     def active_attempt(self) -> RecordingAttempt | None:
@@ -189,6 +194,7 @@ class RecorderService:
             analysis_payload=payload,
         )
         self._takes[attempt.target.editor_session_id] = take
+        self._published_paths.add(published_media.path.resolve())
         self.state = next_state
         self._assert_valid()
         return take
@@ -197,8 +203,10 @@ class RecorderService:
         next_state = reduce_recorder(self.state, RecorderFailure(attempt_id, message)).state
         if next_state == self.state:
             return False
+        previous = self.state
         self.state = next_state
         self._cancel_controller("dispose")
+        self._cleanup_terminal_media(previous)
         self._assert_valid()
         return True
 
@@ -206,10 +214,36 @@ class RecorderService:
         attempt = self.active_attempt
         if attempt is None or attempt.target.editor_session_id != editor_session_id:
             return False
+        previous = self.state
         self.state = reduce_recorder(self.state, CancelRequested(reason)).state
         self._cancel_controller(reason)
+        self._cleanup_terminal_media(previous)
         self._assert_valid()
         return True
+
+    def cleanup_unpublished(self, media: FinalizedMedia) -> None:
+        """Remove an abandoned output, retaining every published learner take."""
+        if media.ownership == "published_media":
+            return
+        self._cleanup_path(media.path)
+
+    def _cleanup_path(self, path: Path) -> None:
+        if path.resolve() in self._published_paths:
+            return
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            logger.warning("Could not remove unpublished recording %s", path, exc_info=True)
+
+    def _cleanup_terminal_media(self, state: RecorderState) -> None:
+        if isinstance(state, Analyzing):
+            self.cleanup_unpublished(state.media)
+        elif isinstance(state, Finalizing):
+            target_path = state.attempt.capture.output_path.parent / state.attempt.target.source_filename
+            if state.capture_path.resolve() != target_path.resolve():
+                self._cleanup_path(state.capture_path)
+            if state.capture_path != state.attempt.capture.output_path:
+                self._cleanup_path(state.attempt.capture.output_path)
 
     def clear_owner(self, editor_session_id: int, reason: str) -> None:
         self.cancel_if_owner(editor_session_id, reason)

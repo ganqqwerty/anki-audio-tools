@@ -27,6 +27,7 @@ from .audio_processing_presets import (
     AudioProcessingPresetStep,
 )
 from .audio_state import AudioEditState, AudioProcessingConfig
+from .errors import AudioAlreadyCompactError
 
 
 class AudioOutputNameFactory(Protocol):
@@ -170,6 +171,7 @@ def _run_transform_step(
             effective_config,
             adapters,
         )
+    effective_config = replace(effective_config, output_format="source")
     desired_name = _step_output_name(step.operation, source_filename, current_filename, adapters)
     output_path = adapters.temp_output_path(desired_name)
     completed = False
@@ -192,6 +194,14 @@ def _run_transform_step(
                 artifact_root,
             )
         completed = True
+    except AudioAlreadyCompactError as exc:
+        if step.operation != OP_REDUCE_SIZE:
+            raise
+        return _StepOutput(
+            result=ProcessingPresetStepResult(step.id, step.operation, "skipped", str(exc)),
+            output_path=None,
+            output_name=None,
+        )
     finally:
         if not completed:
             _remove_temp_parent(output_path)

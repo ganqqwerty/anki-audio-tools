@@ -4,6 +4,7 @@ import { visualizerForOrd } from "./dom-selectors.js";
 import {
   dispatchHtmlAudioSessionEvent,
   readHtmlAudioSessionState,
+  readHtmlAudioTransportSourceIdentity,
   setHtmlAudioTransportFailureSink,
   setHtmlAudioTransportPassCompletedSink,
   stopAndQuiesceHtmlAudioTransport,
@@ -41,16 +42,21 @@ import { selectionForVisualizer } from "./selection-controller.js";
 import { getSplitButtonState } from "./split-button-state.js";
 import { readRepeatPauseSecondsRuntime } from "./visualizer-runtime-state.js";
 
+let practiceSource: ReturnType<typeof readHtmlAudioTransportSourceIdentity> = null;
+
 const practiceRuntime = new PracticeRuntime({
   complete: (runId) => clearPracticeRecording(runId),
   fail: (runId, command) => {
     clearPracticeRecording(runId);
     logPracticeFailure(runId, command.reason);
   },
-  requestPlay: (_runId, pass) => dispatchHtmlAudioSessionEvent(pass.ord, {
-    request: requestForPass(pass),
-    type: "StartRequested",
-  }),
+  requestPlay: (runId, pass) => {
+    if (!practiceSource || readHtmlAudioTransportSourceIdentity(pass.ord) !== practiceSource) {
+      practiceRuntime.dispatch(runId, { type: "Cancelled" });
+      return;
+    }
+    dispatchHtmlAudioSessionEvent(pass.ord, { request: requestForPass(pass), type: "StartRequested" });
+  },
   projectSelection: projectPracticeSelection,
   projectWait,
   startRecording: (runId, spec) => startPracticeRecording(
@@ -67,6 +73,7 @@ const practiceRuntime = new PracticeRuntime({
 
 export function initializeEditorPracticeRuntime(): void {
   practiceRuntime.dispose();
+  practiceSource = null;
   clearPracticeRecording();
   setHtmlAudioTransportFailureSink(receiveEditorTransportFailure);
   setHtmlAudioTransportPassCompletedSink(handleTransportPassCompleted);
@@ -74,6 +81,7 @@ export function initializeEditorPracticeRuntime(): void {
 
 export function disposeEditorPracticeRuntime(): void {
   practiceRuntime.dispose();
+  practiceSource = null;
   clearPracticeRecording();
   setHtmlAudioTransportFailureSink(null);
   setHtmlAudioTransportPassCompletedSink(null);
@@ -111,6 +119,8 @@ export function startEditorPlaybackPractice(
   visualizer: HTMLElement,
   request: HtmlAudioStartRequest,
 ): ProgramRunId {
+  cancelEditorPracticeProgram(undefined, false);
+  practiceSource = readHtmlAudioTransportSourceIdentity(request.ord);
   const pass = passForRequest(request);
   const split = getSplitButtonState(request.ord);
   const selection = selectionForVisualizer(visualizer);
@@ -147,12 +157,16 @@ export function startEditorRecordOnce(
   return true;
 }
 
-export function cancelEditorPracticeProgram(fieldOrd?: number): void {
+export function cancelEditorPracticeProgram(fieldOrd?: number, clearWaitingProjection = true): void {
   const snapshot = practiceRuntime.readSnapshot();
   if (!snapshot) return;
   if (fieldOrd !== undefined && programFieldOrd(snapshot) !== fieldOrd) return;
   practiceRuntime.cancel();
+  practiceSource = null;
   clearPracticeRecording(snapshot.runId);
+  if (clearWaitingProjection && snapshot.state.kind !== "record_once" && snapshot.state.phase === "waiting") {
+    completePlayback(programFieldOrd(snapshot), snapshot.state.pass.resetCursorMs);
+  }
 }
 
 export function stopEditorPracticeProgram(fieldOrd: number): void {
@@ -220,6 +234,7 @@ export function disableEditorPracticeRepeat(fieldOrd: number): boolean {
 }
 
 function handleTransportPassCompleted(ord: number, request: HtmlAudioStartRequest): boolean {
+  if (!practiceSource || readHtmlAudioTransportSourceIdentity(ord) !== practiceSource || request.source === "learner_recording") return false;
   const snapshot = practiceRuntime.readSnapshot();
   if (!snapshot || programFieldOrd(snapshot) !== ord || snapshot.state.kind === "record_once") return false;
   if (snapshot.state.kind === "chorusing") {

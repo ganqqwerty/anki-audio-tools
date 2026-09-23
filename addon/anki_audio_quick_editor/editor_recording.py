@@ -290,6 +290,7 @@ def analyze_learner_recording_async(
                     attempt_id,
                     message or t("editor.graph.failed"),
                     deps,
+                    media=media,
                 ),
             )
 

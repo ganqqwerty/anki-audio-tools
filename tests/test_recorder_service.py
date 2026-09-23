@@ -367,3 +367,31 @@ def test_assert_valid_cancels_owned_handle_and_fails_closed(tmp_path: Path) -> N
     assert controller.cancelled == ["dispose"]
     assert controller.disposed == 1
     assert service.state == Idle()
+
+
+def test_late_cleanup_protects_published_take_after_owner_is_cleared(tmp_path: Path) -> None:
+    service = RecorderService()
+    capture = _capture(tmp_path)
+    capture.output_path.write_bytes(b"published take")
+    attempt = service.begin(_target(1), capture, FakeController())
+    service.mark_started(attempt.attempt_id)
+    service.request_stop(1)
+    service.accept_capture(attempt.attempt_id, capture.output_path, 800)
+    media = FinalizedMedia(capture.output_path, capture.output_filename, "wav", 800, "unpublished_media")
+    service.mark_analyzing(attempt.attempt_id, media)
+    assert service.finish_analysis(attempt.attempt_id, media, {}) is not None
+    service.clear_owner(1, "editor_closed")
+    service.cleanup_unpublished(media)
+    assert capture.output_path.read_bytes() == b"published take"
+
+
+def test_finalizing_cancel_preserves_target_file(tmp_path: Path) -> None:
+    service = RecorderService()
+    target = tmp_path / "source.wav"
+    target.write_bytes(b"original target")
+    attempt = service.begin(_target(1), _capture(tmp_path), FakeController())
+    service.mark_started(attempt.attempt_id)
+    service.request_stop(1)
+    service.accept_capture(attempt.attempt_id, target, 800)
+    service.cancel_if_owner(1, "note_changed")
+    assert target.read_bytes() == b"original target"

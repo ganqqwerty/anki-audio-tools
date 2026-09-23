@@ -13,7 +13,7 @@ from .browser_batch_runner import snapshot_from_note
 from .diagnostics_runtime import capture_exception
 from .error_codes import AQE_BATCH_INVALID_REQUEST, format_coded_message
 from .trigger_batch_adapter import process_trigger_operation
-from .trigger_jobs import TriggerExecutionResult, TriggerJob
+from .trigger_jobs import TriggerExecutionResult, TriggerJob, trigger_source_filename
 from .trigger_preset_adapter import process_trigger_preset
 from .trigger_result_application import apply_trigger_result, stale_trigger_result
 from .trigger_state import TriggerStateStore, is_latest
@@ -38,6 +38,8 @@ def run_trigger_job(
     try:
         note = col.get_note(job.note_id)
         snapshot = snapshot_from_note(note)
+        if trigger_source_filename(snapshot.fields.get(job.rule.source_field, "")) != job.input_filename:
+            return TriggerExecutionResult(stale_trigger_result(job))
         if job.rule.action_type == "preset":
             result = process_trigger_preset(
                 snapshot,

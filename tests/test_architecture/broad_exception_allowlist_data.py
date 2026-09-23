@@ -132,7 +132,7 @@ BROAD_EXCEPTION_ALLOWLIST: tuple[BroadExceptionAllowance, ...] = (
     ),
     BroadExceptionAllowance(
         "trigger_dispatch",
-        "dispatch_trigger_job.done",
+        "dispatch_trigger_jobs.done",
         1,
         "Anki background-task callback boundary records unexpected worker failures and marks trigger state failed.",
     ),

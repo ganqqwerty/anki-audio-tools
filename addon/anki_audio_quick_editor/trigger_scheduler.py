@@ -10,8 +10,9 @@ from .audio_processing_presets import AudioProcessingPreset, presets_from_raw
 from .audio_state import AudioProcessingConfig
 from .browser_batch_runner import snapshot_from_note
 from .diagnostics_runtime import capture_exception
-from .trigger_dispatch import dispatch_trigger_job
+from .trigger_dispatch import dispatch_trigger_jobs
 from .trigger_jobs import TriggerEventName, TriggerJob
+from .trigger_recovery import recover_applied_triggers
 from .trigger_rules import (
     AudioTriggerRule,
     action_fingerprint,
@@ -24,10 +25,14 @@ from .trigger_state import (
     TriggerStateKey,
     TriggerStateStore,
     collection_state_path,
+    is_live_trigger,
     mark_failed,
     mark_running,
     new_generation_token,
+    release_trigger,
+    reserve_trigger,
     should_schedule,
+    trigger_state_lock,
 )
 
 logger = logging.getLogger(__name__)
@@ -57,33 +62,37 @@ def schedule_trigger_event(mw: Any, note: Any, event: TriggerEventName) -> int:
     note_type_id, note_type_name = _note_type_identity(note, snapshot.notetype_name)
     addon_dir = _addon_dir(mw)
     state_path = collection_state_path(addon_dir, _collection_identity(col))
-    store = TriggerStateStore.load(state_path)
     config = AudioProcessingConfig.from_config(config_payload)
     media_dir = Path(col.media.dir())
     artifact_root = addon_dir / "aqe_artifacts"
-    jobs = _matching_jobs(
-        rules,
-        event=event,
-        note_id=snapshot.note_id,
-        note_type_id=note_type_id,
-        note_type_name=note_type_name,
-        fields=snapshot.fields,
-        presets=presets,
-        store=store,
-        state_path=state_path,
-    )
-    if not jobs:
-        return 0
-
-    for job in jobs:
-        mark_running(
-            store,
-            job.state_key,
-            job.input_filename,
-            job.action_fingerprint,
-            job.generation_token,
+    with trigger_state_lock:
+        store = TriggerStateStore.load(state_path)
+        recover_applied_triggers(store, snapshot.note_id, snapshot.fields)
+        jobs = _matching_jobs(
+            rules,
+            event=event,
+            note_id=snapshot.note_id,
+            note_type_id=note_type_id,
+            note_type_name=note_type_name,
+            fields=snapshot.fields,
+            presets=presets,
+            store=store,
+            state_path=state_path,
         )
-    store.save()
+        if not jobs:
+            return 0
+
+        for job in jobs:
+            mark_running(
+                store,
+                job.state_key,
+                job.input_filename,
+                job.action_fingerprint,
+                job.generation_token,
+            )
+        store.save()
+        for job in jobs:
+            reserve_trigger(job.state_path, job.state_key, job.generation_token)
 
     return _dispatch_selected_jobs(
         mw,
@@ -134,22 +143,18 @@ def _dispatch_selected_jobs(
     config: AudioProcessingConfig,
     artifact_root: Path,
 ) -> int:
-    scheduled = 0
-    for job in jobs:
-        try:
-            dispatch_trigger_job(
-                mw,
-                job,
-                presets=presets,
-                media_dir=media_dir,
-                config=config,
-                artifact_root=artifact_root,
-            )
-        except Exception as exc:
+    try:
+        dispatch_trigger_jobs(
+            mw, jobs, presets=presets, media_dir=media_dir,
+            config=config, artifact_root=artifact_root,
+        )
+    except Exception as exc:
+        for job in jobs:
+            release_trigger(job.state_path, job.state_key, job.generation_token)
+        for job in jobs:
             _mark_dispatch_failed(job, exc)
-            continue
-        scheduled += 1
-    return scheduled
+        return 0
+    return len(jobs)
 
 
 def _job_for_rule(
@@ -180,7 +185,9 @@ def _job_for_rule(
         logger.warning("Skipping trigger rule %s: %s", rule.id, exc)
         return None
     key = TriggerStateKey(note_id=note_id, rule_id=rule.id, source_field=rule.source_field)
-    if not should_schedule(store.get(key), filename, fingerprint):
+    entry = store.get(key)
+    live = is_live_trigger(state_path, key, entry.generation_token if entry else None)
+    if not should_schedule(entry, filename, fingerprint, live=live):
         return None
     return TriggerJob(
         note_id=note_id,
@@ -251,9 +258,10 @@ def _capture_scheduler_exception(
 
 def _mark_dispatch_failed(job: TriggerJob, exc: Exception) -> None:
     message = str(exc) or "trigger dispatch failed"
-    store = TriggerStateStore.load(job.state_path)
-    mark_failed(store, job.state_key, job.generation_token, message)
-    store.save()
+    with trigger_state_lock:
+        store = TriggerStateStore.load(job.state_path)
+        mark_failed(store, job.state_key, job.generation_token, message)
+        store.save()
     capture_exception(
         "trigger.dispatch",
         exc,

@@ -18,6 +18,7 @@ class UndoEntry:
     state: AudioEditState
     filename: str
     status_summary: str = ""
+    persistent_operation_id: int | None = None
 
 
 @dataclass
@@ -37,10 +38,11 @@ class UndoHistory:
         state: AudioEditState | None,
         filename: str | None,
         status_summary: str = "",
+        persistent_operation_id: int | None = None,
     ) -> None:
         """Remember the current generated/reference state before rendering."""
         if state is not None and filename:
-            self.entries.append(UndoEntry(state, filename, status_summary=status_summary))
+            self.entries.append(UndoEntry(state, filename, status_summary=status_summary, persistent_operation_id=persistent_operation_id))
             self._prune()
 
     def pop(self) -> UndoEntry | None:

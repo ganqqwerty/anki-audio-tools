@@ -296,3 +296,16 @@ def test_probe_audio_metadata_raises_for_missing_audio_stream(monkeypatch, tmp_p
 
     with pytest.raises(AudioProcessingError, match="Could not inspect audio stream metadata."):
         probe_audio_metadata(tmp_path / "clip.wav", AudioProcessingConfig())
+
+
+@pytest.mark.parametrize(("target", "rate", "expected"), [
+    ("mp3", 44100, 44100), ("mp3", 48000, 48000), ("mp3", 96000, 48000),
+    ("wav", 96000, 96000), ("flac", 96000, 96000),
+])
+def test_output_sample_rate_respects_target_encoder(target, rate, expected):
+    policy = resolve_output_policy_from_metadata(
+        metadata(filename="source.wav", codec_name="pcm_s16le", sample_rate=rate),
+        requested_format=target,
+    )
+    args = codec_args_for_output_policy(policy)
+    assert args[args.index("-ar") + 1] == str(expected)

@@ -191,3 +191,37 @@ def _trigger_state_entry(anki_mw, note_id: int, rule_id: str):
     entry = state.TriggerStateStore.load(state_path).get(key)
     assert entry is not None
     return entry
+
+
+def test_ordered_edit_rules_consume_predecessor_and_remain_handled(anki_mw, ffmpeg_config):
+    media = Path(anki_mw.col.media.dir())
+    source = media / "ordered-trigger-source.wav"
+    generate_tone(ffmpeg_config, source, duration_s=0.7)
+    rules = [_trigger_rule(anki_mw, rule_id=f"ordered-{target}", event="edit", action_type="operation", operation="convert", parameters={"target_format": target}) for target in ("mp3", "flac")]
+    _configure_ffmpeg(anki_mw, ffmpeg_config, audio_trigger_rules=rules)
+    note = _basic_audio_note(anki_mw, source.name)
+    editor, parent = _open_editor(anki_mw, note)
+    try:
+        editor.note["Back"] = "Run both configured rules"
+        editor._save_current_note()
+        wait_for_condition(
+            lambda: _sound_filename(anki_mw.col.get_note(note.id)["Front"]).endswith(".flac"),
+            timeout=60.0,
+            message="Ordered triggers did not produce the final FLAC output",
+        )
+        wait_for_condition(lambda: all(_trigger_state_entry(anki_mw, int(note.id), rule["id"]).status == "succeeded" for rule in rules), timeout=20)
+        persisted = anki_mw.col.get_note(note.id)
+        output = _sound_filename(persisted["Front"])
+        assert output.endswith(".flac")
+        entries = [_trigger_state_entry(anki_mw, int(note.id), rule["id"]) for rule in rules]
+        assert all(entry.last_handled_field_filename == output for entry in entries)
+        assert entries[0].last_successful_output_filename.endswith(".mp3")
+        editor.set_note(persisted, hide=False, focusTo=1)
+        editor.note["Back"] = "Text only after both rules"
+        editor._save_current_note()
+        QTest.qWait(750)
+        assert [_trigger_state_entry(anki_mw, int(note.id), rule["id"]).generation_token for rule in rules] == [entry.generation_token for entry in entries]
+        assert source.is_file()
+    finally:
+        editor.set_note(None)
+        parent.close()

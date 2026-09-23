@@ -321,3 +321,45 @@ def test_run_processing_preset_cleans_outputs_when_later_step_fails(tmp_path: Pa
         )
 
     assert all(path.parent.exists() is False for path in adapters.paths)
+
+
+@pytest.mark.parametrize(("source_format", "default_format"), [("wav", "mp3"), ("mp3", "wav")])
+def test_preset_transform_preserves_intermediate_format(tmp_path, source_format, default_format):
+    source = tmp_path / f"clip.{source_format}"
+    source.write_bytes(b"source")
+    adapters = FakeAdapters(tmp_path)
+    configs = []
+    original = adapters.render_audio
+    def render(path, state, config, output, artifacts):
+        configs.append(config.output_format)
+        original(path, state, config, output, artifacts)
+    adapters.render_audio = render
+    preset = _preset({"id": "speed", "name": "Speed", "steps": [
+        {"id": "speed", "operation": "faster", "parameters": {}}
+    ], "graph": _graph()})
+    result = run_processing_preset(preset, source_path=source, source_filename=source.name,
+        config=AudioProcessingConfig(output_format=default_format), adapters=adapters.as_adapters())
+    assert configs == ["source"]
+    assert result.final_audio_name.endswith(f".{source_format}")
+
+
+@pytest.mark.parametrize(("later_step", "graph"), [(True, False), (False, True), (False, False)])
+def test_compact_preset_step_continues_without_output(tmp_path, later_step, graph):
+    from anki_audio_quick_editor.errors import AudioAlreadyCompactError
+    source = tmp_path / "compact.mp3"
+    source.write_bytes(b"source")
+    adapters = FakeAdapters(tmp_path)
+    def compact(*_args):
+        raise AudioAlreadyCompactError("Already compact")
+    adapters.render_size_reduced_audio = compact
+    steps = [{"id": "small", "operation": "reduce_size", "parameters": {}}]
+    if later_step:
+        steps.append({"id": "speed", "operation": "faster", "parameters": {}})
+    preset = _preset({"id": "compact", "name": "Compact", "steps": steps, "graph": _graph(graph)})
+    result = run_processing_preset(preset, source_path=source, source_filename=source.name,
+        config=AudioProcessingConfig(), adapters=adapters.as_adapters())
+    assert result.steps[0].status == "skipped"
+    assert result.changed == (later_step or graph)
+    assert not adapters.paths[0].parent.exists()
+    assert source.read_bytes() == b"source"
+    assert [call[0] for call in adapters.calls] == (["audio"] if later_step else ["graph"] if graph else [])

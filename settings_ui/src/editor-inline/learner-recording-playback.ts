@@ -1,3 +1,4 @@
+import { quiesceTransportBeforeEditorMutation } from "./editor-command-coordinator.js";
 import { t } from "../lib/i18n.js";
 import { setStatusForOrd } from "./control-actions.js";
 import {
@@ -38,6 +39,7 @@ export function toggleLearnerRecordingHtmlPlayback(ord: number): boolean {
     logger.info("recording.playback.ignored_missing", { ord });
     return true;
   }
+  quiesceTransportBeforeEditorMutation();
   configureLearnerSession(ord, recording);
   dispatchHtmlAudioSessionEvent(ord, {
     request: learnerStartRequest(ord, recording),

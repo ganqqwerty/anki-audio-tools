@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { disposeEditorRuntime } from "../src/editor-inline/runtime.js";
 import { toggleLearnerRecordingHtmlPlayback } from "../src/editor-inline/learner-recording-playback.js";
 import { readHtmlAudioSessionState } from "../src/editor-inline/html-audio-session-controller.js";
+import { startSourceHtmlPlayback } from "../src/editor-inline/source-playback-controller.js";
+import { readEditorPracticeSnapshot } from "../src/editor-inline/editor-practice-controller.js";
+import { setRepeatPauseSecondsForOrd } from "../src/editor-inline/actions-playback.js";
 import { handleHtmlPlaybackCommand } from "../src/editor-inline/playback-actions.js";
 import {
   bridgeCommands,
@@ -31,6 +34,7 @@ describe("editor inline learner recording HTML playback", () => {
   afterEach(() => {
     disposeEditorRuntime();
     restoreConsole();
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -109,6 +113,56 @@ describe("editor inline learner recording HTML playback", () => {
       },
     });
     expect(bridgeCommands()).not.toContain("aqe:play");
+  });
+
+  it("cancels a target repeat gap before Play yours", async () => {
+    const playSpy = mockMediaPlayback();
+    vi.spyOn(window.HTMLMediaElement.prototype, "load").mockImplementation(() => undefined);
+    initAndScan(recordingConfig());
+    await setupAudioTrack();
+    publishReadyRecording({ recordingDurationMs: 800 });
+    setRepeatPauseSecondsForOrd(0, 1);
+    const visualizer = document.querySelector<HTMLElement>('[data-testid="aqe-graph-0"]')!;
+    const audio = learnerAudio();
+    Object.defineProperty(audio, "duration", { configurable: true, value: 1 });
+    Object.defineProperty(audio, "readyState", { configurable: true, value: 4 });
+    vi.useFakeTimers();
+    startSourceHtmlPlayback(visualizer, {
+      action: "start", cursorMs: 200, endMs: 1000, ord: 0, loop: true, regionMode: "selection",
+    });
+    audio.dispatchEvent(new Event("loadedmetadata"));
+    await flushMicrotasks();
+    audio.dispatchEvent(new Event("ended"));
+    expect(readEditorPracticeSnapshot()?.state.phase).toBe("waiting");
+    playRecordingButton().click();
+    await flushMicrotasks();
+    const calls = playSpy.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(1200);
+    expect(playSpy).toHaveBeenCalledTimes(calls);
+    expect(readEditorPracticeSnapshot()).toBeNull();
+    expect(readHtmlAudioSessionState(0)).toMatchObject({
+      kind: "playing", source: { kind: "learner_recording" },
+      request: { cursorMs: 0, endMs: 800, source: "learner_recording" },
+    });
+  });
+
+  it.each([false, true])("main Play selects target from learner playback (paused=%s)", async (paused) => {
+    mockMediaPlayback();
+    initAndScan({ ...recordingConfig(), visibleEditorButtons: ["aqe:play", "aqe:analyze", "aqe:record-voice", "aqe:play-recording"] });
+    await setupAudioTrack();
+    publishReadyRecording();
+    const audio = learnerAudio();
+    Object.defineProperty(audio, "duration", { configurable: true, value: 1 });
+    Object.defineProperty(audio, "readyState", { configurable: true, value: 4 });
+    playRecordingButton().click();
+    await flushMicrotasks();
+    if (paused) playRecordingButton().click();
+    expect(handleHtmlPlaybackCommand(0)).toBe(true);
+    audio.dispatchEvent(new Event("loadedmetadata"));
+    await flushMicrotasks();
+    expect(readHtmlAudioSessionState(0)).toMatchObject({
+      kind: "playing", source: { kind: "source", sourceFilename: "clip one.mp3" },
+    });
   });
 
   it("renders progress at the learner start cursor plus current audio time", async () => {
