@@ -276,6 +276,8 @@ def release_trigger(path: Path, key: TriggerStateKey, token: str) -> None:
         _live_tokens.discard((path.resolve(), key, token))
 
 
+# RLock does not suppress exceptions, so this function cannot fall through.
+# noinspection PyInconsistentReturns
 def is_live_trigger(path: Path, key: TriggerStateKey, token: str | None) -> bool:
     """Return process-local liveness; persisted running state is not enough."""
     with trigger_state_lock:

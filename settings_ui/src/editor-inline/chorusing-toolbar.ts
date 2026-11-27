@@ -42,9 +42,10 @@ function syncChorusingNavButton(
   button.disabled = busy || !canUse;
   button.dataset.aqeButtonState = canUse ? "default" : "unavailable";
   button.setAttribute("aria-disabled", button.disabled ? "true" : "false");
+  const reason = busy ? t("tooltip.disabled.editor_busy") : disabledReason;
   const tooltip = tooltipWithDisabledClarification(
     title,
-    button.disabled ? (busy ? t("tooltip.disabled.editor_busy") : disabledReason) : undefined,
+    button.disabled ? reason : undefined,
   );
   setButtonTooltipContent(button, tooltip);
 }

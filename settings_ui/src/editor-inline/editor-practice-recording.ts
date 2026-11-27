@@ -74,10 +74,8 @@ export function receivePracticeRecorderSnapshot(
 ): boolean {
   const context = recordingContext;
   if (
-    !snapshot
-    || snapshot.state.kind !== "record_once"
-    || !context
-    || context.spec !== snapshot.state.spec
+    snapshot?.state.kind !== "record_once"
+    || context?.spec !== snapshot.state.spec
     || payload.fieldOrd !== context.spec.fieldOrd
     || payload.attemptId === null
   ) return false;
@@ -116,10 +114,8 @@ export function startPracticeRecording(
   const context = recordingContext;
   const currentSource = readHtmlAudioTransportSourceIdentity(spec.fieldOrd);
   if (
-    !context
-    || context.spec !== spec
-    || !currentSource
-    || currentSource.runtimeId !== spec.sourceIdentity.runtimeId
+    context?.spec !== spec
+    || currentSource?.runtimeId !== spec.sourceIdentity.runtimeId
     || currentSource.fieldInstanceId !== spec.sourceIdentity.fieldInstanceId
     || currentSource.sourceInstanceId !== spec.sourceIdentity.sourceInstanceId
     || !recordingTargetReady(spec.fieldOrd)

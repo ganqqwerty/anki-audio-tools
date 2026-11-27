@@ -155,12 +155,13 @@ class BatchOperationsDialog:
     def _handle_bridge_command(self, cmd: str) -> bool:
         try:
             command = decode_webview_bridge_command(cmd)
-        except (json.JSONDecodeError, ValueError) as exc:
+        except ValueError as exc:
             logger.warning("invalid batch bridge command: %s", exc)
             return False
 
         if command.name == "batch.start":
-            return self._handle_batch_start(command)
+            self._handle_batch_start(command)
+            return True
         if command.name == "batch.cancel":
             self._cancel_or_close()
             return True
@@ -178,9 +179,9 @@ class BatchOperationsDialog:
             return True
         return False
 
-    def _handle_batch_start(self, command: WebviewBridgeCommand) -> bool:
+    def _handle_batch_start(self, command: WebviewBridgeCommand) -> None:
         if self._running:
-            return True
+            return
         try:
             request = request_from_batch_start_payload(command.payload, self.processing_presets)
         except (AssertionError, TypeError) as exc:
@@ -190,7 +191,7 @@ class BatchOperationsDialog:
                 user_error=coded_error(AQE_BATCH_INVALID_REQUEST, message),
             )
             logger.warning("invalid batch start payload: %s", exc)
-            return True
+            return
         except ValueError as exc:
             message = str(exc)
             self.finish_with_error(
@@ -198,7 +199,7 @@ class BatchOperationsDialog:
                 recoverable=True,
                 user_error=coded_error(AQE_BATCH_INVALID_REQUEST, message),
             )
-            return True
+            return
 
         self._running = True
         self._finished = False
@@ -216,7 +217,7 @@ class BatchOperationsDialog:
             ),
         )
         self._run_batch_in_background(self.browser, self, self.note_ids, request)
-        return True
+
 
     def _cancel_or_close(self) -> None:
         if self._running:

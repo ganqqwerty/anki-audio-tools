@@ -148,14 +148,15 @@ class AudioExportDialog:
     def _handle_bridge_command(self, cmd: str) -> bool:
         try:
             command = decode_webview_bridge_command(cmd)
-        except (json.JSONDecodeError, ValueError) as exc:
+        except ValueError as exc:
             logger.warning("invalid audio export bridge command: %s", exc)
             return False
 
         if command.name == "audio-export.choose-destination":
             return self._handle_choose_destination(command.payload)
         if command.name == "audio-export.start":
-            return self._handle_audio_export_start(command)
+            self._handle_audio_export_start(command)
+            return True
         if command.name == "audio-export.cancel":
             self._cancel_or_close()
             return True
@@ -173,9 +174,9 @@ class AudioExportDialog:
             return True
         return False
 
-    def _handle_audio_export_start(self, command: WebviewBridgeCommand) -> bool:
+    def _handle_audio_export_start(self, command: WebviewBridgeCommand) -> None:
         if self._running:
-            return True
+            return
         try:
             request = request_from_audio_export_start_payload(command.payload)
         except (AssertionError, TypeError) as exc:
@@ -185,7 +186,7 @@ class AudioExportDialog:
                 user_error=coded_error(AQE_BATCH_INVALID_REQUEST, message),
             )
             logger.warning("invalid audio export start payload: %s", exc)
-            return True
+            return
         except ValueError as exc:
             message = str(exc)
             self.finish_with_error(
@@ -193,7 +194,7 @@ class AudioExportDialog:
                 recoverable=True,
                 user_error=coded_error(AQE_BATCH_INVALID_REQUEST, message),
             )
-            return True
+            return
 
         self._running = True
         self._finished = False
@@ -210,7 +211,7 @@ class AudioExportDialog:
             ),
         )
         run_audio_export_in_background(self.browser, self, self.snapshots, request)
-        return True
+
 
     def _handle_choose_destination(self, raw_payload: object) -> bool:
         mode = "zip"

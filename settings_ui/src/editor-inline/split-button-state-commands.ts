@@ -78,14 +78,7 @@ export function buildSplitCommandPayloadFromState(
     command === "aqe:dpdfnet" ||
     command === "aqe:voice-only"
   ) {
-    const selectedCommand =
-      state.denoiseAlgorithm === "rnnoise"
-        ? "aqe:rnnoise"
-        : state.denoiseAlgorithm === "dpdfnet"
-          ? "aqe:dpdfnet"
-          : state.denoiseAlgorithm === "voice_only"
-            ? "aqe:voice-only"
-            : "aqe:denoise-standard";
+    const selectedCommand = denoiseCommandFor(state.denoiseAlgorithm);
     const overrides: EditorCommandPayload["overrides"] = { denoiseAlgorithm: state.denoiseAlgorithm };
     if (state.denoiseAlgorithm === "dpdfnet") {
       overrides.dpdfnetAttnLimitDb = state.dpdfnetAttnLimitDb;
@@ -157,4 +150,13 @@ export function buildSplitDefaultSaveRequestFromState(
     request.defaults.voiceRecordingCountdownSeconds = state.voiceRecordingCountdownSeconds;
   }
   return request;
+}
+
+function denoiseCommandFor(algorithm: FieldSplitButtonState["denoiseAlgorithm"]): EditorCommand {
+  switch (algorithm) {
+    case "rnnoise": return "aqe:rnnoise";
+    case "dpdfnet": return "aqe:dpdfnet";
+    case "voice_only": return "aqe:voice-only";
+    default: return "aqe:denoise-standard";
+  }
 }

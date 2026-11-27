@@ -74,8 +74,7 @@ export function formatVolumeDb(value: number): string {
   return `${Number.isInteger(db) ? db.toFixed(0) : db.toFixed(1)} dB`;
 }
 
-export function formatSpeedStep(value: number, operation: string): string {
-  void operation;
+export function formatSpeedStep(value: number, _operation: string): string {
   return `x${formatMultiplier(clampSpeedStep(value))}`;
 }
 

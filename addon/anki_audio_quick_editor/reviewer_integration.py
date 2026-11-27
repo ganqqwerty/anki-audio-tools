@@ -105,7 +105,7 @@ def add_reviewer_editor_toggle_action(menu: Any, reviewer: Any | None = None) ->
     return action
 
 
-def toggle_reviewer_editor_visibility() -> bool:
+def toggle_reviewer_editor_visibility() -> None:
     """Toggle reviewer audio controls without changing the persistent setting."""
     global _reviewer_editor_manual_override
     global _reviewer_editor_visible
@@ -114,12 +114,11 @@ def toggle_reviewer_editor_visibility() -> bool:
         _reviewer_editor_visible = False
         _reviewer_editor_manual_override = False
         _dispose_reviewer_frontend()
-        return False
+        return
     _reviewer_editor_visible = True
     _reviewer_editor_manual_override = not _reviewer_editor_enabled()
     if _reviewer_showing_answer(reviewer):
         _render_current_reviewer_side(reviewer)
-    return False
 
 
 def _on_card_review_webview_did_init(webview: Any, kind: Any) -> None:

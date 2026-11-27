@@ -186,9 +186,9 @@ def _to_dot(graph: dict[str, set[str]], output: Path, *, title: str = "") -> Pat
             )
         lines.append("    }")
 
-    for src, deps in graph.items():
+    for src, deps in sorted(graph.items()):
         src_id = src.replace("/", "_").replace(".", "_").replace("-", "_")
-        for dep in deps:
+        for dep in sorted(deps):
             dep_id = dep.replace("/", "_").replace(".", "_").replace("-", "_")
             lines.append(f"    {src_id} -> {dep_id};")
 

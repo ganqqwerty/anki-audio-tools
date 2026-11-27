@@ -3,7 +3,7 @@ import {
   readHtmlAudioTransportSnapshot,
 } from "./html-audio-session-controller.js";
 import type { PlaybackReadinessDecision } from "./playback-engine-decision.js";
-import { planPlaybackRequest, type PlaybackSnapshot } from "./playback-model.js";
+import { planPlaybackRequest, projectPlaybackState, type PlaybackSnapshot } from "./playback-model.js";
 import { effectivePlaybackRegion } from "./selection-controller.js";
 import type { PlaybackRequest, VisualizerElement } from "./types.js";
 import { readFieldState } from "./field-state-store.js";
@@ -27,11 +27,7 @@ function playbackSnapshotFor(
   const transport = readHtmlAudioTransportSnapshot(ord);
   const isTarget = "source" in transport.session && transport.session.source?.kind === "source";
   const programPlaybackState = editorPracticePlaybackState(ord);
-  const playbackState = programPlaybackState !== "stopped"
-    ? programPlaybackState
-    : isTarget && transport.session.kind === "paused"
-    ? "paused"
-    : isTarget && transport.active ? "playing" : "stopped";
+  const playbackState = projectPlaybackState(programPlaybackState, isTarget, transport.session.kind === "paused", transport.active);
   return {
     anchorMs: s.cursor.anchorMs,
     currentProgressMs: isTarget && (transport.active || transport.session.kind === "paused")

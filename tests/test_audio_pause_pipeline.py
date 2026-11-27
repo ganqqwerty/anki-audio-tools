@@ -6,6 +6,11 @@ from pathlib import Path
 
 import pytest
 
+from anki_audio_quick_editor.audio_pause_pipeline_context import (
+    PauseDetectionRuntime,
+    PausePipelineJournal,
+    PausePipelinePaths,
+)
 from anki_audio_quick_editor.audio_pause_pipeline_steps import (
     render_pause_removal_audio,
 )
@@ -124,25 +129,31 @@ def test_silero_pipeline_cuts_pauses_and_renders_from_original_audio(
         Path("/bin/ffmpeg"),
         output,
         None,
-        run_dir=run_dir,
-        manifest_path=manifest_path,
-        manifest=manifest,
-        stages=stages,
-        attempted_commands=attempted_commands,
-        artifacts=artifacts,
-        write_manifest=write_manifest,
-        working_original=working_original,
         working_duration_ms=1800,
-        analysis_input=run_dir / "02_analysis_input.wav",
-        denoised_analysis=run_dir / "02_denoised_analysis.wav",
-        raw_silence_path=run_dir / "04_detection_stderr.txt",
-        intervals_path=run_dir / "04_removed_intervals.json",
-        timeline_path=run_dir / "05_timeline.json",
-        filter_script_path=run_dir / "06_filter_complex.ffscript",
-        final_copy_path=run_dir / "07_final_output.mp3",
-        dpdfnet_path=None,
-        silero_vad_path=Path("/bin/silero-vad"),
-        silero_model_path=Path("/models/silero_vad.onnx"),
+        paths=PausePipelinePaths(
+            run_dir=run_dir,
+            manifest_path=manifest_path,
+            working_original=working_original,
+            analysis_input=run_dir / "02_analysis_input.wav",
+            denoised_analysis=run_dir / "02_denoised_analysis.wav",
+            raw_silence_path=run_dir / "04_detection_stderr.txt",
+            intervals_path=run_dir / "04_removed_intervals.json",
+            timeline_path=run_dir / "05_timeline.json",
+            filter_script_path=run_dir / "06_filter_complex.ffscript",
+            final_copy_path=run_dir / "07_final_output.mp3",
+        ),
+        journal=PausePipelineJournal(
+            manifest=manifest,
+            stages=stages,
+            attempted_commands=attempted_commands,
+            artifacts=artifacts,
+            write_manifest=write_manifest,
+        ),
+        runtime=PauseDetectionRuntime(
+            dpdfnet_path=None,
+            silero_vad_path=Path("/bin/silero-vad"),
+            silero_model_path=Path("/models/silero_vad.onnx"),
+        ),
     )
 
     render_stage = next(stage for stage in stages if stage["name"] == "render_final_output")
@@ -242,25 +253,31 @@ def test_denoise_preprocessing_changes_detection_input_not_render_source(
         Path("/bin/ffmpeg"),
         output,
         None,
-        run_dir=run_dir,
-        manifest_path=manifest_path,
-        manifest=manifest,
-        stages=stages,
-        attempted_commands=attempted_commands,
-        artifacts=artifacts,
-        write_manifest=write_manifest,
-        working_original=working_original,
         working_duration_ms=1800,
-        analysis_input=run_dir / "02_analysis_input.wav",
-        denoised_analysis=run_dir / "02_denoised_analysis.wav",
-        raw_silence_path=run_dir / "04_detection_stderr.txt",
-        intervals_path=run_dir / "04_removed_intervals.json",
-        timeline_path=run_dir / "05_timeline.json",
-        filter_script_path=run_dir / "06_filter_complex.ffscript",
-        final_copy_path=run_dir / "07_final_output.mp3",
-        dpdfnet_path=Path("/bin/dpdfnet"),
-        silero_vad_path=None,
-        silero_model_path=None,
+        paths=PausePipelinePaths(
+            run_dir=run_dir,
+            manifest_path=manifest_path,
+            working_original=working_original,
+            analysis_input=run_dir / "02_analysis_input.wav",
+            denoised_analysis=run_dir / "02_denoised_analysis.wav",
+            raw_silence_path=run_dir / "04_detection_stderr.txt",
+            intervals_path=run_dir / "04_removed_intervals.json",
+            timeline_path=run_dir / "05_timeline.json",
+            filter_script_path=run_dir / "06_filter_complex.ffscript",
+            final_copy_path=run_dir / "07_final_output.mp3",
+        ),
+        journal=PausePipelineJournal(
+            manifest=manifest,
+            stages=stages,
+            attempted_commands=attempted_commands,
+            artifacts=artifacts,
+            write_manifest=write_manifest,
+        ),
+        runtime=PauseDetectionRuntime(
+            dpdfnet_path=Path("/bin/dpdfnet"),
+            silero_vad_path=None,
+            silero_model_path=None,
+        ),
     )
 
     render_stage = next(stage for stage in stages if stage["name"] == "render_final_output")

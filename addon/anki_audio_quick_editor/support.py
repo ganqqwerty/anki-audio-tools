@@ -13,6 +13,7 @@ from .i18n import t
 
 build_command_record = _support_reporting.build_command_record
 build_support_report_text = _support_reporting.build_support_report_text
+RuntimeHealthReports = _support_reporting.RuntimeHealthReports
 format_denoise_support_log_block = _support_reporting.format_denoise_support_log_block
 format_rnnoise_support_log_block = _support_reporting.format_rnnoise_support_log_block
 format_spleeter_support_log_block = _support_reporting.format_spleeter_support_log_block

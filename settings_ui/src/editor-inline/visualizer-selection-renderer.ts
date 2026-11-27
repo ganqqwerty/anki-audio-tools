@@ -82,14 +82,7 @@ export function renderSelection(
   setSelectionOverlayGeometry(
     visualizer,
     plot,
-    actualStartX,
-    actualEndX,
-    startX,
-    endX,
-    plotTop,
-    plotBottom,
-    actualStartVisible,
-    actualEndVisible,
+    { actualStartX, actualEndX, startX, endX, plotTop, plotBottom, actualStartVisible, actualEndVisible },
   );
 }
 
@@ -137,15 +130,9 @@ function plotGeometryForVisualizer(visualizer: VisualizerElement): PlotGeometry 
 function setSelectionOverlayGeometry(
   visualizer: VisualizerElement,
   plot: PlotGeometry,
-  actualStartX: number,
-  actualEndX: number,
-  startX: number,
-  endX: number,
-  plotTop: number,
-  plotBottom: number,
-  actualStartVisible: boolean,
-  actualEndVisible: boolean,
+  geometry: SelectionOverlayGeometry,
 ): void {
+  const { actualStartX, actualEndX, startX, endX, plotTop, plotBottom, actualStartVisible, actualEndVisible } = geometry;
   const wrapper = visualizer.querySelector<HTMLElement>(".aqe-visualizer-plot");
   const svg = visualizer.querySelector<SVGSVGElement>(".aqe-visualizer-svg");
   if (!wrapper || !svg) return;
@@ -228,4 +215,15 @@ function clearOverlayNodePosition(node: HTMLElement | null): void {
   if (!node) return;
   node.style.removeProperty("left");
   node.style.removeProperty("top");
+}
+
+interface SelectionOverlayGeometry {
+  actualStartX: number;
+  actualEndX: number;
+  startX: number;
+  endX: number;
+  plotTop: number;
+  plotBottom: number;
+  actualStartVisible: boolean;
+  actualEndVisible: boolean;
 }

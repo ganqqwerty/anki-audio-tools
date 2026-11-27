@@ -64,7 +64,7 @@ export function rememberPostEditPlaybackIntent(
 
 export function postEditPlaybackIntentForOrd(ord: number): PostEditPlaybackIntent | null {
   const pending = editorRuntimeConfig().pendingEditorIntent;
-  if (!pending || pending.target.fieldOrd !== ord) return null;
+  if (pending?.target.fieldOrd !== ord) return null;
   return {
     repeat: pending.autoplay.kind === AutoplayKind.Repeat,
     repeatPauseSeconds: normalizedRepeatPauseSeconds(pending.autoplay.repeatPauseMs / 1000),
@@ -73,7 +73,7 @@ export function postEditPlaybackIntentForOrd(ord: number): PostEditPlaybackInten
 
 export function notifyPostEditPlaybackReady(ord: number, sourceFilename: string): void {
   const pending = editorRuntimeConfig().pendingEditorIntent;
-  if (!pending || pending.target.fieldOrd !== ord) return;
+  if (pending?.target.fieldOrd !== ord) return;
   if (pending.target.sourceFilename !== sourceFilename) {
     logger.warn("post-edit playback ready deferred: source mismatch", postEditPlaybackDiagnosticContext(ord, sourceFilename));
     return;
@@ -104,7 +104,6 @@ export function notifyPostEditPlaybackReady(ord: number, sourceFilename: string)
       htmlAudioReadinessReason: readiness.reason,
       htmlAudioReadinessState: readiness.state,
     });
-    return;
   }
   if (readiness.ready) {
     acceptReadyPostEditIntent(ord, sourceFilename);
@@ -116,7 +115,6 @@ export function notifyPostEditPlaybackReady(ord: number, sourceFilename: string)
       htmlAudioReadinessReason: readiness.reason,
       htmlAudioReadinessState: readiness.state,
     });
-    return;
   }
 }
 

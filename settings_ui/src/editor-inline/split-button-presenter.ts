@@ -99,9 +99,11 @@ function denoiseValueLabel(denoiseAlgorithm: DenoiseAlgorithm, dpdfnetAttnLimitD
   if (denoiseAlgorithm !== "dpdfnet") {
     return formatDenoiseAlgorithm(denoiseAlgorithm);
   }
-  const aggressivenessKey =
-    dpdfnetAttnLimitDb === 6 ? "gentle" : dpdfnetAttnLimitDb === 18 ? "aggressive" : "normal";
-  return `${formatDenoiseAlgorithm(denoiseAlgorithm)} (${t(`settings.pause_aggressiveness.${aggressivenessKey}`)})`;
+  let aggressivenessKey = "normal";
+  if (dpdfnetAttnLimitDb === 6) aggressivenessKey = "gentle";
+  if (dpdfnetAttnLimitDb === 18) aggressivenessKey = "aggressive";
+  const strength = t(`settings.pause_aggressiveness.${aggressivenessKey}`);
+  return `${formatDenoiseAlgorithm(denoiseAlgorithm)} (${strength})`;
 }
 
 export function currentValueLabel(
@@ -114,17 +116,13 @@ export function currentValueLabel(
   if (button.command === "aqe:volume-up" || button.command === "aqe:volume-down") return formatVolumeDb(state.volumeStepDb);
   if (button.command === "aqe:faster" || button.command === "aqe:slower") return formatSpeedStep(state.speedStep, button.command);
   if (button.command === "aqe:remove-pauses") {
-    const level = state.pauseAggressiveness === "aggressive"
-      ? t("settings.pause_aggressiveness.aggressive")
-      : state.pauseAggressiveness === "gentle"
-        ? t("settings.pause_aggressiveness.gentle")
-        : t("settings.pause_aggressiveness.normal");
+    const level = pauseStrengthLabel(state.pauseAggressiveness);
     return `${level} · ${formatPauseDetectionAlgorithm(state.pauseDetectionAlgorithm)}`;
   }
   if (button.command === "aqe:convert") return formatOutputFormat(state.outputFormat);
   if (button.command === "aqe:reduce-size") return formatSizeReductionMode(state.sizeReductionMode);
   if (button.command === "aqe:share") {
-    return state.shareTarget === "litterbox" ? t("editor.share.target.litterbox") : t("editor.share.target.catbox");
+    return shareTargetLabel(state.shareTarget);
   }
   if (button.command === "aqe:pitch-hum") {
     return state.pitchHumMode === "pitch_tier" ? t("editor.pitch_hum.mode.pitch_tier") : t("editor.pitch_hum.mode.direct");
@@ -137,4 +135,14 @@ export function currentValueLabel(
     return formatVoiceRecordingCountdownSeconds(state.voiceRecordingCountdownSeconds);
   }
   return "";
+}
+
+function pauseStrengthLabel(strength: FieldSplitButtonState["pauseAggressiveness"]): string {
+  if (strength === "aggressive") return t("settings.pause_aggressiveness.aggressive");
+  if (strength === "gentle") return t("settings.pause_aggressiveness.gentle");
+  return t("settings.pause_aggressiveness.normal");
+}
+
+function shareTargetLabel(target: ShareTarget): string {
+  return target === "litterbox" ? t("editor.share.target.litterbox") : t("editor.share.target.catbox");
 }

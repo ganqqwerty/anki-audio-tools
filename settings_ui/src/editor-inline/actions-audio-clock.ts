@@ -7,7 +7,6 @@ import type { VisualizerElement } from "./types.js";
 import { readFieldState, updateFieldState } from "./field-state-store.js";
 import {
   projectRepeatEnabled,
-  repeatEnabledFor,
 } from "./repeat-control-projection.js";
 
 function fieldOrd(v: VisualizerElement): number {
@@ -65,4 +64,4 @@ export function setRepeatEnabled(visualizer: VisualizerElement, enabled: boolean
   projectRepeatEnabled(visualizer, enabled);
   if (!enabled) disableEditorPracticeRepeat(fieldOrd(visualizer));
 }
-export { repeatEnabledFor };
+export { repeatEnabledFor } from "./repeat-control-projection.js";

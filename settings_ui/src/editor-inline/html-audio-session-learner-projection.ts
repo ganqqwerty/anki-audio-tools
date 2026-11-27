@@ -10,7 +10,7 @@ export function publishLearnerPlaybackState(
   cursorMs: number | undefined,
   state: HtmlAudioSessionState,
 ): boolean {
-  if (state.kind === "empty" || !state.source || state.source.kind !== "learner_recording") return false;
+  if (state.kind === "empty" || state.source?.kind !== "learner_recording") return false;
   writeLearnerPlaybackStatus(ord, status);
   if (cursorMs !== undefined) {
     renderLearnerPlaybackCursor(ord, state.source.startCursorMs + cursorMs);

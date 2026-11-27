@@ -41,6 +41,9 @@ from .errors import AudioQuickEditorError
 from .frontend_logs import handle_frontend_log_payload
 from .i18n import t
 
+_EDITOR_COMMAND_OPERATION = "editor.command"
+_EDITOR_BRIDGE_BOUNDARY = "editor.bridge"
+
 if TYPE_CHECKING:
     from .editor_deps_protocols import BridgeDeps
 
@@ -53,9 +56,9 @@ def handle_bridge_command(editor: Any, command: str, deps: BridgeDeps) -> None:
     record_breadcrumb(
         "editor.command.received",
         source="editor",
-        operation="editor.command",
+        operation=_EDITOR_COMMAND_OPERATION,
         operation_id=operation_id,
-        boundary="editor.bridge",
+        boundary=_EDITOR_BRIDGE_BOUNDARY,
         context={"command": command, "field_index": getattr(editor, "currentField", None)},
     )
     if command == CMD_COMMAND_PAYLOAD:
@@ -77,9 +80,9 @@ def handle_bridge_command(editor: Any, command: str, deps: BridgeDeps) -> None:
             "editor.command.rejected",
             source="editor",
             level="warning",
-            operation="editor.command",
+            operation=_EDITOR_COMMAND_OPERATION,
             operation_id=operation_id,
-            boundary="editor.bridge",
+            boundary=_EDITOR_BRIDGE_BOUNDARY,
             context={"command": command, "message": str(exc)},
         )
         deps.set_busy(editor, False)
@@ -90,9 +93,9 @@ def handle_bridge_command(editor: Any, command: str, deps: BridgeDeps) -> None:
         )
     except Exception as exc:  # pragma: no cover - defensive boundary for Anki bridge
         capture_exception(
-            "editor.bridge",
+            _EDITOR_BRIDGE_BOUNDARY,
             exc,
-            operation="editor.command",
+            operation=_EDITOR_COMMAND_OPERATION,
             operation_id=operation_id,
             user_message=t("editor.processing_failed_note_unchanged", {"error": exc}),
             context={"command": command, "field_index": getattr(editor, "currentField", None)},

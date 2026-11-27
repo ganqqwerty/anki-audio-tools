@@ -40,7 +40,7 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorCommandIcon_svelte&#45;&gt;src_lib_CommandIcon_svelte -->
-<g id="edge62" class="edge">
+<g id="edge1" class="edge">
 <title>src_editor_inline_EditorCommandIcon_svelte&#45;&gt;src_lib_CommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M1142.37,-850.06C1163.2,-862.31 1188.69,-880.13 1205.75,-901.77 1255.09,-964.33 1281.35,-1056.65 1292.17,-1103.38"/>
 <polygon fill="#999999" stroke="#999999" points="1288.73,-1104.02 1294.33,-1113.02 1295.56,-1102.49 1288.73,-1104.02"/>
@@ -66,7 +66,7 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_EditorHelp_svelte -->
-<g id="edge14" class="edge">
+<g id="edge2" class="edge">
 <title>src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_EditorHelp_svelte</title>
 <path fill="none" stroke="#999999" d="M248.07,-778.21C256.53,-784.24 265.08,-791.54 271.5,-799.77 298.01,-833.73 278.97,-857.48 307.5,-889.77 352.25,-940.42 423.73,-974.01 472.46,-992.46"/>
 <polygon fill="#999999" stroke="#999999" points="471.09,-995.69 481.68,-995.86 473.51,-989.12 471.09,-995.69"/>
@@ -82,7 +82,7 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_EditorToolbarButton_svelte -->
-<g id="edge15" class="edge">
+<g id="edge3" class="edge">
 <title>src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_EditorToolbarButton_svelte</title>
 <path fill="none" stroke="#999999" d="M265.77,-767.16C316.39,-774.69 395.44,-786.46 452.97,-795.03"/>
 <polygon fill="#999999" stroke="#999999" points="452.28,-798.46 462.68,-796.47 453.31,-791.54 452.28,-798.46"/>
@@ -98,7 +98,7 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_EditorToolbarPanel_svelte -->
-<g id="edge9" class="edge">
+<g id="edge4" class="edge">
 <title>src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_EditorToolbarPanel_svelte</title>
 <path fill="none" stroke="#999999" d="M240.61,-741.43C251.63,-731.95 263.85,-719.49 271.5,-705.77 307.4,-641.34 287.72,-614.82 307.5,-543.77 322.18,-491.02 343.39,-430.82 356.12,-395.97"/>
 <polygon fill="#999999" stroke="#999999" points="359.41,-397.18 359.57,-386.59 352.84,-394.77 359.41,-397.18"/>
@@ -114,7 +114,7 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_GraphVisualizer_svelte -->
-<g id="edge7" class="edge">
+<g id="edge5" class="edge">
 <title>src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_GraphVisualizer_svelte</title>
 <path fill="none" stroke="#999999" d="M235.21,-741.4C245.94,-731.01 259.54,-717.74 271.5,-705.77 287.71,-689.53 289.93,-683.53 307.5,-668.77 426.91,-568.43 584.17,-470.27 657.73,-426.1"/>
 <polygon fill="#999999" stroke="#999999" points="659.46,-429.14 666.24,-421 655.87,-423.13 659.46,-429.14"/>
@@ -130,7 +130,7 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_HistorySplitButton_svelte -->
-<g id="edge10" class="edge">
+<g id="edge6" class="edge">
 <title>src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_HistorySplitButton_svelte</title>
 <path fill="none" stroke="#999999" d="M241.33,-741.48C259.05,-729.43 283.75,-714.18 307.5,-704.77 355.76,-685.64 413.29,-673.65 457.07,-666.57"/>
 <polygon fill="#999999" stroke="#999999" points="457.34,-670.07 466.68,-665.06 456.26,-663.15 457.34,-670.07"/>
@@ -146,7 +146,7 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_PlaySplitButton_svelte -->
-<g id="edge11" class="edge">
+<g id="edge7" class="edge">
 <title>src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_PlaySplitButton_svelte</title>
 <path fill="none" stroke="#999999" d="M247,-778.2C255.63,-784.33 264.54,-791.67 271.5,-799.77 294.31,-826.3 278.23,-850.6 307.5,-869.77 334.24,-887.28 532.26,-892.55 636,-894.12"/>
 <polygon fill="#999999" stroke="#999999" points="635.69,-897.61 645.74,-894.26 635.79,-890.61 635.69,-897.61"/>
@@ -162,7 +162,7 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_PresetSplitButton_svelte -->
-<g id="edge13" class="edge">
+<g id="edge8" class="edge">
 <title>src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_PresetSplitButton_svelte</title>
 <path fill="none" stroke="#999999" d="M249.61,-778.19C271.39,-790.17 300.01,-805.91 323.54,-818.86"/>
 <polygon fill="#999999" stroke="#999999" points="321.83,-821.92 332.28,-823.67 325.21,-815.78 321.83,-821.92"/>
@@ -178,7 +178,7 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_SplitButton_svelte -->
-<g id="edge8" class="edge">
+<g id="edge9" class="edge">
 <title>src_editor_inline_EditorControls_svelte&#45;&gt;src_editor_inline_SplitButton_svelte</title>
 <path fill="none" stroke="#999999" d="M265.95,-750.52C281.14,-747.7 297.91,-744.59 313.35,-741.72"/>
 <polygon fill="#999999" stroke="#999999" points="313.63,-745.23 322.82,-739.97 312.35,-738.35 313.63,-745.23"/>
@@ -194,7 +194,7 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorControls_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge16" class="edge">
+<g id="edge10" class="edge">
 <title>src_editor_inline_EditorControls_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M241.93,-741.34C252.96,-732 264.81,-719.69 271.5,-705.77 342.3,-558.45 255.18,-494.62 307.5,-339.77 362.56,-176.82 353.13,-19.77 525.12,-19.77 525.12,-19.77 525.12,-19.77 1106.88,-19.77 1218.36,-19.77 1277.1,36.24 1356.75,-41.77 1433.42,-116.86 1466.56,-918.1 1472.59,-1083.14"/>
 <polygon fill="#999999" stroke="#999999" points="1469.08,-1082.94 1472.94,-1092.8 1476.08,-1082.68 1469.08,-1082.94"/>
@@ -210,19 +210,19 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorControls_svelte&#45;&gt;src_lib_AqeTooltipProvider_svelte -->
-<g id="edge12" class="edge">
+<g id="edge11" class="edge">
 <title>src_editor_inline_EditorControls_svelte&#45;&gt;src_lib_AqeTooltipProvider_svelte</title>
 <path fill="none" stroke="#999999" d="M249.4,-778.08C257.67,-784.03 265.79,-791.32 271.5,-799.77 283.98,-818.24 449.83,-1561.98 464.5,-1578.77 483.57,-1600.59 496.15,-1602.77 525.12,-1602.77 525.12,-1602.77 525.12,-1602.77 701,-1602.77 875.39,-1602.77 1030.43,-1425.66 1084.51,-1356.22"/>
 <polygon fill="#999999" stroke="#999999" points="1087.22,-1358.43 1090.54,-1348.37 1081.67,-1354.17 1087.22,-1358.43"/>
 </g>
 <!-- src_editor_inline_EditorHelp_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte -->
-<g id="edge2" class="edge">
+<g id="edge12" class="edge">
 <title>src_editor_inline_EditorHelp_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M569.43,-1005.5C586.32,-1003.88 605.94,-1002.11 623.75,-1000.77 662.18,-997.87 935.24,-997.4 970,-980.77 1024.71,-954.58 1067.31,-895.25 1089.02,-859.87"/>
 <polygon fill="#999999" stroke="#999999" points="1091.93,-861.82 1094.05,-851.44 1085.92,-858.23 1091.93,-861.82"/>
 </g>
 <!-- src_editor_inline_EditorHelp_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge4" class="edge">
+<g id="edge13" class="edge">
 <title>src_editor_inline_EditorHelp_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M527.89,-1028.16C531.68,-1109.7 551.27,-1437.44 623.75,-1502.77 712.05,-1582.35 771.26,-1526.77 890.12,-1526.77 890.12,-1526.77 890.12,-1526.77 1106.88,-1526.77 1218.44,-1526.77 1277.74,-1581.53 1356.75,-1502.77 1414.16,-1445.54 1342.18,-1203.12 1392.75,-1139.77 1399.81,-1130.92 1409.88,-1124.95 1420.52,-1120.92"/>
 <polygon fill="#999999" stroke="#999999" points="1421.35,-1124.33 1429.82,-1117.97 1419.23,-1117.66 1421.35,-1124.33"/>
@@ -238,25 +238,25 @@
 </g>
 </g>
 <!-- src_editor_inline_EditorHelp_svelte&#45;&gt;src_lib_ProductLinkIcon_svelte -->
-<g id="edge3" class="edge">
+<g id="edge14" class="edge">
 <title>src_editor_inline_EditorHelp_svelte&#45;&gt;src_lib_ProductLinkIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M556.74,-1028.26C629.23,-1072.72 822.46,-1186.45 998,-1247.77 1011.47,-1252.47 1026.16,-1256.73 1040.22,-1260.4"/>
 <polygon fill="#999999" stroke="#999999" points="1039.3,-1263.77 1049.86,-1262.84 1041.02,-1256.99 1039.3,-1263.77"/>
 </g>
 <!-- src_editor_inline_EditorToolbarButton_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte -->
-<g id="edge74" class="edge">
+<g id="edge15" class="edge">
 <title>src_editor_inline_EditorToolbarButton_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M588.19,-810.5C599.98,-811.32 612.25,-812.12 623.75,-812.77 767.97,-820.84 936.69,-826.67 1031.14,-829.61"/>
 <polygon fill="#999999" stroke="#999999" points="1030.95,-833.1 1041.05,-829.91 1031.16,-826.11 1030.95,-833.1"/>
 </g>
 <!-- src_editor_inline_EditorToolbarButton_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge75" class="edge">
+<g id="edge16" class="edge">
 <title>src_editor_inline_EditorToolbarButton_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M533.64,-824.1C548.52,-865.62 586.59,-969.8 623.75,-1054.77 714.43,-1262.13 663.8,-1488.77 890.12,-1488.77 890.12,-1488.77 890.12,-1488.77 1106.88,-1488.77 1162.5,-1488.77 1355.63,-1348.44 1356.75,-1346.77 1408.57,-1269.09 1331.85,-1210.56 1392.75,-1139.77 1400.06,-1131.27 1410.13,-1125.43 1420.68,-1121.43"/>
 <polygon fill="#999999" stroke="#999999" points="1421.42,-1124.87 1429.86,-1118.47 1419.27,-1118.21 1421.42,-1124.87"/>
 </g>
 <!-- src_editor_inline_EditorToolbarPanel_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge26" class="edge">
+<g id="edge17" class="edge">
 <title>src_editor_inline_EditorToolbarPanel_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M377.34,-348.36C408.9,-281.84 527.9,-57.77 699,-57.77 699,-57.77 699,-57.77 1106.88,-57.77 1219.08,-57.77 1278.57,-13.29 1356.75,-93.77 1427.72,-166.82 1465.19,-923.19 1472.35,-1083.15"/>
 <polygon fill="#999999" stroke="#999999" points="1468.84,-1083.07 1472.78,-1092.91 1475.84,-1082.76 1468.84,-1083.07"/>
@@ -272,13 +272,13 @@
 </g>
 </g>
 <!-- src_editor_inline_GraphAreaControls_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte -->
-<g id="edge19" class="edge">
+<g id="edge18" class="edge">
 <title>src_editor_inline_GraphAreaControls_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M952.5,-527.69C959.03,-531.53 965.08,-536.17 970,-541.77 1001.87,-578.05 979.54,-602.14 998,-646.77 1022.43,-705.82 1062.39,-769.19 1085.91,-804.31"/>
 <polygon fill="#999999" stroke="#999999" points="1082.73,-805.86 1091.23,-812.19 1088.53,-801.94 1082.73,-805.86"/>
 </g>
 <!-- src_editor_inline_GraphAreaControls_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge21" class="edge">
+<g id="edge19" class="edge">
 <title>src_editor_inline_GraphAreaControls_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M952.3,-511.78C1051.32,-518.45 1248.38,-546.4 1356.75,-661.77 1415.52,-724.33 1457.18,-993.16 1469.7,-1083.23"/>
 <polygon fill="#999999" stroke="#999999" points="1466.21,-1083.55 1471.04,-1092.98 1473.15,-1082.6 1466.21,-1083.55"/>
@@ -310,7 +310,7 @@
 </g>
 </g>
 <!-- src_editor_inline_GraphSplitOptions_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge17" class="edge">
+<g id="edge21" class="edge">
 <title>src_editor_inline_GraphSplitOptions_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M950.15,-776.43C1015.79,-768.68 1124.15,-764.57 1205.75,-804.77 1333.15,-867.53 1425.25,-1020.78 1459.24,-1084.38"/>
 <polygon fill="#999999" stroke="#999999" points="1456.09,-1085.92 1463.84,-1093.14 1462.29,-1082.66 1456.09,-1085.92"/>
@@ -326,7 +326,7 @@
 </g>
 </g>
 <!-- src_editor_inline_GraphSplitOptions_svelte&#45;&gt;src_lib_ValueSlider_svelte -->
-<g id="edge18" class="edge">
+<g id="edge22" class="edge">
 <title>src_editor_inline_GraphSplitOptions_svelte&#45;&gt;src_lib_ValueSlider_svelte</title>
 <path fill="none" stroke="#999999" d="M915.28,-804.13C933.59,-820.12 958,-845.05 970,-872.77 998.45,-938.48 951.59,-1139.24 998,-1193.77 1010.69,-1208.68 1030.32,-1215.99 1049.3,-1219.38"/>
 <polygon fill="#999999" stroke="#999999" points="1048.77,-1222.84 1059.16,-1220.78 1049.75,-1215.91 1048.77,-1222.84"/>
@@ -342,7 +342,7 @@
 </g>
 </g>
 <!-- src_editor_inline_GraphSplitPopoverContent_svelte&#45;&gt;src_editor_inline_GraphSplitOptions_svelte -->
-<g id="edge69" class="edge">
+<g id="edge23" class="edge">
 <title>src_editor_inline_GraphSplitPopoverContent_svelte&#45;&gt;src_editor_inline_GraphSplitOptions_svelte</title>
 <path fill="none" stroke="#999999" d="M765.56,-750.2C783.54,-755.34 803.14,-760.93 821.36,-766.13"/>
 <polygon fill="#999999" stroke="#999999" points="820.17,-769.43 830.74,-768.81 822.09,-762.7 820.17,-769.43"/>
@@ -358,19 +358,19 @@
 </g>
 </g>
 <!-- src_editor_inline_GraphSplitPopoverContent_svelte&#45;&gt;src_editor_inline_SplitDefaultSaveButton_svelte -->
-<g id="edge68" class="edge">
+<g id="edge24" class="edge">
 <title>src_editor_inline_GraphSplitPopoverContent_svelte&#45;&gt;src_editor_inline_SplitDefaultSaveButton_svelte</title>
 <path fill="none" stroke="#999999" d="M762.73,-750.09C767.52,-752.64 772.1,-755.52 776.25,-758.77 798.97,-776.54 794.59,-789.96 812.25,-812.77 828.63,-833.92 848.83,-856.39 864.54,-873.19"/>
 <polygon fill="#999999" stroke="#999999" points="861.86,-875.45 871.27,-880.33 866.96,-870.65 861.86,-875.45"/>
 </g>
 <!-- src_editor_inline_GraphSplitPopoverContent_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge70" class="edge">
+<g id="edge25" class="edge">
 <title>src_editor_inline_GraphSplitPopoverContent_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M745.43,-713.3C757.38,-706.16 768.99,-696.76 776.25,-684.77 830.29,-595.55 740.73,-292.69 812.25,-216.77 895.7,-128.17 1265.61,-77.1 1356.75,-157.77 1428.07,-220.89 1465.08,-929.55 1472.3,-1083.41"/>
 <polygon fill="#999999" stroke="#999999" points="1468.79,-1083.32 1472.75,-1093.15 1475.79,-1083 1468.79,-1083.32"/>
 </g>
 <!-- src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_editor_inline_GraphAreaControls_svelte -->
-<g id="edge34" class="edge">
+<g id="edge26" class="edge">
 <title>src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_editor_inline_GraphAreaControls_svelte</title>
 <path fill="none" stroke="#999999" d="M722.31,-420.26C743.82,-438.19 778.58,-465.17 812.25,-482.77 814.95,-484.18 817.74,-485.54 820.59,-486.86"/>
 <polygon fill="#999999" stroke="#999999" points="819.12,-490.04 829.69,-490.79 821.9,-483.61 819.12,-490.04"/>
@@ -386,7 +386,7 @@
 </g>
 </g>
 <!-- src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_editor_inline_SelectionMarkerShiftButtons_svelte -->
-<g id="edge33" class="edge">
+<g id="edge27" class="edge">
 <title>src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_editor_inline_SelectionMarkerShiftButtons_svelte</title>
 <path fill="none" stroke="#999999" d="M722.31,-383.27C743.82,-365.35 778.58,-338.36 812.25,-320.77 814.95,-319.36 817.74,-317.99 820.59,-316.68"/>
 <polygon fill="#999999" stroke="#999999" points="821.9,-319.92 829.69,-312.74 819.12,-313.5 821.9,-319.92"/>
@@ -402,7 +402,7 @@
 </g>
 </g>
 <!-- src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_editor_inline_SelectionToolbar_svelte -->
-<g id="edge37" class="edge">
+<g id="edge28" class="edge">
 <title>src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_editor_inline_SelectionToolbar_svelte</title>
 <path fill="none" stroke="#999999" d="M754.44,-417.03C776.12,-423.22 801.39,-430.43 824.2,-436.94"/>
 <polygon fill="#999999" stroke="#999999" points="823.14,-440.28 833.72,-439.66 825.07,-433.55 823.14,-440.28"/>
@@ -418,7 +418,7 @@
 </g>
 </g>
 <!-- src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_editor_inline_TimeViewportScroller_svelte -->
-<g id="edge35" class="edge">
+<g id="edge29" class="edge">
 <title>src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_editor_inline_TimeViewportScroller_svelte</title>
 <path fill="none" stroke="#999999" d="M754.44,-386.51C773.33,-381.12 794.93,-374.95 815.27,-369.14"/>
 <polygon fill="#999999" stroke="#999999" points="815.98,-372.58 824.63,-366.47 814.05,-365.85 815.98,-372.58"/>
@@ -434,19 +434,19 @@
 </g>
 </g>
 <!-- src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_editor_inline_ZoomControls_svelte -->
-<g id="edge36" class="edge">
+<g id="edge30" class="edge">
 <title>src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_editor_inline_ZoomControls_svelte</title>
 <path fill="none" stroke="#999999" d="M754.44,-401.77C777.82,-401.77 805.38,-401.77 829.52,-401.77"/>
 <polygon fill="#999999" stroke="#999999" points="829.2,-405.27 839.2,-401.77 829.2,-398.27 829.2,-405.27"/>
 </g>
 <!-- src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge38" class="edge">
+<g id="edge31" class="edge">
 <title>src_editor_inline_GraphVisualizer_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M702.87,-383.32C708.84,-334.92 732.03,-203.77 812.25,-141.77 860.17,-104.73 1311.9,-76.07 1356.75,-116.77 1430.42,-183.62 1465.7,-924.93 1472.42,-1083.17"/>
 <polygon fill="#999999" stroke="#999999" points="1468.91,-1082.97 1472.83,-1092.81 1475.9,-1082.67 1468.91,-1082.97"/>
 </g>
 <!-- src_editor_inline_HistorySplitButton_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte -->
-<g id="edge29" class="edge">
+<g id="edge32" class="edge">
 <title>src_editor_inline_HistorySplitButton_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M565.65,-639.35C619.41,-614.77 720.64,-572.51 812.25,-556.77 846.8,-550.83 941.77,-535.99 970,-556.77 1003.74,-581.6 981.2,-608.39 998,-646.77 1023.64,-705.31 1063.18,-768.85 1086.29,-804.15"/>
 <polygon fill="#999999" stroke="#999999" points="1083.09,-805.64 1091.52,-812.06 1088.93,-801.79 1083.09,-805.64"/>
@@ -462,7 +462,7 @@
 </g>
 </g>
 <!-- src_editor_inline_HistorySplitButton_svelte&#45;&gt;src_editor_inline_SplitButtonPrimary_svelte -->
-<g id="edge30" class="edge">
+<g id="edge33" class="edge">
 <title>src_editor_inline_HistorySplitButton_svelte&#45;&gt;src_editor_inline_SplitButtonPrimary_svelte</title>
 <path fill="none" stroke="#999999" d="M583.88,-657.77C598.37,-657.77 614.12,-657.77 629.19,-657.77"/>
 <polygon fill="#999999" stroke="#999999" points="629.03,-661.27 639.03,-657.77 629.03,-654.27 629.03,-661.27"/>
@@ -478,7 +478,7 @@
 </g>
 </g>
 <!-- src_editor_inline_PlayAutoAdvanceControls_svelte&#45;&gt;src_lib_UnitNumberInput_svelte -->
-<g id="edge47" class="edge">
+<g id="edge34" class="edge">
 <title>src_editor_inline_PlayAutoAdvanceControls_svelte&#45;&gt;src_lib_UnitNumberInput_svelte</title>
 <path fill="none" stroke="#999999" d="M966.22,-948.67C1036.99,-948.03 1142.02,-958.8 1205.75,-1019.77 1252.17,-1064.18 1200.94,-1110.15 1241.75,-1159.77 1242,-1160.07 1242.25,-1160.36 1242.5,-1160.66"/>
 <polygon fill="#999999" stroke="#999999" points="1239.98,-1163.1 1249.71,-1167.29 1244.72,-1157.94 1239.98,-1163.1"/>
@@ -494,55 +494,55 @@
 </g>
 </g>
 <!-- src_editor_inline_PlayRepeatControls_svelte&#45;&gt;src_lib_UnitNumberInput_svelte -->
-<g id="edge5" class="edge">
+<g id="edge35" class="edge">
 <title>src_editor_inline_PlayRepeatControls_svelte&#45;&gt;src_lib_UnitNumberInput_svelte</title>
 <path fill="none" stroke="#999999" d="M953.73,-1023.6C1022.11,-1022.22 1132.49,-1030.02 1205.75,-1085.77 1234.86,-1107.91 1215.8,-1134 1241.75,-1159.77 1242.24,-1160.26 1242.75,-1160.74 1243.26,-1161.22"/>
 <polygon fill="#999999" stroke="#999999" points="1241.09,-1163.96 1251.13,-1167.34 1245.39,-1158.44 1241.09,-1163.96"/>
 </g>
 <!-- src_editor_inline_PlayRepeatControls_svelte&#45;&gt;src_lib_ValueSlider_svelte -->
-<g id="edge6" class="edge">
+<g id="edge36" class="edge">
 <title>src_editor_inline_PlayRepeatControls_svelte&#45;&gt;src_lib_ValueSlider_svelte</title>
 <path fill="none" stroke="#999999" d="M925.11,-1046.13C940.85,-1056.46 958.67,-1070.71 970,-1087.77 996.96,-1128.36 963.36,-1159.5 998,-1193.77 1011.63,-1207.25 1030.97,-1214.32 1049.45,-1217.92"/>
 <polygon fill="#999999" stroke="#999999" points="1048.87,-1221.38 1059.3,-1219.51 1049.98,-1214.46 1048.87,-1221.38"/>
 </g>
 <!-- src_editor_inline_PlaySplitButton_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte -->
-<g id="edge56" class="edge">
+<g id="edge37" class="edge">
 <title>src_editor_inline_PlaySplitButton_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M752.68,-883.92C771.4,-880.16 792.74,-876.06 812.25,-872.77 886.62,-860.21 972.09,-848.56 1031.37,-840.91"/>
 <polygon fill="#999999" stroke="#999999" points="1031.52,-844.42 1041,-839.67 1030.63,-837.47 1031.52,-844.42"/>
 </g>
 <!-- src_editor_inline_PlaySplitButton_svelte&#45;&gt;src_editor_inline_PlayAutoAdvanceControls_svelte -->
-<g id="edge59" class="edge">
+<g id="edge38" class="edge">
 <title>src_editor_inline_PlaySplitButton_svelte&#45;&gt;src_editor_inline_PlayAutoAdvanceControls_svelte</title>
 <path fill="none" stroke="#999999" d="M752.68,-910.89C773.54,-917.4 797.94,-925.01 820.35,-932"/>
 <polygon fill="#999999" stroke="#999999" points="819.13,-935.28 829.71,-934.92 821.21,-928.6 819.13,-935.28"/>
 </g>
 <!-- src_editor_inline_PlaySplitButton_svelte&#45;&gt;src_editor_inline_PlayRepeatControls_svelte -->
-<g id="edge55" class="edge">
+<g id="edge39" class="edge">
 <title>src_editor_inline_PlaySplitButton_svelte&#45;&gt;src_editor_inline_PlayRepeatControls_svelte</title>
 <path fill="none" stroke="#999999" d="M723.02,-913C745.07,-930.97 780.23,-958.83 812.25,-980.77 823.65,-988.58 836.35,-996.54 848.14,-1003.63"/>
 <polygon fill="#999999" stroke="#999999" points="846.09,-1006.49 856.48,-1008.6 849.67,-1000.47 846.09,-1006.49"/>
 </g>
 <!-- src_editor_inline_PlaySplitButton_svelte&#45;&gt;src_editor_inline_SplitDefaultSaveButton_svelte -->
-<g id="edge57" class="edge">
+<g id="edge40" class="edge">
 <title>src_editor_inline_PlaySplitButton_svelte&#45;&gt;src_editor_inline_SplitDefaultSaveButton_svelte</title>
 <path fill="none" stroke="#999999" d="M752.68,-896.13C770.69,-896.61 791.33,-897.16 811.05,-897.68"/>
 <polygon fill="#999999" stroke="#999999" points="810.93,-901.17 821.02,-897.94 811.11,-894.18 810.93,-901.17"/>
 </g>
 <!-- src_editor_inline_PlaySplitButton_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge58" class="edge">
+<g id="edge41" class="edge">
 <title>src_editor_inline_PlaySplitButton_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M724.96,-876.42C742.55,-861.41 765.23,-838.53 776.25,-812.77 800.16,-756.87 767.87,-308.32 812.25,-266.77 863.43,-218.85 903.85,-243.53 970,-266.77 1177.84,-339.78 1240.69,-389.53 1356.75,-576.77 1461.97,-746.51 1473.23,-997.79 1473.86,-1083.15"/>
 <polygon fill="#999999" stroke="#999999" points="1470.36,-1083.01 1473.89,-1093 1477.36,-1082.99 1470.36,-1083.01"/>
 </g>
 <!-- src_editor_inline_PresetSplitButton_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte -->
-<g id="edge63" class="edge">
+<g id="edge42" class="edge">
 <title>src_editor_inline_PresetSplitButton_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M424.61,-841.94C555.63,-839.98 883.73,-835.07 1031.13,-832.87"/>
 <polygon fill="#999999" stroke="#999999" points="1030.82,-836.38 1040.77,-832.73 1030.72,-829.38 1030.82,-836.38"/>
 </g>
 <!-- src_editor_inline_PresetSplitButton_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge64" class="edge">
+<g id="edge43" class="edge">
 <title>src_editor_inline_PresetSplitButton_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M380.63,-861.17C393.5,-882.06 414.3,-917.47 428.5,-949.77 548.63,-1223.14 400.4,-1564.77 699,-1564.77 699,-1564.77 699,-1564.77 1106.88,-1564.77 1218.58,-1564.77 1278.46,-1617.44 1356.75,-1537.77 1419,-1474.43 1337.65,-1209.41 1392.75,-1139.77 1399.85,-1130.8 1410.02,-1124.79 1420.78,-1120.76"/>
 <polygon fill="#999999" stroke="#999999" points="1421.69,-1124.14 1430.18,-1117.81 1419.6,-1117.46 1421.69,-1124.14"/>
@@ -558,37 +558,37 @@
 </g>
 </g>
 <!-- src_editor_inline_RecordingSplitOptions_svelte&#45;&gt;src_editor_inline_SplitDefaultSaveButton_svelte -->
-<g id="edge39" class="edge">
+<g id="edge44" class="edge">
 <title>src_editor_inline_RecordingSplitOptions_svelte&#45;&gt;src_editor_inline_SplitDefaultSaveButton_svelte</title>
 <path fill="none" stroke="#999999" d="M716.96,-1009.29C737.14,-986.95 773.89,-949.53 812.25,-926.77 814.4,-925.49 816.62,-924.27 818.89,-923.09"/>
 <polygon fill="#999999" stroke="#999999" points="820.21,-926.33 827.73,-918.87 817.19,-920.02 820.21,-926.33"/>
 </g>
 <!-- src_editor_inline_RecordingSplitOptions_svelte&#45;&gt;src_lib_UnitNumberInput_svelte -->
-<g id="edge40" class="edge">
+<g id="edge45" class="edge">
 <title>src_editor_inline_RecordingSplitOptions_svelte&#45;&gt;src_lib_UnitNumberInput_svelte</title>
 <path fill="none" stroke="#999999" d="M703.75,-1046C714.32,-1113.32 754.61,-1346.21 812.25,-1388.77 952.95,-1492.64 1070.2,-1499.27 1205.75,-1388.77 1267.3,-1338.59 1192.82,-1276.31 1241.75,-1213.77 1241.99,-1213.46 1242.23,-1213.16 1242.48,-1212.86"/>
 <polygon fill="#999999" stroke="#999999" points="1244.73,-1215.55 1249.56,-1206.12 1239.9,-1210.48 1244.73,-1215.55"/>
 </g>
 <!-- src_editor_inline_RecordingSplitOptions_svelte&#45;&gt;src_lib_ValueSlider_svelte -->
-<g id="edge41" class="edge">
+<g id="edge46" class="edge">
 <title>src_editor_inline_RecordingSplitOptions_svelte&#45;&gt;src_lib_ValueSlider_svelte</title>
 <path fill="none" stroke="#999999" d="M720.69,-1046.09C742.03,-1065.26 777.69,-1095.36 812.25,-1115.77 889.35,-1161.29 913.08,-1165.39 998,-1193.77 1014.68,-1199.34 1033.15,-1204.39 1049.98,-1208.58"/>
 <polygon fill="#999999" stroke="#999999" points="1048.75,-1211.88 1059.3,-1210.84 1050.41,-1205.08 1048.75,-1211.88"/>
 </g>
 <!-- src_editor_inline_SelectionMarkerShiftButtons_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge65" class="edge">
+<g id="edge47" class="edge">
 <title>src_editor_inline_SelectionMarkerShiftButtons_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M952.7,-312.12C958.69,-314.71 964.56,-317.59 970,-320.77 1167.93,-436.26 1236.8,-466.51 1356.75,-661.77 1443.58,-803.11 1466.3,-1007.43 1471.9,-1083.12"/>
 <polygon fill="#999999" stroke="#999999" points="1468.4,-1083.28 1472.58,-1093.02 1475.38,-1082.8 1468.4,-1083.28"/>
 </g>
 <!-- src_editor_inline_SelectionToolbar_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte -->
-<g id="edge72" class="edge">
+<g id="edge48" class="edge">
 <title>src_editor_inline_SelectionToolbar_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M947.05,-466.4C955.76,-470.28 963.89,-475.56 970,-482.77 1017.81,-539.18 972.89,-577.22 998,-646.77 1019.65,-706.72 1060.39,-769.55 1084.84,-804.37"/>
 <polygon fill="#999999" stroke="#999999" points="1081.75,-806.07 1090.39,-812.19 1087.46,-802.01 1081.75,-806.07"/>
 </g>
 <!-- src_editor_inline_SelectionToolbar_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge73" class="edge">
+<g id="edge49" class="edge">
 <title>src_editor_inline_SelectionToolbar_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M946.99,-467.54C955.49,-471.29 963.57,-476.24 970,-482.77 997.91,-511.11 969.02,-540.53 998,-567.77 1118.1,-680.65 1240.36,-545.06 1356.75,-661.77 1417.36,-722.55 1457.81,-992.55 1469.86,-1083.07"/>
 <polygon fill="#999999" stroke="#999999" points="1466.38,-1083.42 1471.15,-1092.88 1473.32,-1082.51 1466.38,-1083.42"/>
@@ -604,37 +604,37 @@
 </g>
 </g>
 <!-- src_editor_inline_SplitButton_svelte&#45;&gt;src_editor_inline_SplitButtonMenu_svelte -->
-<g id="edge66" class="edge">
+<g id="edge50" class="edge">
 <title>src_editor_inline_SplitButton_svelte&#45;&gt;src_editor_inline_SplitButtonMenu_svelte</title>
 <path fill="none" stroke="#999999" d="M411.66,-731.77C426.48,-731.77 443.46,-731.77 459.69,-731.77"/>
 <polygon fill="#999999" stroke="#999999" points="459.25,-735.27 469.25,-731.77 459.25,-728.27 459.25,-735.27"/>
 </g>
 <!-- src_editor_inline_SplitButton_svelte&#45;&gt;src_editor_inline_SplitButtonPrimary_svelte -->
-<g id="edge67" class="edge">
+<g id="edge51" class="edge">
 <title>src_editor_inline_SplitButton_svelte&#45;&gt;src_editor_inline_SplitButtonPrimary_svelte</title>
 <path fill="none" stroke="#999999" d="M411.52,-718.62C427.96,-713.83 447.01,-708.65 464.5,-704.77 518.68,-692.75 533.36,-695.76 587.75,-684.77 601.35,-682.02 615.81,-678.76 629.65,-675.47"/>
 <polygon fill="#999999" stroke="#999999" points="630.21,-678.94 639.11,-673.2 628.57,-672.13 630.21,-678.94"/>
 </g>
 <!-- src_editor_inline_SplitButtonMenu_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte -->
-<g id="edge43" class="edge">
+<g id="edge52" class="edge">
 <title>src_editor_inline_SplitButtonMenu_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M581.26,-713.85C594.97,-710.09 609.77,-706.68 623.75,-704.77 699.98,-694.32 898.48,-676.39 970,-704.77 983.35,-710.07 1043.77,-769.83 1079.05,-805.46"/>
 <polygon fill="#999999" stroke="#999999" points="1076.43,-807.79 1085.95,-812.44 1081.41,-802.87 1076.43,-807.79"/>
 </g>
 <!-- src_editor_inline_SplitButtonMenu_svelte&#45;&gt;src_editor_inline_GraphSplitPopoverContent_svelte -->
-<g id="edge44" class="edge">
+<g id="edge53" class="edge">
 <title>src_editor_inline_SplitButtonMenu_svelte&#45;&gt;src_editor_inline_GraphSplitPopoverContent_svelte</title>
 <path fill="none" stroke="#999999" d="M581.04,-731.77C590.94,-731.77 601.51,-731.77 612.09,-731.77"/>
 <polygon fill="#999999" stroke="#999999" points="612.05,-735.27 622.05,-731.77 612.05,-728.27 612.05,-735.27"/>
 </g>
 <!-- src_editor_inline_SplitButtonMenu_svelte&#45;&gt;src_editor_inline_RecordingSplitOptions_svelte -->
-<g id="edge46" class="edge">
+<g id="edge54" class="edge">
 <title>src_editor_inline_SplitButtonMenu_svelte&#45;&gt;src_editor_inline_RecordingSplitOptions_svelte</title>
 <path fill="none" stroke="#999999" d="M558.79,-750.21C569.4,-757.82 580.39,-767.51 587.75,-778.77 623.61,-833.63 596.31,-862.25 623.75,-921.77 637.19,-950.92 658.92,-980.39 675.58,-1000.84"/>
 <polygon fill="#999999" stroke="#999999" points="672.78,-1002.94 681.87,-1008.4 678.17,-998.47 672.78,-1002.94"/>
 </g>
 <!-- src_editor_inline_SplitButtonMenu_svelte&#45;&gt;src_editor_inline_SplitButtonPrimary_svelte -->
-<g id="edge45" class="edge">
+<g id="edge55" class="edge">
 <title>src_editor_inline_SplitButtonMenu_svelte&#45;&gt;src_editor_inline_SplitButtonPrimary_svelte</title>
 <path fill="none" stroke="#999999" d="M569.42,-713.29C586.31,-705.94 605.94,-697.43 623.75,-689.77 630.67,-686.79 637.96,-683.67 645.16,-680.6"/>
 <polygon fill="#999999" stroke="#999999" points="646.38,-683.89 654.21,-676.75 643.64,-677.45 646.38,-683.89"/>
@@ -650,31 +650,31 @@
 </g>
 </g>
 <!-- src_editor_inline_SplitButtonMenu_svelte&#45;&gt;src_editor_inline_SplitValueOptions_svelte -->
-<g id="edge42" class="edge">
+<g id="edge56" class="edge">
 <title>src_editor_inline_SplitButtonMenu_svelte&#45;&gt;src_editor_inline_SplitValueOptions_svelte</title>
 <path fill="none" stroke="#999999" d="M581.04,-748.71C596.95,-753.7 614.56,-759.24 631.23,-764.47"/>
 <polygon fill="#999999" stroke="#999999" points="629.98,-767.75 640.57,-767.41 632.08,-761.07 629.98,-767.75"/>
 </g>
 <!-- src_editor_inline_SplitButtonPrimary_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte -->
-<g id="edge31" class="edge">
+<g id="edge57" class="edge">
 <title>src_editor_inline_SplitButtonPrimary_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M759.33,-662.39C832.87,-668.57 951.94,-679.9 970,-689.77 987.18,-699.16 984.88,-709.24 998,-723.77 1024.07,-752.63 1055.56,-784.07 1077.58,-805.54"/>
 <polygon fill="#999999" stroke="#999999" points="1075.11,-808.03 1084.72,-812.48 1079.99,-803.01 1075.11,-808.03"/>
 </g>
 <!-- src_editor_inline_SplitButtonPrimary_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge32" class="edge">
+<g id="edge58" class="edge">
 <title>src_editor_inline_SplitButtonPrimary_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M708.1,-639.34C722.72,-600.79 756.48,-508.59 776.25,-428.77 787.74,-382.38 775.74,-247.6 812.25,-216.77 998.79,-59.23 1207.38,-96.63 1356.75,-289.77 1455.64,-417.63 1470.95,-951.87 1473.24,-1083.41"/>
 <polygon fill="#999999" stroke="#999999" points="1469.73,-1083.07 1473.39,-1093.01 1476.73,-1082.96 1469.73,-1083.07"/>
 </g>
 <!-- src_editor_inline_SplitDefaultSaveButton_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte -->
-<g id="edge24" class="edge">
+<g id="edge59" class="edge">
 <title>src_editor_inline_SplitDefaultSaveButton_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M949.98,-881.28C976.59,-872.77 1008.36,-862.62 1036.18,-853.72"/>
 <polygon fill="#999999" stroke="#999999" points="1037.13,-857.09 1045.59,-850.72 1035,-850.43 1037.13,-857.09"/>
 </g>
 <!-- src_editor_inline_SplitDefaultSaveButton_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge25" class="edge">
+<g id="edge60" class="edge">
 <title>src_editor_inline_SplitDefaultSaveButton_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M959.94,-916.99C963.72,-919.78 967.14,-923.01 970,-926.77 1027.9,-1002.76 928.28,-1290.45 998,-1355.77 1116.68,-1466.95 1253.81,-1409.66 1356.75,-1283.77 1398.51,-1232.7 1347.94,-1188.18 1392.75,-1139.77 1400.21,-1131.71 1410.15,-1126.05 1420.49,-1122.08"/>
 <polygon fill="#999999" stroke="#999999" points="1421.48,-1125.44 1429.89,-1119 1419.3,-1118.79 1421.48,-1125.44"/>
@@ -690,7 +690,7 @@
 </g>
 </g>
 <!-- src_editor_inline_SplitExtraFields_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge50" class="edge">
+<g id="edge61" class="edge">
 <title>src_editor_inline_SplitExtraFields_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M944.42,-733.83C1007.25,-737.21 1115.46,-745.9 1205.75,-767.77 1275.47,-784.65 1305.41,-774.67 1356.75,-824.77 1431.75,-897.95 1460.22,-1025.82 1469.59,-1083.3"/>
 <polygon fill="#999999" stroke="#999999" points="1466.1,-1083.61 1471.08,-1092.96 1473.02,-1082.54 1466.1,-1083.61"/>
@@ -706,7 +706,7 @@
 </g>
 </g>
 <!-- src_editor_inline_SplitExtraFields_svelte&#45;&gt;src_lib_PauseAdvancedParamsFields_svelte -->
-<g id="edge48" class="edge">
+<g id="edge62" class="edge">
 <title>src_editor_inline_SplitExtraFields_svelte&#45;&gt;src_lib_PauseAdvancedParamsFields_svelte</title>
 <path fill="none" stroke="#999999" d="M944.38,-740.64C954.24,-744.63 963.49,-750.41 970,-758.77 1014.4,-815.79 951.91,-1027.11 998,-1082.77 1002.21,-1087.85 1007.21,-1092.12 1012.72,-1095.69"/>
 <polygon fill="#999999" stroke="#999999" points="1010.63,-1098.53 1021.07,-1100.32 1014.03,-1092.41 1010.63,-1098.53"/>
@@ -722,7 +722,7 @@
 </g>
 </g>
 <!-- src_editor_inline_SplitExtraFields_svelte&#45;&gt;src_lib_SizeReductionAdvancedParamsFields_svelte -->
-<g id="edge49" class="edge">
+<g id="edge63" class="edge">
 <title>src_editor_inline_SplitExtraFields_svelte&#45;&gt;src_lib_SizeReductionAdvancedParamsFields_svelte</title>
 <path fill="none" stroke="#999999" d="M944.46,-740.57C954.32,-744.57 963.55,-750.37 970,-758.77 1021.73,-826.08 943.42,-1074.75 998,-1139.77 998.25,-1140.07 998.51,-1140.37 998.77,-1140.67"/>
 <polygon fill="#999999" stroke="#999999" points="996.23,-1143.08 1005.91,-1147.38 1001.02,-1137.98 996.23,-1143.08"/>
@@ -738,25 +738,25 @@
 </g>
 </g>
 <!-- src_editor_inline_SplitRunButtons_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge83" class="edge">
+<g id="edge64" class="edge">
 <title>src_editor_inline_SplitRunButtons_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M945.52,-652.87C953.92,-656.01 962.35,-659.64 970,-663.77 983.93,-671.27 983.73,-678.93 998,-685.77 1145.89,-756.57 1236.06,-660.78 1356.75,-771.77 1448.9,-856.51 1468.4,-1017.04 1472.52,-1083.17"/>
 <polygon fill="#999999" stroke="#999999" points="1469.01,-1083.07 1473.05,-1092.86 1476,-1082.69 1469.01,-1083.07"/>
 </g>
 <!-- src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_editor_inline_SplitDefaultSaveButton_svelte -->
-<g id="edge79" class="edge">
+<g id="edge65" class="edge">
 <title>src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_editor_inline_SplitDefaultSaveButton_svelte</title>
 <path fill="none" stroke="#999999" d="M731.39,-804.08C763.55,-823.47 814.47,-854.17 849.94,-875.54"/>
 <polygon fill="#999999" stroke="#999999" points="847.83,-878.36 858.2,-880.53 851.45,-872.37 847.83,-878.36"/>
 </g>
 <!-- src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_editor_inline_SplitExtraFields_svelte -->
-<g id="edge80" class="edge">
+<g id="edge66" class="edge">
 <title>src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_editor_inline_SplitExtraFields_svelte</title>
 <path fill="none" stroke="#999999" d="M757.74,-769.57C779.62,-763.32 804.74,-756.15 827.17,-749.74"/>
 <polygon fill="#999999" stroke="#999999" points="827.83,-753.19 836.49,-747.08 825.91,-746.46 827.83,-753.19"/>
 </g>
 <!-- src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_editor_inline_SplitRunButtons_svelte -->
-<g id="edge76" class="edge">
+<g id="edge67" class="edge">
 <title>src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_editor_inline_SplitRunButtons_svelte</title>
 <path fill="none" stroke="#999999" d="M757.75,-769.94C764.33,-766.82 770.67,-763.13 776.25,-758.77 798.97,-741 793.14,-726.37 812.25,-704.77 825.56,-689.72 842.23,-674.95 856.73,-663.12"/>
 <polygon fill="#999999" stroke="#999999" points="858.62,-666.08 864.24,-657.1 854.25,-660.62 858.62,-666.08"/>
@@ -772,43 +772,43 @@
 </g>
 </g>
 <!-- src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_editor_inline_SplitValuePresetGrid_svelte -->
-<g id="edge81" class="edge">
+<g id="edge68" class="edge">
 <title>src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_editor_inline_SplitValuePresetGrid_svelte</title>
 <path fill="none" stroke="#999999" d="M757.88,-772.47C764.76,-768.93 771.15,-764.44 776.25,-758.77 821.52,-708.43 766.71,-660.86 812.25,-610.77 814.15,-608.68 816.21,-606.76 818.41,-604.98"/>
 <polygon fill="#999999" stroke="#999999" points="819.89,-608.21 826.2,-599.7 815.96,-602.42 819.89,-608.21"/>
 </g>
 <!-- src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge82" class="edge">
+<g id="edge69" class="edge">
 <title>src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M757.7,-773.82C764.88,-770.09 771.39,-765.19 776.25,-758.77 846.52,-665.85 727.09,-315.26 812.25,-235.77 863.54,-187.89 1187.47,-265.69 1205.75,-274.77 1288.53,-315.89 1313.28,-336.2 1356.75,-417.77 1420.17,-536.79 1461.03,-966.19 1471.16,-1083.17"/>
 <polygon fill="#999999" stroke="#999999" points="1467.65,-1083.21 1471.99,-1092.87 1474.62,-1082.61 1467.65,-1083.21"/>
 </g>
 <!-- src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_lib_UnitNumberInput_svelte -->
-<g id="edge78" class="edge">
+<g id="edge70" class="edge">
 <title>src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_lib_UnitNumberInput_svelte</title>
 <path fill="none" stroke="#999999" d="M723.97,-804.09C741.27,-819.25 764.02,-842.34 776.25,-867.77 821.47,-961.81 772.5,-1003.29 812.25,-1099.77 865.8,-1229.74 872.77,-1291.91 998,-1355.77 1039.13,-1376.74 1169.31,-1384.12 1205.75,-1355.77 1257.13,-1315.78 1200.48,-1264.12 1241.75,-1213.77 1242,-1213.47 1242.25,-1213.17 1242.5,-1212.88"/>
 <polygon fill="#999999" stroke="#999999" points="1244.72,-1215.59 1249.7,-1206.24 1239.98,-1210.44 1244.72,-1215.59"/>
 </g>
 <!-- src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_lib_ValueSlider_svelte -->
-<g id="edge77" class="edge">
+<g id="edge71" class="edge">
 <title>src_editor_inline_SplitValueOptions_svelte&#45;&gt;src_lib_ValueSlider_svelte</title>
 <path fill="none" stroke="#999999" d="M723.72,-804.22C740.87,-819.44 763.57,-842.57 776.25,-867.77 814.3,-943.37 757.98,-989.82 812.25,-1054.77 860.45,-1112.45 917.5,-1061.97 970,-1115.77 995.73,-1142.13 970.72,-1169.02 998,-1193.77 1012.09,-1206.55 1031.34,-1213.47 1049.63,-1217.16"/>
 <polygon fill="#999999" stroke="#999999" points="1048.9,-1220.59 1059.34,-1218.82 1050.07,-1213.69 1048.9,-1220.59"/>
 </g>
 <!-- src_editor_inline_SplitValuePresetGrid_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge71" class="edge">
+<g id="edge72" class="edge">
 <title>src_editor_inline_SplitValuePresetGrid_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M954.95,-601.88C960.25,-604.48 965.35,-607.43 970,-610.77 986.48,-622.57 980.66,-636.27 998,-646.77 1136.61,-730.7 1236.35,-603.32 1356.75,-711.77 1413.24,-762.65 1455.6,-999.21 1469.08,-1083.14"/>
 <polygon fill="#999999" stroke="#999999" points="1465.6,-1083.55 1470.62,-1092.88 1472.52,-1082.46 1465.6,-1083.55"/>
 </g>
 <!-- src_editor_inline_ZoomControls_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte -->
-<g id="edge60" class="edge">
+<g id="edge73" class="edge">
 <title>src_editor_inline_ZoomControls_svelte&#45;&gt;src_editor_inline_EditorCommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M941.3,-409.76C952.21,-413.77 962.69,-419.77 970,-428.77 1031.61,-504.58 966.73,-554.22 998,-646.77 1018.35,-706.99 1059.35,-769.5 1084.24,-804.24"/>
 <polygon fill="#999999" stroke="#999999" points="1081.2,-806.01 1089.91,-812.05 1086.86,-801.9 1081.2,-806.01"/>
 </g>
 <!-- src_editor_inline_ZoomControls_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge61" class="edge">
+<g id="edge74" class="edge">
 <title>src_editor_inline_ZoomControls_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M941.31,-408.61C1037.08,-424.66 1248.63,-473.95 1356.75,-606.77 1417.82,-681.79 1458.62,-986.53 1470.23,-1083.2"/>
 <polygon fill="#999999" stroke="#999999" points="1466.73,-1083.4 1471.38,-1092.92 1473.68,-1082.58 1466.73,-1083.4"/>
@@ -834,7 +834,7 @@
 </g>
 </g>
 <!-- src_editor_inline_chorusing_controller_ts&#45;&gt;src_editor_inline_chorusing_state_ts -->
-<g id="edge27" class="edge">
+<g id="edge75" class="edge">
 <title>src_editor_inline_chorusing_controller_ts&#45;&gt;src_editor_inline_chorusing_state_ts</title>
 <path fill="none" stroke="#999999" d="M123.09,-661.67C134.99,-663.9 147.65,-666.28 159.62,-668.53"/>
 <polygon fill="#999999" stroke="#999999" points="158.88,-671.95 169.36,-670.36 160.17,-665.07 158.88,-671.95"/>
@@ -850,7 +850,7 @@
 </g>
 </g>
 <!-- src_editor_inline_chorusing_dom_ts&#45;&gt;src_editor_inline_chorusing_state_ts -->
-<g id="edge1" class="edge">
+<g id="edge76" class="edge">
 <title>src_editor_inline_chorusing_dom_ts&#45;&gt;src_editor_inline_chorusing_state_ts</title>
 <path fill="none" stroke="#999999" d="M113.12,-697.74C127.77,-694.99 144.36,-691.87 159.81,-688.97"/>
 <polygon fill="#999999" stroke="#999999" points="160.13,-692.47 169.32,-687.18 158.84,-685.59 160.13,-692.47"/>
@@ -886,7 +886,7 @@
 </g>
 </g>
 <!-- src_editor_inline_field_controller_ts&#45;&gt;src_editor_inline_EditorControls_svelte -->
-<g id="edge28" class="edge">
+<g id="edge77" class="edge">
 <title>src_editor_inline_field_controller_ts&#45;&gt;src_editor_inline_EditorControls_svelte</title>
 <path fill="none" stroke="#999999" d="M111.57,-759.77C124.4,-759.77 138.84,-759.77 152.75,-759.77"/>
 <polygon fill="#999999" stroke="#999999" points="152.74,-763.27 162.74,-759.77 152.74,-756.27 152.74,-763.27"/>
@@ -902,13 +902,13 @@
 </g>
 </g>
 <!-- src_editor_inline_types_ts&#45;&gt;src_editor_inline_editor_playback_types_ts -->
-<g id="edge22" class="edge">
+<g id="edge78" class="edge">
 <title>src_editor_inline_types_ts&#45;&gt;src_editor_inline_editor_playback_types_ts</title>
 <path fill="none" stroke="#999999" d="M103.35,-837.56C116.49,-836.28 132.12,-834.75 147.42,-833.26"/>
 <polygon fill="#999999" stroke="#999999" points="147.35,-836.79 156.97,-832.33 146.68,-829.82 147.35,-836.79"/>
 </g>
 <!-- src_editor_inline_types_ts&#45;&gt;src_editor_inline_editor_runtime_types_ts -->
-<g id="edge23" class="edge">
+<g id="edge79" class="edge">
 <title>src_editor_inline_types_ts&#45;&gt;src_editor_inline_editor_runtime_types_ts</title>
 <path fill="none" stroke="#999999" d="M103.35,-849.94C117.3,-853.82 134.03,-858.48 150.22,-862.99"/>
 <polygon fill="#999999" stroke="#999999" points="149.27,-866.35 159.84,-865.66 151.14,-859.61 149.27,-866.35"/>
@@ -925,7 +925,7 @@
 </g>
 </g>
 <!-- src_lib_CommandIcon_svelte&#45;&gt;src_lib_icons_SelectionRemoveOutsideIcon_svelte -->
-<g id="edge84" class="edge">
+<g id="edge80" class="edge">
 <title>src_lib_CommandIcon_svelte&#45;&gt;src_lib_icons_SelectionRemoveOutsideIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M1350.86,-1142.99C1360.41,-1144.91 1370.66,-1146.98 1381.02,-1149.07"/>
 <polygon fill="#999999" stroke="#999999" points="1380.31,-1152.5 1390.8,-1151.05 1381.69,-1145.64 1380.31,-1152.5"/>
@@ -941,55 +941,55 @@
 </g>
 </g>
 <!-- src_lib_FieldTooltipTarget_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge85" class="edge">
+<g id="edge81" class="edge">
 <title>src_lib_FieldTooltipTarget_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M1346.17,-1222.27C1349.99,-1219.74 1353.59,-1216.91 1356.75,-1213.77 1382.7,-1188 1365.26,-1163.89 1392.75,-1139.77 1400.68,-1132.81 1410.45,-1127.64 1420.44,-1123.79"/>
 <polygon fill="#999999" stroke="#999999" points="1421.5,-1127.13 1429.84,-1120.6 1419.25,-1120.5 1421.5,-1127.13"/>
 </g>
 <!-- src_lib_PauseAdvancedParamsFields_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge89" class="edge">
+<g id="edge82" class="edge">
 <title>src_lib_PauseAdvancedParamsFields_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M1189.23,-1107.81C1206.57,-1106.96 1224.76,-1106.21 1241.75,-1105.77 1292.84,-1104.44 1305.66,-1104.24 1356.75,-1105.77 1377.47,-1106.39 1400.23,-1107.62 1420.12,-1108.89"/>
 <polygon fill="#999999" stroke="#999999" points="1419.74,-1112.37 1429.95,-1109.53 1420.2,-1105.39 1419.74,-1112.37"/>
 </g>
 <!-- src_lib_PauseAdvancedParamsFields_svelte&#45;&gt;src_lib_CommandIcon_svelte -->
-<g id="edge88" class="edge">
+<g id="edge83" class="edge">
 <title>src_lib_PauseAdvancedParamsFields_svelte&#45;&gt;src_lib_CommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M1189.15,-1121.37C1205.05,-1123.03 1221.46,-1124.74 1236.57,-1126.32"/>
 <polygon fill="#999999" stroke="#999999" points="1236.02,-1129.78 1246.33,-1127.34 1236.75,-1122.82 1236.02,-1129.78"/>
 </g>
 <!-- src_lib_PauseAdvancedParamsFields_svelte&#45;&gt;src_lib_FieldTooltipTarget_svelte -->
-<g id="edge87" class="edge">
+<g id="edge84" class="edge">
 <title>src_lib_PauseAdvancedParamsFields_svelte&#45;&gt;src_lib_FieldTooltipTarget_svelte</title>
 <path fill="none" stroke="#999999" d="M1189.02,-1129.01C1195.01,-1132.01 1200.68,-1135.57 1205.75,-1139.77 1233.9,-1163.11 1215.8,-1188 1241.75,-1213.77 1242.24,-1214.26 1242.75,-1214.74 1243.26,-1215.22"/>
 <polygon fill="#999999" stroke="#999999" points="1241.09,-1217.96 1251.13,-1221.34 1245.39,-1212.44 1241.09,-1217.96"/>
 </g>
 <!-- src_lib_PauseAdvancedParamsFields_svelte&#45;&gt;src_lib_UnitNumberInput_svelte -->
-<g id="edge86" class="edge">
+<g id="edge85" class="edge">
 <title>src_lib_PauseAdvancedParamsFields_svelte&#45;&gt;src_lib_UnitNumberInput_svelte</title>
 <path fill="none" stroke="#999999" d="M1182.02,-1131.23C1190.12,-1133.83 1198.17,-1136.68 1205.75,-1139.77 1222.7,-1146.67 1225.49,-1151.37 1241.75,-1159.77 1243.99,-1160.92 1246.28,-1162.09 1248.61,-1163.26"/>
 <polygon fill="#999999" stroke="#999999" points="1247.02,-1166.37 1257.53,-1167.67 1250.12,-1160.1 1247.02,-1166.37"/>
 </g>
 <!-- src_lib_SizeReductionAdvancedParamsFields_svelte&#45;&gt;src_lib_AqeTooltip_svelte -->
-<g id="edge54" class="edge">
+<g id="edge86" class="edge">
 <title>src_lib_SizeReductionAdvancedParamsFields_svelte&#45;&gt;src_lib_AqeTooltip_svelte</title>
 <path fill="none" stroke="#999999" d="M1192.86,-1185.04C1197.44,-1187.58 1201.78,-1190.47 1205.75,-1193.77 1233.9,-1217.11 1210.74,-1248.37 1241.75,-1267.77 1285.08,-1294.87 1316.01,-1298.63 1356.75,-1267.77 1403.86,-1232.08 1351.98,-1182.55 1392.75,-1139.77 1400.33,-1131.81 1410.31,-1126.2 1420.67,-1122.25"/>
 <polygon fill="#999999" stroke="#999999" points="1421.66,-1125.6 1430.07,-1119.16 1419.48,-1118.95 1421.66,-1125.6"/>
 </g>
 <!-- src_lib_SizeReductionAdvancedParamsFields_svelte&#45;&gt;src_lib_CommandIcon_svelte -->
-<g id="edge53" class="edge">
+<g id="edge87" class="edge">
 <title>src_lib_SizeReductionAdvancedParamsFields_svelte&#45;&gt;src_lib_CommandIcon_svelte</title>
 <path fill="none" stroke="#999999" d="M1206.21,-1149.12C1216.54,-1147.28 1226.82,-1145.46 1236.56,-1143.73"/>
 <polygon fill="#999999" stroke="#999999" points="1236.99,-1147.21 1246.22,-1142.01 1235.77,-1140.31 1236.99,-1147.21"/>
 </g>
 <!-- src_lib_SizeReductionAdvancedParamsFields_svelte&#45;&gt;src_lib_FieldTooltipTarget_svelte -->
-<g id="edge52" class="edge">
+<g id="edge88" class="edge">
 <title>src_lib_SizeReductionAdvancedParamsFields_svelte&#45;&gt;src_lib_FieldTooltipTarget_svelte</title>
 <path fill="none" stroke="#999999" d="M1182.02,-1185.23C1190.12,-1187.83 1198.17,-1190.68 1205.75,-1193.77 1222.7,-1200.67 1225.49,-1205.37 1241.75,-1213.77 1243.99,-1214.92 1246.28,-1216.09 1248.61,-1217.26"/>
 <polygon fill="#999999" stroke="#999999" points="1247.02,-1220.37 1257.53,-1221.67 1250.12,-1214.1 1247.02,-1220.37"/>
 </g>
 <!-- src_lib_SizeReductionAdvancedParamsFields_svelte&#45;&gt;src_lib_UnitNumberInput_svelte -->
-<g id="edge51" class="edge">
+<g id="edge89" class="edge">
 <title>src_lib_SizeReductionAdvancedParamsFields_svelte&#45;&gt;src_lib_UnitNumberInput_svelte</title>
 <path fill="none" stroke="#999999" d="M1206.21,-1177.15C1214.74,-1178.04 1223.24,-1178.93 1231.43,-1179.78"/>
 <polygon fill="#999999" stroke="#999999" points="1230.95,-1183.25 1241.26,-1180.81 1231.68,-1176.29 1230.95,-1183.25"/>

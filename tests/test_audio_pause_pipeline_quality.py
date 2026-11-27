@@ -85,7 +85,7 @@ def test_pause_pipeline_resolves_source_quality_for_final_and_working_audio(
         lambda *_args, **_kwargs: captured.update(working_codec_args=_args[6]) or 1800,
     )
     monkeypatch.setattr(
-        "anki_audio_quick_editor.audio_pause_pipeline._render_selected_pause_detection_pipeline",
+        "anki_audio_quick_editor.audio_pause_pipeline.render_pause_removal_audio",
         lambda _state, _config, _ffmpeg_path, output_path, _on_command, **kwargs: captured.update(
             final_codec_args=kwargs["codec_args"],
             final_output_mime_type=kwargs["output_mime_type"],

@@ -272,8 +272,8 @@ def test_batch_dialog_ignores_duplicate_start_while_running() -> None:
     }
     command = WebviewBridgeCommand("batch.start", payload=payload)
 
-    assert dialog._handle_batch_start(command)
-    assert dialog._handle_batch_start(command)
+    dialog._handle_batch_start(command)
+    dialog._handle_batch_start(command)
 
     assert len(started) == 1
     assert dialog._running is True

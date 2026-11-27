@@ -8,7 +8,7 @@ import re
 import pytest
 
 import anki_audio_quick_editor.editor_ui as editor_ui
-from anki_audio_quick_editor.editor_ui import injection_script
+from anki_audio_quick_editor.editor_ui import EditorInitialState, injection_script
 
 
 def _embedded_config(script: str) -> dict:
@@ -18,7 +18,9 @@ def _embedded_config(script: str) -> dict:
 
 
 def test_injection_script_embeds_audio_field_indices_and_bundle() -> None:
-    script = injection_script([1, 3])
+    script = injection_script(
+        [1, 3],
+    )
     config = _embedded_config(script)
 
     assert config["audioFieldIndices"] == [1, 3]
@@ -81,25 +83,37 @@ def test_injection_script_embeds_audio_field_indices_and_bundle() -> None:
 
 
 def test_injection_script_embeds_repeat_default() -> None:
-    script = injection_script([0], repeat_playback_by_default=True)
+    script = injection_script(
+        [0],
+        repeat_playback_by_default=True,
+    )
 
     assert _embedded_config(script)["repeatPlaybackByDefault"] is True
 
 
 def test_injection_script_embeds_show_graph_default() -> None:
-    script = injection_script([0], show_graph_by_default=True)
+    script = injection_script(
+        [0],
+        show_graph_by_default=True,
+    )
 
     assert _embedded_config(script)["showGraphByDefault"] is True
 
 
 def test_injection_script_embeds_selection_marker_shift_toggle() -> None:
-    script = injection_script([0], selection_marker_shift_buttons_enabled=False)
+    script = injection_script(
+        [0],
+        selection_marker_shift_buttons_enabled=False,
+    )
 
     assert _embedded_config(script)["selectionMarkerShiftButtonsEnabled"] is False
 
 
 def test_injection_script_embeds_visible_editor_buttons() -> None:
-    script = injection_script([0], visible_editor_buttons=["aqe:play", "aqe:settings"])
+    script = injection_script(
+        [0],
+        visible_editor_buttons=["aqe:play", "aqe:settings"],
+    )
 
     assert _embedded_config(script)["visibleEditorButtons"] == ["aqe:play", "aqe:settings"]
 
@@ -140,7 +154,10 @@ def test_injection_script_embeds_processing_presets() -> None:
 
 
 def test_injection_script_embeds_audio_field_sources() -> None:
-    script = injection_script([0, 2], audio_field_sources={0: "front.wav", 2: "back.mp3"})
+    script = injection_script(
+        [0, 2],
+        audio_field_sources={0: "front.wav", 2: "back.mp3"},
+    )
 
     assert '"audioFieldSources": {"0": "front.wav", "2": "back.mp3"}' in script
 
@@ -148,9 +165,11 @@ def test_injection_script_embeds_audio_field_sources() -> None:
 def test_injection_script_embeds_initial_history_availability() -> None:
     script = injection_script(
         [0],
-        initial_history_availability_by_field={
+        initial_state=EditorInitialState(
+            initial_history_availability_by_field={
             0: {"canUndo": True, "canRedo": False},
         },
+        ),
     )
 
     assert _embedded_config(script)["initialHistoryAvailabilityByField"] == {
@@ -161,7 +180,9 @@ def test_injection_script_embeds_initial_history_availability() -> None:
 def test_injection_script_embeds_initial_history_snapshots() -> None:
     script = injection_script(
         [0],
-        initial_history_snapshots_by_field={
+        editor_history_size=25,
+        initial_state=EditorInitialState(
+            initial_history_snapshots_by_field={
             0: {
                 "canUndo": True,
                 "canRedo": False,
@@ -169,7 +190,7 @@ def test_injection_script_embeds_initial_history_snapshots() -> None:
                 "redoItems": [],
             },
         },
-        editor_history_size=25,
+        ),
     )
 
     config = _embedded_config(script)
@@ -219,7 +240,9 @@ def test_injection_script_embeds_pending_editor_intent() -> None:
     }
     script = injection_script(
         [0],
-        pending_editor_intent=pending,
+        initial_state=EditorInitialState(
+            pending_editor_intent=pending,
+        ),
     )
 
     assert _embedded_config(script)["pendingEditorIntent"] == pending
@@ -269,7 +292,9 @@ def test_injection_script_embeds_split_button_defaults() -> None:
 
 
 def test_injection_script_keeps_python_window_contract() -> None:
-    script = injection_script([0])
+    script = injection_script(
+        [0],
+    )
 
     assert "__aqeSetBusy" in script
     assert "__aqeSetHistoryAvailability" in script
@@ -299,7 +324,9 @@ def test_injection_script_inlines_editor_bundle_assets(monkeypatch: pytest.Monke
 
     monkeypatch.setattr(editor_ui, "_read_text", fake_read_text)
 
-    script = injection_script([0])
+    script = injection_script(
+        [0],
+    )
 
     assert "const styleId = \"aqe-inline-style\";" in script
     assert "style = document.createElement('style');" in script

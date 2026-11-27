@@ -82,8 +82,7 @@ export function syncSelectionMarkerShiftButtons(visualizer: VisualizerElement): 
       chorusingStateForVisualizer(visualizer).markersMs,
       readVisualizerTargetDurationMs(visualizer),
     );
-    const reason = resolution.disabledReason ? disabledReasonMessage(resolution.disabledReason) : undefined;
-    const tooltip = tooltipWithDisabledClarification(buttonTitle(spec.edge, spec.direction), busy && !reason ? t("tooltip.disabled.editor_busy") : reason);
+    const tooltip = shiftButtonTooltip(spec.edge, spec.direction, resolution.disabledReason, busy);
     button.disabled = busy || resolution.nextRange === null;
     button.dataset.aqeButtonState = button.disabled ? "unavailable" : "default";
     button.setAttribute("aria-disabled", button.disabled ? "true" : "false");
@@ -125,4 +124,14 @@ function disabledReasonMessage(reason: SelectionShiftDisabledReason): string {
   if (reason === "no_next") return t("editor.selection_shift.disabled.no_next");
   if (reason === "crosses_other_edge") return t("editor.selection_shift.disabled.crosses_other_edge");
   return t("editor.selection_shift.disabled.too_short");
+}
+
+function shiftButtonTooltip(
+  edge: SelectionShiftEdge,
+  direction: SelectionShiftDirection,
+  disabledReason: SelectionShiftDisabledReason | null,
+  busy: boolean,
+): string {
+  const reason = disabledReason ? disabledReasonMessage(disabledReason) : undefined;
+  return tooltipWithDisabledClarification(buttonTitle(edge, direction), busy && !reason ? t("tooltip.disabled.editor_busy") : reason);
 }

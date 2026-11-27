@@ -52,7 +52,8 @@ function syncRegionDeleteButton(
   button.dataset.aqeButtonState = valid ? "destructive" : "unavailable";
   const validTitle = titleForOperation(operation, true);
   const invalidTitle = titleForOperation(operation, false);
-  const reason = busy && valid ? t("tooltip.disabled.editor_busy") : (!valid ? invalidTitle : undefined);
+  const invalidReason = valid ? undefined : invalidTitle;
+  const reason = busy && valid ? t("tooltip.disabled.editor_busy") : invalidReason;
   const enabledTitle = button.dataset.aqeEnabledTitle || validTitle;
   setButtonTooltipContent(button, tooltipWithDisabledClarification(enabledTitle, reason));
   button.setAttribute("aria-disabled", button.disabled ? "true" : "false");

@@ -7,9 +7,9 @@ import { t } from "./i18n.js";
 import { formatSizeReductionMode, sizeReductionModeOrDefault } from "./size-reduction-parameters.js";
 import type { CommandIconName } from "./icon-types.js";
 import { EditorButtonMode } from "./types.js";
-import { DEFAULT_EDITOR_BUTTON_MODES, DEFAULT_VISIBLE_EDITOR_BUTTONS } from "./editor-toolbar-defaults.js";
+import { DEFAULT_EDITOR_BUTTON_MODES } from "./editor-toolbar-defaults.js";
 
-export { DEFAULT_EDITOR_BUTTON_MODES, DEFAULT_VISIBLE_EDITOR_BUTTONS };
+export { DEFAULT_EDITOR_BUTTON_MODES, DEFAULT_VISIBLE_EDITOR_BUTTONS } from "./editor-toolbar-defaults.js";
 
 export type EditorCommand =
   | "aqe:play"

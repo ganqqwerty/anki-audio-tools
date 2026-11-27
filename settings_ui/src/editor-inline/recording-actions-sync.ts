@@ -24,66 +24,9 @@ export function syncRecordingControls(ord: number): void {
   const shareButton = buttonFor(ord, "aqe:share-recording");
   const showButton = buttonFor(ord, "aqe:show-recording-file");
 
-  toolbarButtonsForControls(controls).forEach((button) => {
-    const command = button.dataset.aqeCommand || "";
-    if (blocking) {
-      button.disabled = !(command === "aqe:record-voice" && status === "recording");
-      if (button.disabled) button.dataset.aqeRecordingDisabled = "true";
-      return;
-    }
-    if (command === "aqe:record-voice") {
-      button.disabled = bodyBusy || !targetReady;
-      delete button.dataset.aqeRecordingDisabled;
-    } else if (command === "aqe:play-recording") {
-      button.disabled = bodyBusy || status !== "ready";
-      delete button.dataset.aqeRecordingDisabled;
-    } else if (command === "aqe:share-recording" || command === "aqe:show-recording-file") {
-      button.disabled = bodyBusy || status !== "ready";
-      delete button.dataset.aqeRecordingDisabled;
-    } else if (button.dataset.aqeRecordingDisabled === "true") {
-      button.disabled = buttonDisabledOutsideRecording(ord, command, bodyBusy);
-      delete button.dataset.aqeRecordingDisabled;
-    }
-  });
-
-  if (recordButtons.length > 0) {
-    const recording = status === "recording";
-    const label = recording ? t("editor.command.stop_recording.label") : t("editor.command.record_voice.label");
-    const title = recording ? t("editor.command.stop_recording.title") : t("editor.command.record_voice.title");
-    const enabledTitle = buttonTooltipContent(label, title);
-    for (const recordButton of recordButtons) {
-      recordButton.dataset.aqeButtonState = recording ? "recording" : "default";
-      const reason = recordButton.disabled && !recording
-        ? recordingDisabledReason({ blocking, bodyBusy, targetReady })
-        : undefined;
-      const tooltip = tooltipWithDisabledClarification(enabledTitle, reason);
-      const recordLabel = recordButton.querySelector<HTMLElement>(".aqe-button-label");
-      if (recordLabel) recordLabel.textContent = label;
-      recordButton.setAttribute("aria-label", tooltip);
-      recordButton.dataset.aqeEnabledTitle = enabledTitle;
-      recordButton.dataset.aqeDisabledTitle = t("editor.command.record_voice.disabled_title");
-      setButtonTooltipContent(recordButton, tooltip);
-    }
-  }
-  if (playButtons.length > 0) {
-    const playing = playbackStatus === "playing";
-    const label = playing ? t("editor.command.pause_recording.label") : t("editor.command.play_recording.label");
-    const title = playing ? t("editor.command.pause_recording.title") : t("editor.command.play_recording.title");
-    const reason = status === "ready"
-      ? undefined
-      : recordingPlaybackDisabledReason({ blocking, bodyBusy });
-    const enabledTitle = buttonTooltipContent(label, title);
-    const tooltip = tooltipWithDisabledClarification(enabledTitle, reason);
-    for (const playButton of playButtons) {
-      playButton.dataset.aqeButtonState = playing ? "pause" : "default";
-      const playLabel = playButton.querySelector<HTMLElement>(".aqe-button-label");
-      if (playLabel) playLabel.textContent = label;
-      playButton.dataset.aqeEnabledTitle = enabledTitle;
-      playButton.dataset.aqeDisabledTitle = t("editor.command.play_recording.disabled_title");
-      playButton.setAttribute("aria-label", tooltip);
-      setButtonTooltipContent(playButton, tooltip);
-    }
-  }
+  syncToolbarAvailability(controls, ord, status, blocking, bodyBusy, targetReady);
+  syncRecordButtons(recordButtons, status, blocking, bodyBusy, targetReady);
+  syncPlaybackButtons(playButtons, playbackStatus, status, blocking, bodyBusy);
   syncReadyRecordingActionButton(shareButton, status, blocking, bodyBusy, {
     disabledTitleKey: "editor.command.share_recording.disabled_title",
     labelKey: "editor.command.share_recording.label",
@@ -156,4 +99,69 @@ function buttonDisabledOutsideRecording(ord: number, command: string, bodyBusy: 
     return bodyBusy || !historyAvailabilityState(ord).canRedo;
   }
   return bodyBusy;
+}
+
+function syncToolbarAvailability(controls: HTMLElement, ord: number, status: string, blocking: boolean, bodyBusy: boolean, targetReady: boolean): void {
+  toolbarButtonsForControls(controls).forEach((button) => {
+    const command = button.dataset.aqeCommand || "";
+    if (blocking) {
+      button.disabled = !(command === "aqe:record-voice" && status === "recording");
+      if (button.disabled) button.dataset.aqeRecordingDisabled = "true";
+      return;
+    }
+    if (command === "aqe:record-voice") {
+      button.disabled = bodyBusy || !targetReady;
+      delete button.dataset.aqeRecordingDisabled;
+    } else if (command === "aqe:play-recording" || command === "aqe:share-recording" || command === "aqe:show-recording-file") {
+      button.disabled = bodyBusy || status !== "ready";
+      delete button.dataset.aqeRecordingDisabled;
+    } else if (button.dataset.aqeRecordingDisabled === "true") {
+      button.disabled = buttonDisabledOutsideRecording(ord, command, bodyBusy);
+      delete button.dataset.aqeRecordingDisabled;
+    }
+  });
+
+}
+
+function syncRecordButtons(recordButtons: HTMLButtonElement[], status: string, blocking: boolean, bodyBusy: boolean, targetReady: boolean): void {
+  if (recordButtons.length === 0) return;
+  const recording = status === "recording";
+  const label = recording ? t("editor.command.stop_recording.label") : t("editor.command.record_voice.label");
+  const title = recording ? t("editor.command.stop_recording.title") : t("editor.command.record_voice.title");
+  const enabledTitle = buttonTooltipContent(label, title);
+  for (const recordButton of recordButtons) {
+    recordButton.dataset.aqeButtonState = recording ? "recording" : "default";
+    const reason = recordButton.disabled && !recording
+      ? recordingDisabledReason({ blocking, bodyBusy, targetReady })
+      : undefined;
+    const tooltip = tooltipWithDisabledClarification(enabledTitle, reason);
+    const recordLabel = recordButton.querySelector<HTMLElement>(".aqe-button-label");
+    if (recordLabel) recordLabel.textContent = label;
+    recordButton.setAttribute("aria-label", tooltip);
+    recordButton.dataset.aqeEnabledTitle = enabledTitle;
+    recordButton.dataset.aqeDisabledTitle = t("editor.command.record_voice.disabled_title");
+    setButtonTooltipContent(recordButton, tooltip);
+  }
+}
+
+function syncPlaybackButtons(playButtons: HTMLButtonElement[], playbackStatus: string, status: string, blocking: boolean, bodyBusy: boolean): void {
+  if (playButtons.length > 0) {
+    const playing = playbackStatus === "playing";
+    const label = playing ? t("editor.command.pause_recording.label") : t("editor.command.play_recording.label");
+    const title = playing ? t("editor.command.pause_recording.title") : t("editor.command.play_recording.title");
+    const reason = status === "ready"
+      ? undefined
+      : recordingPlaybackDisabledReason({ blocking, bodyBusy });
+    const enabledTitle = buttonTooltipContent(label, title);
+    const tooltip = tooltipWithDisabledClarification(enabledTitle, reason);
+    for (const playButton of playButtons) {
+      playButton.dataset.aqeButtonState = playing ? "pause" : "default";
+      const playLabel = playButton.querySelector<HTMLElement>(".aqe-button-label");
+      if (playLabel) playLabel.textContent = label;
+      playButton.dataset.aqeEnabledTitle = enabledTitle;
+      playButton.dataset.aqeDisabledTitle = t("editor.command.play_recording.disabled_title");
+      playButton.setAttribute("aria-label", tooltip);
+      setButtonTooltipContent(playButton, tooltip);
+    }
+  }
 }

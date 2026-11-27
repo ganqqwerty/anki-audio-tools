@@ -1,0 +1,67 @@
+name: Release native validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['codex/release-*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: settings_ui/package-lock.json
+      - name: Install build dependencies
+        run: |
+          python -m pip install jsonschema
+          npm ci --prefix settings_ui
+      - name: Fetch locked Python wheels
+        run: python scripts/dev.py vendor-wheels download
+      - name: Build all-platform thin archive and verify runtime URLs
+        run: python scripts/release.py --target all --verify-runtime-urls --skip-quality-checks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate
+          path: dist/*.ankiaddon
+          if-no-files-found: error
+
+  native:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-candidate
+          path: dist
+      - name: Check packaged bootstrap, wheels, and native runtime
+        shell: bash
+        run: |
+          archive=(dist/*.ankiaddon)
+          python scripts/release_smoke.py "${archive[0]}"
+          python scripts/release_native_acceptance.py "${archive[0]}" "dist/native-${{ matrix.os }}.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-${{ matrix.os }}
+          path: dist/native-*.json
+          if-no-files-found: warn

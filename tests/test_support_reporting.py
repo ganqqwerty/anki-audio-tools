@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from anki_audio_quick_editor.support import (
+    RuntimeHealthReports,
     build_command_record,
     build_support_report_text,
     format_spleeter_support_log_block,
@@ -14,8 +15,6 @@ def test_support_report_renders_pause_pipeline_command_details() -> None:
         version="1.2.3",
         addon_dir="/addon",
         log_file_path="/addon/anki_audio_quick_editor.log",
-        deep_filter_health={"available": False},
-        rnnoise_health={"available": False},
         denoise_incident=None,
         pause_pipeline_incident={
             "timestamp": "2026-05-17T09:08:07+00:00",
@@ -39,6 +38,10 @@ def test_support_report_renders_pause_pipeline_command_details() -> None:
             ],
         },
         log_tail="recent log",
+        runtime_health=RuntimeHealthReports(
+            deep_filter_health={"available": False},
+            rnnoise_health={"available": False},
+        ),
     )
     assert "Latest pause-shortening failure" in report
     assert "1. /bin/ffmpeg -y -i clip.mp3" in report
@@ -54,11 +57,13 @@ def test_support_report_renders_empty_pause_pipeline_command_report() -> None:
         version="1.2.3",
         addon_dir="/addon",
         log_file_path="/addon/anki_audio_quick_editor.log",
-        deep_filter_health={"available": False},
-        rnnoise_health={"available": False},
         denoise_incident=None,
         pause_pipeline_incident={"operation": "pause_removal"},
         log_tail="recent log",
+        runtime_health=RuntimeHealthReports(
+            deep_filter_health={"available": False},
+            rnnoise_health={"available": False},
+        ),
     )
     assert "(no external commands were captured)" in report
 
@@ -68,8 +73,6 @@ def test_support_report_renders_latest_error_recent_events_and_crash_forensics()
         version="1.2.3",
         addon_dir="/addon",
         log_file_path="/addon/anki_audio_quick_editor.log",
-        deep_filter_health={"available": False},
-        rnnoise_health={"available": False},
         denoise_incident=None,
         pause_pipeline_incident=None,
         log_tail="recent log",
@@ -106,6 +109,10 @@ def test_support_report_renders_latest_error_recent_events_and_crash_forensics()
                 "previous_dirty_session": {"session_id": "previous", "clean_exit": False},
             },
         },
+        runtime_health=RuntimeHealthReports(
+            deep_filter_health={"available": False},
+            rnnoise_health={"available": False},
+        ),
     )
     assert "Latest captured error" in report
     assert "Boundary: editor.worker.render" in report
@@ -122,10 +129,7 @@ def test_support_report_renders_spleeter_incident_and_health() -> None:
         version="1.2.3",
         addon_dir="/addon",
         log_file_path="/addon/anki_audio_quick_editor.log",
-        deep_filter_health={"available": False},
-        rnnoise_health={"available": False},
         denoise_incident=None,
-        spleeter_health={"available": True, "path": "/bin/sherpa-spleeter", "version": "sherpa-spleeter 1.0", "error": ""},
         spleeter_incident={
             "timestamp": "2026-05-17T09:08:07+00:00",
             "operation": "voice_only",
@@ -143,6 +147,11 @@ def test_support_report_renders_spleeter_incident_and_health() -> None:
         },
         pause_pipeline_incident=None,
         log_tail="recent log",
+        runtime_health=RuntimeHealthReports(
+            deep_filter_health={"available": False},
+            rnnoise_health={"available": False},
+            spleeter_health={"available": True, "path": "/bin/sherpa-spleeter", "version": "sherpa-spleeter 1.0", "error": ""},
+        ),
     )
     assert "Latest Voice Only failure" in report
     assert "Sherpa Spleeter path: /bin/sherpa-spleeter" in report

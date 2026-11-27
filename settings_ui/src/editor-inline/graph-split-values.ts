@@ -1,8 +1,4 @@
 import {
-  formatGraphRecordingCondition,
-  formatGraphSmoothness,
-  formatGraphVoiceLock,
-  formatGraphVoiceRange,
   GRAPH_RECORDING_CONDITIONS,
   GRAPH_SMOOTHNESSES,
   GRAPH_VOICE_LOCKS,
@@ -88,4 +84,4 @@ export {
   GRAPH_SMOOTHNESSES,
   GRAPH_VOICE_LOCKS,
   GRAPH_VOICE_RANGES,
-};
+} from "../lib/graph-option-copy.js";

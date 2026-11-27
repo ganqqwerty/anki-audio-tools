@@ -206,6 +206,23 @@ On Windows x86_64, `parselmouth.__file__` must point inside
 bundled version, and editor Graph/Pitch Hum should use `praat-parselmouth`
 without showing the ffmpeg/PCM fallback warning.
 
+**RELEASE-RC4-1:** The `Release native validation` GitHub Actions workflow builds
+one thin archive and tests that same archive on macOS arm64, macOS Intel, and
+Windows x86_64. It checks add-on bootstrap, wheel extraction, a 220 Hz Praat
+pitch analysis, each runtime tool's diagnostic command, and WAV encoding.
+It uploads the archive and JSON reports with its SHA-256. Run the same native
+check locally with Anki's Python:
+
+```bash
+"$HOME/Library/Application Support/AnkiProgramFiles/.venv/bin/python" \
+  scripts/release_native_acceptance.py \
+  dist/anki-audio-quick-editor-<version>.ankiaddon dist/native-local.json
+```
+
+**RELEASE-RC4-2:** These native checks complement the real-Anki E2E suite. The
+GitHub runners use CPython 3.13 and do not open Anki's editor, so they do not
+replace the native Graph/Pitch Hum UI check above.
+
 `scripts/release.py` verifies that all three add-on version sources match and
 that the vendored Python wheels match `wheels.lock.json` before building the
 archive. Archive validation also checks the packaged lock file and wheel bytes.

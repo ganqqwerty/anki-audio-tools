@@ -52,6 +52,9 @@ from .i18n import t
 from .media_paths import existing_media_file_path, media_filenames_match
 from .permission_guidance import message_with_permission_guidance
 
+_GRAPH_AUDIO_MISMATCH_MESSAGE = "editor.status.graph_audio_mismatch"
+_REGION_DELETE_OPERATION = "editor.region_delete"
+
 if TYPE_CHECKING:
     from .editor_deps_protocols import RegionDeleteDeps
 
@@ -106,7 +109,7 @@ def delete_selection_with_request(editor: Any, request: Any, deps: RegionDeleteD
         deps.set_busy_for_field(editor, parsed.field_index, False)
         deps.eval_status(
             editor,
-            coded_error(AQE_GRAPH_ANALYSIS_FAILED, t("editor.status.graph_audio_mismatch")),
+            coded_error(AQE_GRAPH_ANALYSIS_FAILED, t(_GRAPH_AUDIO_MISMATCH_MESSAGE)),
             kind="error",
         )
         return
@@ -115,7 +118,7 @@ def delete_selection_with_request(editor: Any, request: Any, deps: RegionDeleteD
         deps.set_busy_for_field(editor, parsed.field_index, False)
         deps.eval_status(
             editor,
-            coded_error(AQE_GRAPH_ANALYSIS_FAILED, t("editor.status.graph_audio_mismatch")),
+            coded_error(AQE_GRAPH_ANALYSIS_FAILED, t(_GRAPH_AUDIO_MISMATCH_MESSAGE)),
             kind="error",
         )
         return
@@ -156,7 +159,7 @@ def delete_selection_async(
     record_breadcrumb(
         "editor.region_delete.accepted",
         source="editor",
-        operation="editor.region_delete",
+        operation=_REGION_DELETE_OPERATION,
         operation_id=operation_id,
         context=region_delete_log_context(request),
         flush=True,
@@ -192,7 +195,7 @@ def replace_current_field_after_region_delete(
             saved_name=saved_name,
             missing_message=deps.current_field_audio_missing,
             expected_filename=request.source_filename,
-            mismatch_message=t("editor.status.graph_audio_mismatch"),
+            mismatch_message=t(_GRAPH_AUDIO_MISMATCH_MESSAGE),
         )
         old_state = session.state if session is not None else None
         should_redraw_graph = _replace_region_delete_session_state(editor, session, field_index, saved_name, request)
@@ -229,7 +232,7 @@ def replace_current_field_after_region_delete(
         record_breadcrumb(
             "editor.region_delete.completed",
             source="editor",
-            operation="editor.region_delete",
+            operation=_REGION_DELETE_OPERATION,
             context={
                 **region_delete_log_context(request),
                 "generated_filename": saved_name,
@@ -260,7 +263,7 @@ def replace_current_field_after_region_delete(
         capture_exception(
             "editor.main.region_delete_replacement",
             exc,
-            operation="editor.region_delete",
+            operation=_REGION_DELETE_OPERATION,
             user_message=message,
             context=region_delete_log_context(request),
             log=logger,

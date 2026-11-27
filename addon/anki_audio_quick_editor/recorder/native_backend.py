@@ -23,7 +23,7 @@ def load_macos_helper() -> Any | None:
     """Return Anki's native macOS recorder helper when available."""
     try:
         module = import_module("aqt._macos_helper")
-    except (ImportError, ModuleNotFoundError):
+    except ImportError:
         return None
     return getattr(module, "macos_helper", None)
 

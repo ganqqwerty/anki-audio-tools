@@ -43,8 +43,7 @@ class EditorIntentController {
   failForOrd(ord: number): void {
     const pending = editorRuntimeConfig().pendingEditorIntent;
     if (
-      !pending
-      || pending.target.fieldOrd !== ord
+      pending?.target.fieldOrd !== ord
       || this.consumedDeliveryId === pending.deliveryId
     ) return;
     this.consumedDeliveryId = pending.deliveryId;
@@ -86,8 +85,7 @@ function pendingEditorIntentMatches(
   candidate: AcceptedEditorIntent,
 ): boolean {
   return Boolean(
-    pending
-    && pending.schemaVersion === 1
+    pending?.schemaVersion === 1
     && pending.expiresAtEpochMs > Date.now()
     && pending.deliveryId === candidate.deliveryId
     && pending.target.editorSessionId === candidate.editorSessionId

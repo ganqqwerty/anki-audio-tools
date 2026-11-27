@@ -188,7 +188,7 @@ function scheduleUserSelectionChorusingSync(visualizer: VisualizerElement): void
 
 function rightmostSuffixSelection(state: ChorusingState): { startMs: number; endMs: number } | null {
   if (!state.baseRegion || !state.markersMs.length) return null;
-  const startMs = state.markersMs[state.markersMs.length - 1];
+  const startMs = state.markersMs.at(-1);
   if (typeof startMs !== "number" || !Number.isFinite(startMs)) return null;
   return {
     endMs: state.baseRegion.endMs,

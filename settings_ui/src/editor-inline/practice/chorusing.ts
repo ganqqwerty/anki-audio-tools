@@ -85,15 +85,8 @@ export function reduceChorusingProgram(
         : { commands: [], state };
     case "Skip":
       return advanceSuffix(state);
-    case "MarkersUpdated": {
-      const markersMs = normalizeMarkers(fact.markersMs);
-      return markersMs
-        ? { commands: [], state: { ...state, markersMs } }
-        : {
-          commands: [{ reason: { kind: "invalid_markers" }, type: "Fail" }],
-          state: { ...state, phase: "failed" },
-        };
-    }
+    case "MarkersUpdated":
+      return updateMarkers(state, fact.markersMs);
     case "TransportFailed":
       return {
         commands: [{ reason: { kind: "transport_failed", message: fact.message }, type: "Fail" }],
@@ -165,4 +158,14 @@ function normalizeMarkers(markersMs: readonly number[]): readonly number[] | nul
   if (markersMs.some((marker) => !Number.isFinite(marker) || marker < 0)) return null;
   const normalized = [...new Set(markersMs.map(Math.round))].sort((left, right) => left - right);
   return normalized.length === markersMs.length ? normalized : null;
+}
+
+function updateMarkers(state: ChorusingProgramState, updatedMarkers: readonly number[]): ProgramTransition<ChorusingProgramState> {
+  const markersMs = normalizeMarkers(updatedMarkers);
+  return markersMs
+    ? { commands: [], state: { ...state, markersMs } }
+    : {
+      commands: [{ reason: { kind: "invalid_markers" }, type: "Fail" }],
+      state: { ...state, phase: "failed" },
+    };
 }

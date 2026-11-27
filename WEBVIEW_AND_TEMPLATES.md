@@ -63,6 +63,8 @@ Use the archive to understand connections, then point readers back to source and
 - Settings and Browser batch dialogs use `webview_shell.py` to embed initial state, generated bundle contents, and a shared uncaught-error reporter.
 - Browser batch operation progress and logging are Svelte/WebView content served by `browser_dialog.py`.
 
+**WEB-RC4-1:** `EditorInitialState` groups the history, status, and pending intent restored at mount time. The injector keeps the existing JavaScript config keys so Python and the frontend share the same wire contract.
+
 ## Important WebView Gotchas
 
 - Settings dialogs should render through Anki `AnkiWebView.stdHtml()` so Anki owns theme classes such as `html.night-mode`, `body.nightMode`, `data-bs-theme`, bundled webview CSS variables, and live theme updates. Settings Svelte styles should prefer Anki variables such as `--canvas`, `--canvas-elevated`, `--canvas-inset`, `--fg`, `--fg-subtle`, `--border`, and button variables.

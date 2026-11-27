@@ -75,8 +75,10 @@ export function pitchHzAtMs(points: readonly ProsodyPoint[], ms: number): number
       high = mid - 1;
     }
   }
-  const next = points[low] ?? null;
-  const previous = points[low - 1] ?? null;
+  return interpolatePitch(points[low - 1] ?? null, points[low] ?? null, targetMs);
+}
+
+function interpolatePitch(previous: ProsodyPoint | null, next: ProsodyPoint | null, targetMs: number): number | null {
   if (!next) return previous ? voicedPitch(previous) : null;
   const nextPitch = voicedPitch(next);
   if (!previous) return nextPitch;
@@ -199,9 +201,8 @@ function drawPitchPaths(
 export function drawLabels(
   visualizer: VisualizerElement,
   _track: NormalizedProsodyTrack,
-  options: { pitchMaxHz?: number | null; pitchMinHz?: number | null; plot?: PlotGeometry } = {},
+  _options: { pitchMaxHz?: number | null; pitchMinHz?: number | null; plot?: PlotGeometry } = {},
 ): void {
-  void options;
   const group = visualizer.querySelector<SVGGElement>(".aqe-labels");
   if (!group) return;
   group.textContent = "";

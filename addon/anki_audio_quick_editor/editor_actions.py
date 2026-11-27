@@ -8,6 +8,7 @@ from typing import Any
 
 from .audio_operation_params import (
     AudioOperationParameters,
+    RawSizeReductionParameters,
     effective_config_for_operation,
     parameters_from_raw,
 )
@@ -176,10 +177,12 @@ def _overrides_from_raw(raw: Any) -> EditorCommandOverrides:
         denoise_algorithm=raw.get("denoiseAlgorithm"),
         dpdfnet_attn_limit_db=raw.get("dpdfnetAttnLimitDb"),
         target_format=raw.get("targetFormat"),
-        size_reduction_mode=raw.get("sizeReductionMode"),
-        size_reduction_bitrate_kbps=raw.get("sizeReductionBitrateKbps"),
-        size_reduction_sample_rate_hz=raw.get("sizeReductionSampleRateHz"),
-        size_reduction_channels=raw.get("sizeReductionChannels"),
+        size_reduction=RawSizeReductionParameters(
+            size_reduction_mode=raw.get("sizeReductionMode"),
+            size_reduction_bitrate_kbps=raw.get("sizeReductionBitrateKbps"),
+            size_reduction_sample_rate_hz=raw.get("sizeReductionSampleRateHz"),
+            size_reduction_channels=raw.get("sizeReductionChannels"),
+        ),
     )
     return EditorCommandOverrides(
         volume_step_db=params.volume_step_db,

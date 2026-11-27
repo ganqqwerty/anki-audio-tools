@@ -333,14 +333,7 @@ def flush_logging() -> None:
         current: logging.Logger | None = logging.getLogger(name)
         while current is not None:
             for handler in current.handlers:
-                marker = id(handler)
-                if marker in seen:
-                    continue
-                seen.add(marker)
-                try:
-                    handler.flush()
-                except Exception as exc:  # pragma: no cover - logging handler defensive path
-                    logger.debug("logging handler flush failed: %s", exc)
+                _flush_handler_once(handler, seen)
             if not current.propagate or current.parent is current:
                 break
             current = current.parent
@@ -362,3 +355,14 @@ def reset_for_tests() -> None:
             except OSError:
                 pass
         _STATE = _DiagnosticsState()
+
+
+def _flush_handler_once(handler: logging.Handler, seen: set[int]) -> None:
+    marker = id(handler)
+    if marker in seen:
+        return
+    seen.add(marker)
+    try:
+        handler.flush()
+    except Exception as exc:  # pragma: no cover - logging handler defensive path
+        logger.debug("logging handler flush failed: %s", exc)

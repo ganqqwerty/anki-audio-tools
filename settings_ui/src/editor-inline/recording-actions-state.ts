@@ -239,11 +239,8 @@ function renderRecordingStatus(controls: HTMLElement, payload: LearnerRecordingS
     return;
   }
   statusNode.textContent = message;
-  statusNode.dataset.kind = status === "failed"
-    ? "error"
-    : RECORDING_BLOCKING_STATUSES.has(status)
-      ? "processing"
-      : "info";
+  const activeKind = RECORDING_BLOCKING_STATUSES.has(status) ? "processing" : "info";
+  statusNode.dataset.kind = status === "failed" ? "error" : activeKind;
 }
 
 function projectLearnerRecordingControls(

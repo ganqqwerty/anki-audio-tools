@@ -193,46 +193,48 @@ export function validateTriggerRules(
   metadata: TriggerSettingsMetadata,
   presets: AudioProcessingPreset[],
 ): TriggerValidationMessage[] {
+  return rules.flatMap((rule) => validateTriggerRule(rule, metadata, presets));
+}
+
+function validateTriggerRule(
+  rule: AudioTriggerRule,
+  metadata: TriggerSettingsMetadata,
+  presets: AudioProcessingPreset[],
+): TriggerValidationMessage[] {
   const messages: TriggerValidationMessage[] = [];
-  for (const rule of rules) {
-    const label = rule.name || "Trigger";
-    const noteType = noteTypeForRule(rule, metadata);
-    if (!rule.name.trim()) messages.push({ ruleId: rule.id, message: "Trigger names cannot be empty." });
-    if (!noteType) messages.push({ ruleId: rule.id, message: `${label} has an unavailable note type.` });
-    if (!rule.source_field) messages.push({ ruleId: rule.id, message: `${label} needs a source field.` });
-    if (noteType && rule.source_field && !noteType.fields.includes(rule.source_field)) {
-      messages.push({ ruleId: rule.id, message: `${label} source field is unavailable.` });
-    }
-    if (rule.action_type === AudioTriggerActionType.Preset) {
-      const preset = presets.find((item) => item.id === rule.preset_id);
-      if (!preset) messages.push({ ruleId: rule.id, message: `${label} needs a preset.` });
-      if (presetRequiresGraph(preset) && !rule.target_field) {
-        messages.push({ ruleId: rule.id, message: `${label} needs a graph target field.` });
-      }
-    }
-    if (
-      rule.action_type === AudioTriggerActionType.Operation &&
-      rule.operation === AudioTriggerRuleOperation.Graph &&
-      !rule.target_field
-    ) {
+  const label = rule.name || "Trigger";
+  const noteType = noteTypeForRule(rule, metadata);
+  if (!rule.name.trim()) messages.push({ ruleId: rule.id, message: "Trigger names cannot be empty." });
+  if (!noteType) messages.push({ ruleId: rule.id, message: `${label} has an unavailable note type.` });
+  if (!rule.source_field) messages.push({ ruleId: rule.id, message: `${label} needs a source field.` });
+  if (noteType && rule.source_field && !noteType.fields.includes(rule.source_field)) {
+    messages.push({ ruleId: rule.id, message: `${label} source field is unavailable.` });
+  }
+  if (rule.action_type === AudioTriggerActionType.Preset) {
+    const preset = presets.find((item) => item.id === rule.preset_id);
+    if (!preset) messages.push({ ruleId: rule.id, message: `${label} needs a preset.` });
+    if (presetRequiresGraph(preset) && !rule.target_field) {
       messages.push({ ruleId: rule.id, message: `${label} needs a graph target field.` });
     }
-    const emitsGraph =
-      (rule.action_type === AudioTriggerActionType.Operation &&
-        rule.operation === AudioTriggerRuleOperation.Graph) ||
-      (rule.action_type === AudioTriggerActionType.Preset &&
-        presetRequiresGraph(presets.find((item) => item.id === rule.preset_id)));
-    if (
-      emitsGraph &&
-      rule.target_field &&
-      noteType &&
-      !noteType.fields.includes(rule.target_field)
-    ) {
-      messages.push({
-        ruleId: rule.id,
-        message: `${label} graph target field is unavailable.`,
-      });
-    }
+  }
+  if (
+    rule.action_type === AudioTriggerActionType.Operation &&
+    rule.operation === AudioTriggerRuleOperation.Graph &&
+    !rule.target_field
+  ) {
+    messages.push({ ruleId: rule.id, message: `${label} needs a graph target field.` });
+  }
+  const emitsGraph = triggerEmitsGraph(rule, presets);
+  if (
+    emitsGraph &&
+    rule.target_field &&
+    noteType &&
+    !noteType.fields.includes(rule.target_field)
+  ) {
+    messages.push({
+      ruleId: rule.id,
+      message: `${label} graph target field is unavailable.`,
+    });
   }
   return messages;
 }
@@ -245,4 +247,11 @@ function uniqueTriggerName(config: Config, base: string): string {
     if (!names.has(candidate.toLowerCase())) return candidate;
   }
   return `${base} ${config.audio_trigger_rules.length + 1}`;
+}
+
+function triggerEmitsGraph(rule: AudioTriggerRule, presets: AudioProcessingPreset[]): boolean {
+  return (rule.action_type === AudioTriggerActionType.Operation &&
+        rule.operation === AudioTriggerRuleOperation.Graph) ||
+      (rule.action_type === AudioTriggerActionType.Preset &&
+        presetRequiresGraph(presets.find((item) => item.id === rule.preset_id)));
 }

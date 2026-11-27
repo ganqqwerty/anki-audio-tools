@@ -193,21 +193,7 @@ export function setCommandButtonLabel(ord: number, command: EditorCommand, label
   if (buttons.length === 0) return;
   const displayLabel = localizedButtonLabel(command, label);
   for (const button of buttons) {
-    const labelNode = button.querySelector<HTMLElement>(".aqe-button-label");
-    if (labelNode) {
-      labelNode.textContent = displayLabel;
-    } else {
-      button.textContent = displayLabel;
-    }
-    if (command === "aqe:play") {
-      button.dataset.aqeButtonState = label === "Pause" ? "pause" : "play";
-    }
-    if (command === "aqe:analyze") {
-      button.dataset.aqeButtonState = label === "Redraw" ? "redraw" : "graph";
-      const title = label === "Redraw" ? t("editor.command.redraw.title") : t("editor.command.graph.title");
-      button.dataset.aqeEnabledTitle = title;
-      setButtonTooltipContent(button, title);
-    }
+    renderCommandButtonLabel(button, command, label, displayLabel);
   }
 }
 
@@ -218,13 +204,9 @@ export function emptyHistorySnapshot(): HistorySnapshot {
 export function setHistorySnapshot(ord: number, snapshot: HistorySnapshot): void {
   const limit = Math.min(100, Math.max(1, Math.trunc(editorRuntimeConfig().editorHistorySize ?? 100)));
   const normalized = setHistorySnapshotState(ord, snapshot, limit);
-  if (!window.__aqeHistorySnapshotsByField) {
-    window.__aqeHistorySnapshotsByField = {};
-  }
+  window.__aqeHistorySnapshotsByField ??= {};
   window.__aqeHistorySnapshotsByField[ord] = normalized;
-  if (!window.__aqeHistoryAvailabilityByField) {
-    window.__aqeHistoryAvailabilityByField = {};
-  }
+  window.__aqeHistoryAvailabilityByField ??= {};
   window.__aqeHistoryAvailabilityByField[ord] = {
     canRedo: normalized.canRedo,
     canUndo: normalized.canUndo,
@@ -277,9 +259,8 @@ function updateHistoryButtonState(ord: number, command: "aqe:redo" | "aqe:undo")
   const fallbackTitle = button.getAttribute("aria-label") || "";
   const disabledTitle = button.dataset.aqeDisabledTitle || enabledTitle || fallbackTitle;
   const available = command === "aqe:undo" ? historyAvailability(ord).canUndo : historyAvailability(ord).canRedo;
-  const reason = button.disabled
-    ? (anyBusy() && available ? t("tooltip.disabled.editor_busy") : disabledTitle)
-    : undefined;
+  const disabledReason = anyBusy() && available ? t("tooltip.disabled.editor_busy") : disabledTitle;
+  const reason = button.disabled ? disabledReason : undefined;
   const title = tooltipWithDisabledClarification(enabledTitle || fallbackTitle, reason);
   setButtonTooltipContent(button, title);
 }
@@ -289,14 +270,13 @@ export function updateButtonTooltipForDisabledState(button: HTMLButtonElement): 
   const fallbackTitle = baseTooltipTitle(button);
   const baseTitle = enabledTitle || fallbackTitle;
   if (!baseTitle) return;
-  const reason = button.disabled
-    ? (anyBusy() ? t("tooltip.disabled.editor_busy") : button.dataset.aqeDisabledTitle)
-    : undefined;
+  const disabledReason = anyBusy() ? t("tooltip.disabled.editor_busy") : button.dataset.aqeDisabledTitle;
+  const reason = button.disabled ? disabledReason : undefined;
   setButtonTooltipContent(button, tooltipWithDisabledClarification(baseTitle, reason));
 }
 
 function baseTooltipTitle(button: HTMLButtonElement): string {
-  const currentTitle = button.getAttribute("data-aqe-tooltip-content") || button.getAttribute("aria-label") || "";
+  const currentTitle = button.dataset.aqeTooltipContent || button.getAttribute("aria-label") || "";
   return currentTitle.split(/\n\s*\n/, 1)[0]?.trim() ?? "";
 }
 
@@ -353,4 +333,22 @@ function updateChorusingButtonDisabledState(
     return;
   }
   button.disabled = busy || !controls.canPrevious;
+}
+
+function renderCommandButtonLabel(button: HTMLButtonElement, command: EditorCommand, label: string, displayLabel: string): void {
+  const labelNode = button.querySelector<HTMLElement>(".aqe-button-label");
+  if (labelNode) {
+    labelNode.textContent = displayLabel;
+  } else {
+    button.textContent = displayLabel;
+  }
+  if (command === "aqe:play") {
+    button.dataset.aqeButtonState = label === "Pause" ? "pause" : "play";
+  }
+  if (command === "aqe:analyze") {
+    button.dataset.aqeButtonState = label === "Redraw" ? "redraw" : "graph";
+    const title = label === "Redraw" ? t("editor.command.redraw.title") : t("editor.command.graph.title");
+    button.dataset.aqeEnabledTitle = title;
+    setButtonTooltipContent(button, title);
+  }
 }

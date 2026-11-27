@@ -185,11 +185,11 @@ def _to_dot(
             )
         lines.append("    }")
 
-    for src, deps in graph.items():
+    for src, deps in sorted(graph.items()):
         if focus and not any(src.startswith(f) for f in focus):
             continue
         src_id = src.replace(".", "_").replace("-", "_")
-        for dep in deps:
+        for dep in sorted(deps):
             if focus and not any(dep.startswith(f) for f in focus):
                 continue
             dep_id = dep.replace(".", "_").replace("-", "_")

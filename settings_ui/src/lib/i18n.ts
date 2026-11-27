@@ -20,9 +20,9 @@ export function configureI18n(
   document.documentElement.dir = activeDirection;
 }
 
-export function t(key: string, values: Record<string, unknown> = {}): string {
+export function t(key: string, values: Record<string, string | number | boolean | null | undefined> = {}): string {
   const template = activeMessages[key] ?? FALLBACK_MESSAGES[key] ?? key;
-  return template.replace(/\{([^{}]+)\}/g, (_match, name: string) => {
+  return template.replaceAll(/\{([^{}]+)\}/g, (_match, name: string) => {
     const value = values[name];
     return value === undefined || value === null ? `{${name}}` : String(value);
   });

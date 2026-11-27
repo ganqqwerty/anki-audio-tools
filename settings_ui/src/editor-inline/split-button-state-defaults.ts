@@ -6,7 +6,6 @@ import {
 } from "../lib/audio-operation-parameters.js";
 import {
   DEFAULT_CHORUSING_MARKER_INTERVAL_MS,
-  clampChorusingMarkerIntervalMs,
 } from "./chorusing-state.js";
 import {
   editorRuntimeConfig,
@@ -85,7 +84,7 @@ export function clampChorusingRepeatCount(value: unknown): number {
   return Math.max(CHORUSING_REPEAT_COUNT_MIN, Math.min(CHORUSING_REPEAT_COUNT_MAX, Math.round(value)));
 }
 
-export { clampChorusingMarkerIntervalMs };
+export { clampChorusingMarkerIntervalMs } from "./chorusing-state.js";
 
 export function formatVoiceRecordingCountdownSeconds(seconds: number): string {
   return t("editor.recording.countdown_seconds", { seconds: clampVoiceRecordingCountdownSeconds(seconds) });

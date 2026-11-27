@@ -23,6 +23,8 @@ from .permission_guidance import (
     launch_error_message,
 )
 
+_EXTERNAL_COMMAND_OPERATION = "external.command"
+
 
 def _is_windows() -> bool:
     return os.name == "nt"
@@ -110,7 +112,7 @@ def run_external_command(
     record_breadcrumb(
         "external.command.started",
         source="external",
-        operation="external.command",
+        operation=_EXTERNAL_COMMAND_OPERATION,
         operation_id=operation_id,
         context={"argv": list(command)},
     )
@@ -133,7 +135,7 @@ def run_external_command(
             "external.command.finished",
             source="external",
             level="error" if result.returncode != 0 else "debug",
-            operation="external.command",
+            operation=_EXTERNAL_COMMAND_OPERATION,
             operation_id=operation_id,
             context={
                 "argv": list(command),
@@ -152,7 +154,7 @@ def run_external_command(
             "external.command.timed_out",
             source="external",
             level="error",
-            operation="external.command",
+            operation=_EXTERNAL_COMMAND_OPERATION,
             operation_id=operation_id,
             context={
                 "argv": list(command),
@@ -169,7 +171,7 @@ def run_external_command(
             "external.command.launch_failed",
             source="external",
             level="error",
-            operation="external.command",
+            operation=_EXTERNAL_COMMAND_OPERATION,
             operation_id=operation_id,
             context={
                 "argv": list(command),

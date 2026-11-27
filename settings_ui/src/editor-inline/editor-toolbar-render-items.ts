@@ -25,7 +25,9 @@ export type ToolbarRenderItem =
 
 export function buildEditorToolbarRenderItems(buttons: readonly ButtonSpec[]): readonly ToolbarRenderItem[] {
   const items: ToolbarRenderItem[] = [];
-  for (let index = 0; index < buttons.length; index += 1) {
+  let step = 1;
+  for (let index = 0; index < buttons.length; index += step) {
+    step = 1;
     const button = buttons[index];
     if (!button) continue;
     const matchedPanel = toolbarPanelRenderItemAt(buttons, index);
@@ -37,7 +39,7 @@ export function buildEditorToolbarRenderItems(buttons: readonly ButtonSpec[]): r
         kind: "toolbar-panel",
         label: t(matchedPanel.definition.labelKey),
       });
-      index += matchedPanel.buttons.length - 1;
+      step = matchedPanel.buttons.length;
       continue;
     }
     const next = buttons[index + 1];
@@ -48,7 +50,7 @@ export function buildEditorToolbarRenderItems(buttons: readonly ButtonSpec[]): r
         menuLabel: t("editor.split.group.speed"),
         menuSlug: "speed",
       });
-      index += 1;
+      step = 2;
       continue;
     }
     if (button.command === "aqe:volume-down" && next?.command === "aqe:volume-up") {
@@ -58,7 +60,7 @@ export function buildEditorToolbarRenderItems(buttons: readonly ButtonSpec[]): r
         menuLabel: t("editor.split.group.volume"),
         menuSlug: "volume",
       });
-      index += 1;
+      step = 2;
       continue;
     }
     items.push({ button, kind: "button" });
@@ -80,10 +82,10 @@ function partialToolbarPanelDefinitionAt(
   const button = buttons[index];
   if (!button) return undefined;
 
-  for (const definition of TOOLBAR_PANEL_DEFINITIONS) {
+  for (const definition of TOOLBAR_PANEL_DEFINITIONS as readonly ToolbarPanelDefinition[]) {
     if (
       definition.atomicVisibility === true ||
-      !definition.commands.some((command) => command === button.command)
+      !definition.commands.includes(button.command)
     ) {
       continue;
     }

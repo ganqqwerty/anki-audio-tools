@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from .audio_operation_params import parameters_from_raw
+from .audio_operation_params import RawSizeReductionParameters, parameters_from_raw
 from .error_codes import AQE_SETTINGS_INVALID_PAYLOAD, coded_error
 from .i18n import t
 from .prosody_settings import sanitize_graph_settings
@@ -90,10 +90,12 @@ def _audio_parameter_updates(raw_defaults: dict[str, object]) -> dict[str, objec
         pause_preprocess_denoise=raw_defaults.get("pausePreprocessDenoise"),
         denoise_algorithm=raw_defaults.get("denoiseAlgorithm"),
         dpdfnet_attn_limit_db=raw_defaults.get("dpdfnetAttnLimitDb"),
-        size_reduction_mode=raw_defaults.get("sizeReductionMode"),
-        size_reduction_bitrate_kbps=raw_defaults.get("sizeReductionBitrateKbps"),
-        size_reduction_sample_rate_hz=raw_defaults.get("sizeReductionSampleRateHz"),
-        size_reduction_channels=raw_defaults.get("sizeReductionChannels"),
+        size_reduction=RawSizeReductionParameters(
+            size_reduction_mode=raw_defaults.get("sizeReductionMode"),
+            size_reduction_bitrate_kbps=raw_defaults.get("sizeReductionBitrateKbps"),
+            size_reduction_sample_rate_hz=raw_defaults.get("sizeReductionSampleRateHz"),
+            size_reduction_channels=raw_defaults.get("sizeReductionChannels"),
+        ),
     )
     _apply_present_parameter_updates(updates, params, AUDIO_PARAMETER_CONFIG_KEYS)
     _apply_pause_detection_updates(updates, params)

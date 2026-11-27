@@ -186,7 +186,7 @@ function ensureAttemptRegistration(
   callbacks: HtmlAudioPortCallbacks,
 ): void {
   const registration = registrations.get(ord);
-  if (!registration || registration.audio !== audio) {
+  if (registration?.audio !== audio) {
     installStableAudioHandlers(ord, audio, callbacks);
     registrations.set(ord, {
       attemptIdentity: identity,

@@ -33,25 +33,8 @@ export function reduceRepeatProgram(
     return { commands: [], state };
   }
   switch (fact.type) {
-    case "PassCompleted": {
-      if (state.phase !== "playing") return { commands: [], state };
-      const completedPasses = state.completedPasses + 1;
-      if (state.finishAfterCurrentPass || (state.count !== null && completedPasses >= state.count)) {
-        return {
-          commands: [{ type: "Complete" }],
-          state: { ...state, completedPasses, phase: "completed" },
-        };
-      }
-      return state.gapMs > 0
-        ? {
-          commands: [{ durationMs: state.gapMs, purpose: "repeat_gap", type: "Wait" }],
-          state: { ...state, completedPasses, phase: "waiting" },
-        }
-        : {
-          commands: [{ pass: state.pass, type: "Play" }],
-          state: { ...state, completedPasses, phase: "playing" },
-        };
-    }
+    case "PassCompleted":
+      return advanceAfterPass(state);
     case "RepeatDisabled":
       if (state.phase === "waiting") {
         return {
@@ -91,4 +74,24 @@ export function reduceRepeatProgram(
     default:
       return { commands: [], state };
   }
+}
+
+function advanceAfterPass(state: RepeatProgramState): ProgramTransition<RepeatProgramState> {
+  if (state.phase !== "playing") return { commands: [], state };
+  const completedPasses = state.completedPasses + 1;
+  if (state.finishAfterCurrentPass || (state.count !== null && completedPasses >= state.count)) {
+    return {
+      commands: [{ type: "Complete" }],
+      state: { ...state, completedPasses, phase: "completed" },
+    };
+  }
+  return state.gapMs > 0
+    ? {
+      commands: [{ durationMs: state.gapMs, purpose: "repeat_gap", type: "Wait" }],
+      state: { ...state, completedPasses, phase: "waiting" },
+    }
+    : {
+      commands: [{ pass: state.pass, type: "Play" }],
+      state: { ...state, completedPasses, phase: "playing" },
+    };
 }

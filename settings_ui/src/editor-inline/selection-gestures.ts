@@ -221,19 +221,14 @@ export function startSelectionResizeGesture(
   let frozenProgressMs = deps.currentProgressMs(visualizer) ?? readVisualizerCursorMs(visualizer);
   const cursorBeforeResizeMs = readVisualizerCursorMs(visualizer);
   const captureTarget = event.currentTarget instanceof Element ? event.currentTarget : svg;
-  let stoppedForDrag = false;
+  const stoppedForDrag = previousPlaybackState === "playing";
   let latestRange = selection;
-  const stopForDrag = (): void => {
-    if (stoppedForDrag || previousPlaybackState !== "playing") return;
-    stoppedForDrag = true;
-    frozenProgressMs = suspendPlaybackForGesture(visualizer, previousPlaybackState, deps);
-  };
   const resizeFromEvent = (resizeEvent: PointerEvent): PlaybackRegion | null => {
     const edgeMs = cursorMsFromEvent(resizeEvent, svg, durationMs, readVisualizerTimeViewport(visualizer));
     const range = resizeSelectionRange(selection, edge, edgeMs, durationMs);
     return range ? { ...range, mode: "selection" } : null;
   };
-  stopForDrag();
+  if (stoppedForDrag) frozenProgressMs = suspendPlaybackForGesture(visualizer, previousPlaybackState, deps);
   startGestureSession({
     lostPointerCaptureTarget: captureTarget,
     onCancel() {

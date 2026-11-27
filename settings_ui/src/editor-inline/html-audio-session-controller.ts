@@ -275,20 +275,7 @@ function processHtmlAudioSessionEvent(ord: number, event: HtmlAudioSessionEvent)
   } else if (activeTransportOrd === ord) {
     activeTransportOrd = null;
   }
-  let failureFact: HtmlAudioTransportFailureFact | null = null;
-  if (transition.effects.some((effect) => effect.type === "PlayAudio")) {
-    transportIdentities.beginAttempt(ord);
-  } else if (transition.state.kind === "failed" && current.kind !== "failed") {
-    const failureIdentity = transportIdentities.registerFailure(ord);
-    if (failureIdentity) {
-      failureFact = { fieldOrd: ord, failureIdentity, reason: transition.state.reason };
-    }
-  } else if (
-    transition.state.kind === "empty"
-    || transition.state.kind === "ready"
-  ) {
-    transportIdentities.clearAttempt(ord);
-  }
+  const failureFact = updateTransportAttempt(ord, current, transition);
   logger.debug("html_audio_session.transition", {
     effects: transition.effects.map((effect) => effect.type),
     event: htmlAudioSessionEventSummary(event),
@@ -346,4 +333,26 @@ function stopActiveTransportOwner(): void {
     cursorMs: readHtmlAudioTransportPosition(ord),
     type: "StopRequested",
   });
+}
+
+function updateTransportAttempt(
+  ord: number,
+  current: HtmlAudioSessionState,
+  transition: ReturnType<typeof transitionHtmlAudioSession>,
+): HtmlAudioTransportFailureFact | null {
+  let failureFact: HtmlAudioTransportFailureFact | null = null;
+  if (transition.effects.some((effect) => effect.type === "PlayAudio")) {
+    transportIdentities.beginAttempt(ord);
+  } else if (transition.state.kind === "failed" && current.kind !== "failed") {
+    const failureIdentity = transportIdentities.registerFailure(ord);
+    if (failureIdentity) {
+      failureFact = { fieldOrd: ord, failureIdentity, reason: transition.state.reason };
+    }
+  } else if (
+    transition.state.kind === "empty"
+    || transition.state.kind === "ready"
+  ) {
+    transportIdentities.clearAttempt(ord);
+  }
+  return failureFact;
 }

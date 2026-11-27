@@ -45,6 +45,8 @@ balanced file shards in isolated pytest subprocesses. Clipboard-using tests stay
 in one shared-desktop shard. `DEV_E2E_JOBS=N` controls the worker count; invalid
 values fall back to the default of up to three workers.
 
+**TEST-RC4-1:** Temporary E2E profiles disable Anki's startup update check. An update dialog can block Qt events and audio progress during a test. The fixture changes only its temporary profile.
+
 ## Race Condition Hardening Tests
 
 Race-sensitive workflows use targeted tests with barrier-controlled fake workers. Run these before and after changing editor async processing, Browser batch execution, prosody analysis caching, or editor bridge pending-request handling.

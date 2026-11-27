@@ -94,6 +94,7 @@ def _start_anki_runtime() -> None:
     def _skip_lang_dialog(self, idx: int) -> None:
         del idx
         self.meta["defaultLang"] = "en_US"
+        self.set_update_check(False)
 
     startup_argv = ["anki"]
     with (

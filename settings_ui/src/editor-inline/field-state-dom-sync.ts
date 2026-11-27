@@ -27,24 +27,24 @@ export function syncFieldStateToDom(ord: number, state: EditorFieldState): void 
 
   visualizer.dataset.selectionActive = String(state.selection.active);
   visualizer.dataset.selectionDraftActive = String(state.selection.draftActive);
-  if (state.selection.startMs !== null) {
-    visualizer.dataset.selectionStartMs = String(state.selection.startMs);
-  } else {
+  if (state.selection.startMs === null) {
     delete visualizer.dataset.selectionStartMs;
-  }
-  if (state.selection.endMs !== null) {
-    visualizer.dataset.selectionEndMs = String(state.selection.endMs);
   } else {
+    visualizer.dataset.selectionStartMs = String(state.selection.startMs);
+  }
+  if (state.selection.endMs === null) {
     delete visualizer.dataset.selectionEndMs;
-  }
-  if (state.selection.draftStartMs !== null) {
-    visualizer.dataset.selectionDraftStartMs = String(state.selection.draftStartMs);
   } else {
+    visualizer.dataset.selectionEndMs = String(state.selection.endMs);
+  }
+  if (state.selection.draftStartMs === null) {
     delete visualizer.dataset.selectionDraftStartMs;
-  }
-  if (state.selection.draftEndMs !== null) {
-    visualizer.dataset.selectionDraftEndMs = String(state.selection.draftEndMs);
   } else {
+    visualizer.dataset.selectionDraftStartMs = String(state.selection.draftStartMs);
+  }
+  if (state.selection.draftEndMs === null) {
     delete visualizer.dataset.selectionDraftEndMs;
+  } else {
+    visualizer.dataset.selectionDraftEndMs = String(state.selection.draftEndMs);
   }
 }

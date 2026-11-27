@@ -111,7 +111,7 @@ export function activeMarkerIndexAfterMarkerToggle(
   if (typeof activeMarker !== "number" || !Number.isFinite(activeMarker)) {
     return chooseInitialActiveMarkerIndex(nextMarkersMs);
   }
-  const exactIndex = nextMarkersMs.findIndex((marker) => marker === activeMarker);
+  const exactIndex = nextMarkersMs.indexOf(activeMarker);
   if (exactIndex >= 0) return exactIndex;
   const insertionPoint = nextMarkersMs.findIndex((marker) => marker > activeMarker);
   if (insertionPoint < 0) return nextMarkersMs.length - 1;

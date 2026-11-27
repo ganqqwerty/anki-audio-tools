@@ -32,6 +32,8 @@ from ..webview_bridge import (
 )
 from .async_commands import handle_async_settings_command
 
+_INVALID_SETTINGS_PAYLOAD = "Invalid settings payload"
+
 logger = logging.getLogger(__name__)
 CONTRACT_DECODE_ERRORS = (AssertionError, TypeError, ValueError)
 
@@ -44,7 +46,7 @@ def handle_settings_command(
     """Dispatch a settings command received from the Svelte UI."""
     try:
         command = decode_webview_bridge_command(cmd)
-    except (json.JSONDecodeError, ValueError) as exc:
+    except ValueError as exc:
         logger.warning("settings bridge: invalid command: %s", exc)
         return False
 
@@ -99,12 +101,12 @@ def _handle_settings_save(
     try:
         config = Config.from_dict(raw_config).to_dict()
     except CONTRACT_DECODE_ERRORS:
-        _emit_settings_save_error(eval_fn, "Invalid settings payload")
+        _emit_settings_save_error(eval_fn, _INVALID_SETTINGS_PAYLOAD)
         return
     try:
         _validate_settings_config(config)
     except ValueError as exc:
-        _emit_settings_save_error(eval_fn, str(exc) or "Invalid settings payload")
+        _emit_settings_save_error(eval_fn, str(exc) or _INVALID_SETTINGS_PAYLOAD)
         return
 
     config["enabled"] = True
@@ -131,7 +133,7 @@ def _validate_settings_config(config: dict[str, Any]) -> None:
 
 
 def _emit_settings_save_error(eval_fn: Callable[[str], None], message: str) -> None:
-    log_message = "invalid settings payload" if message == "Invalid settings payload" else message
+    log_message = "invalid settings payload" if message == _INVALID_SETTINGS_PAYLOAD else message
     logger.error("settings save displayed error: %s", log_message)
     payload = json.dumps(
         {

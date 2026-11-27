@@ -190,14 +190,11 @@ class EditorSession:
         if self.field_index is None:
             self.backend_media_generation += 1
         else:
+            updated_source_mtime = new_source_mtime if update_source_mtime else None
             self.bind_backend_media_target(
                 self.field_index,
                 new_filename,
-                (
-                    backend_source_mtime_ns
-                    if backend_source_mtime_ns is not None
-                    else new_source_mtime if update_source_mtime else None
-                ),
+                backend_source_mtime_ns if backend_source_mtime_ns is not None else updated_source_mtime,
                 force_replacement=True,
             )
         clear_recorder_projection(self)

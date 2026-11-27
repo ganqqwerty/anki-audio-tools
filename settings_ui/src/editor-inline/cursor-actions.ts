@@ -28,7 +28,7 @@ export function setCursor(
   writeFieldState(ord, {
     ...s,
     cursor: {
-      anchorMs: options.updateAnchor !== false ? Math.round(clamped) : s.cursor.anchorMs,
+      anchorMs: options.updateAnchor === false ? s.cursor.anchorMs : Math.round(clamped),
       ms: Math.round(clamped),
       progressMs: Math.round(clamped),
     },

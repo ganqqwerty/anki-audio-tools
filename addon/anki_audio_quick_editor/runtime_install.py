@@ -35,6 +35,8 @@ from .runtime_state import (
     notify as notify_runtime_status,
 )
 
+_CHECK_RUNTIME_STEP = "Check existing runtime"
+
 DOWNLOAD_TIMEOUT_SECONDS = runtime_install_io.DOWNLOAD_TIMEOUT_SECONDS
 USER_AGENT = runtime_install_io.USER_AGENT
 RuntimeInstallCancelledError = runtime_install_io.RuntimeInstallCancelledError
@@ -183,7 +185,7 @@ def ensure_runtime(
             manifest,
             platform_key,
             8,
-            "Check existing runtime",
+            _CHECK_RUNTIME_STEP,
             "Runtime assets are not installed or the ready state is missing.",
         )
 
@@ -274,7 +276,7 @@ def _handle_ready_runtime(
         manifest,
         platform_key,
         8,
-        "Check existing runtime",
+        _CHECK_RUNTIME_STEP,
         f"Runtime state is ready at {runtime_root}.",
     )
     if not force_verify:
@@ -305,7 +307,7 @@ def _handle_ready_runtime(
             manifest,
             platform_key,
             25,
-            "Check existing runtime",
+            _CHECK_RUNTIME_STEP,
             f"Installed runtime failed verification and will be repaired: {exc}",
         )
         return None

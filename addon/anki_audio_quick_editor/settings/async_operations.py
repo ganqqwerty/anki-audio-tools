@@ -18,6 +18,8 @@ from ..contracts_generated import (
 from ..diagnostics_runtime import record_breadcrumb, support_report_context
 from ..errors import SettingsCommandError
 
+_ASYNC_DONE_MESSAGE = "settings.async.done"
+
 CONTRACT_DECODE_ERRORS = (AssertionError, TypeError, ValueError)
 USER_FILES_DIRNAME = "user_files"
 SUPPORT_REPORTS_DIRNAME = "support_reports"
@@ -71,7 +73,7 @@ def _op_health_check(
     report["spleeter"] = build_spleeter_health()
     report["silero_vad"] = build_silero_vad_health()
     report["runtime"] = _runtime_status_for_settings()
-    progress_fn(100, t("settings.async.done"))
+    progress_fn(100, t(_ASYNC_DONE_MESSAGE))
     return HealthReport.from_dict(report).to_dict()
 
 
@@ -90,6 +92,7 @@ def _op_support_report(payload: dict[str, Any], progress_fn: Callable[[int, str]
     from ..i18n import t
     from ..release_info import read_release_info
     from ..support import (
+        RuntimeHealthReports,
         addon_log_path,
         build_support_report_text,
         latest_denoise_support_incident,
@@ -117,23 +120,25 @@ def _op_support_report(payload: dict[str, Any], progress_fn: Callable[[int, str]
         version=__version__,
         addon_dir=addon_dir,
         log_file_path=str(log_path),
-        deep_filter_health=deep_filter_health,
-        rnnoise_health=rnnoise_health,
-        dpdfnet_health=dpdfnet_health,
-        silero_vad_health=silero_vad_health,
         denoise_incident=latest_denoise_support_incident(),
         pause_pipeline_incident=latest_pause_pipeline_support_incident(),
         log_tail=read_log_tail(log_path),
-        spleeter_health=spleeter_health,
         spleeter_incident=latest_spleeter_support_incident(),
         diagnostics_context=diagnostics_context,
         release_info=read_release_info(addon_dir),
+        runtime_health=RuntimeHealthReports(
+            deep_filter_health=deep_filter_health,
+            rnnoise_health=rnnoise_health,
+            dpdfnet_health=dpdfnet_health,
+            silero_vad_health=silero_vad_health,
+            spleeter_health=spleeter_health,
+        ),
     )
     progress_fn(90, t("settings.support.writing_report"))
     report_path = _write_support_report_file(addon_dir, report_text)
     progress_fn(95, t("settings.support.revealing_report"))
     reveal_file(report_path, missing_message=t("settings.support.report_missing"))
-    progress_fn(100, t("settings.async.done"))
+    progress_fn(100, t(_ASYNC_DONE_MESSAGE))
     return SupportReportResult(str(report_path)).to_dict()
 
 
@@ -152,7 +157,7 @@ def _op_show_log_file(
     log_path = addon_log_path(addon_dir)
     progress_fn(75, t("settings.log.opening"))
     reveal_file(log_path, missing_message=t("settings.log.missing"))
-    progress_fn(100, t("settings.async.done"))
+    progress_fn(100, t(_ASYNC_DONE_MESSAGE))
     return ShowLogFileResult(str(log_path)).to_dict()
 
 
@@ -169,7 +174,7 @@ def _op_runtime_install(progress_fn: Callable[[int, str], None]) -> Any:
 
     progress_fn(1, t("settings.runtime.installing"))
     status = runtime_manager.ensure_runtime(_addon_dir_for_settings(), progress=_progress)
-    progress_fn(100, status.get("message") or status.get("error") or t("settings.async.done"))
+    progress_fn(100, status.get("message") or status.get("error") or t(_ASYNC_DONE_MESSAGE))
     return RuntimeStatus.from_dict(status).to_dict()
 
 

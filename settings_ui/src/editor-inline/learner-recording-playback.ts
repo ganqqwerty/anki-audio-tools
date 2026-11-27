@@ -18,7 +18,7 @@ import {
   writeLearnerRecordingState,
 } from "./recording-state-store.js";
 
-export function toggleLearnerRecordingHtmlPlayback(ord: number): boolean {
+export function toggleLearnerRecordingHtmlPlayback(ord: number): void {
   const session = readHtmlAudioSessionState(ord);
   if (session.kind === "playing" && session.source.kind === "learner_recording") {
     dispatchHtmlAudioSessionEvent(ord, {
@@ -26,18 +26,18 @@ export function toggleLearnerRecordingHtmlPlayback(ord: number): boolean {
       type: "PauseRequested",
     });
     logger.info("recording.playback.html_paused", { ord });
-    return true;
+    return;
   }
   if (session.kind === "paused" && session.source.kind === "learner_recording") {
     dispatchHtmlAudioSessionEvent(ord, { type: "ResumeRequested" });
     logger.info("recording.playback.html_resumed", { ord });
-    return true;
+    return;
   }
   const recording = readLearnerRecordingState(ord);
   if (!readyLearnerRecording(recording)) {
     setStatusForOrd(ord, t("editor.status.referenced_audio_missing"), "warning", "", "playback");
     logger.info("recording.playback.ignored_missing", { ord });
-    return true;
+    return;
   }
   quiesceTransportBeforeEditorMutation();
   configureLearnerSession(ord, recording);
@@ -46,7 +46,6 @@ export function toggleLearnerRecordingHtmlPlayback(ord: number): boolean {
     type: "StartRequested",
   });
   logger.info("recording.playback.html_started", { ord });
-  return true;
 }
 
 export function stopLearnerRecordingHtmlPlayback(ord: number): void {

@@ -212,12 +212,7 @@ export function graphStateForTest(ord: number): GraphStateForTest | null {
   const chorusing = chorusingControlsForVisualizer(visualizer);
   const splitState = getSplitButtonState(ord);
   const learnerRecording = readLearnerRecordingState(ord);
-  const practiceSnapshot = readEditorPracticeSnapshot();
-  const practiceState = practiceSnapshot?.state ?? null;
-  const fieldPracticeState = practiceState && (
-    ("pass" in practiceState && practiceState.pass.ord === ord)
-    || ("spec" in practiceState && practiceState.spec.fieldOrd === ord)
-  ) ? practiceState : null;
+  const fieldPracticeState = practiceStateForField(ord);
   return {
     active: visualizer.dataset.graphActive === "true",
     busy: visualizer.dataset.graphBusy === "true",
@@ -241,7 +236,7 @@ export function graphStateForTest(ord: number): GraphStateForTest | null {
     sourceFilename: visualizer.dataset.sourceFilename || "",
     graphButtonLabel: buttonLabel(graph),
     graphButtonState: graph?.dataset.aqeButtonState || "",
-    graphButtonTitle: graph?.getAttribute("data-aqe-tooltip-content") || "",
+    graphButtonTitle: graph?.dataset.aqeTooltipContent || "",
     playButtonLabel: buttonLabel(play),
     playButtonState: play?.dataset.aqeButtonState || "",
     playbackState: playbackStateFor(visualizer),
@@ -251,22 +246,22 @@ export function graphStateForTest(ord: number): GraphStateForTest | null {
     selectionDraftActive: draftSelection !== null,
     selectionDraftStartMs: draftSelection?.startMs ?? null,
     selectionDraftEndMs: draftSelection?.endMs ?? null,
-    selectionStartHandleVisible: startHandle ? !startHandle.hidden : false,
+    selectionStartHandleVisible: startHandle?.hidden === false,
     selectionStartHandleX: selectionHandleLeftPx(plot, "--aqe-selection-start-edge-px"),
-    selectionEndHandleVisible: endHandle ? !endHandle.hidden : false,
+    selectionEndHandleVisible: endHandle?.hidden === false,
     selectionEndHandleX: selectionHandleLeftPx(plot, "--aqe-selection-end-edge-px"),
     repeatEnabled: visualizer.dataset.repeatEnabled === "true",
     repeatPauseSeconds: readRepeatPauseSecondsRuntime(visualizer),
     repeatControlDisabled: !!(repeatMenu?.disabled || repeatControlForOrd(ord)?.disabled),
     regionDeleteButtonDisabled: !!regionDelete?.disabled,
-    regionDeleteButtonHidden: regionDelete ? !!regionDelete.hidden : true,
+    regionDeleteButtonHidden: regionDelete?.hidden ?? true,
     regionDeleteRestButtonDisabled: !!regionDeleteRest?.disabled,
-    regionDeleteRestButtonHidden: regionDeleteRest ? !!regionDeleteRest.hidden : true,
+    regionDeleteRestButtonHidden: regionDeleteRest?.hidden ?? true,
     selectionToolbarDeleteRegionDisabled: !!regionDelete?.disabled,
-    selectionToolbarDeleteRegionHidden: regionDelete ? !!regionDelete.hidden : true,
+    selectionToolbarDeleteRegionHidden: regionDelete?.hidden ?? true,
     selectionToolbarDeleteRestDisabled: !!regionDeleteRest?.disabled,
-    selectionToolbarDeleteRestHidden: regionDeleteRest ? !!regionDeleteRest.hidden : true,
-    selectionToolbarHidden: selectionToolbar ? !!selectionToolbar.hidden : true,
+    selectionToolbarDeleteRestHidden: regionDeleteRest?.hidden ?? true,
+    selectionToolbarHidden: selectionToolbar?.hidden ?? true,
     selectionToolbarLeftPx: selectionToolbar ? cssPixelNumber(selectionToolbar.style.left) : null,
     selectionToolbarPlayAriaLabel: selectionToolbarPlay?.getAttribute("aria-label") || "",
     selectionToolbarPlayState: selectionToolbarPlay?.dataset.aqeButtonState === "pause" ? "pause" : "play",
@@ -365,4 +360,13 @@ function cssCursorViewBoxX(visualizer: VisualizerElement): number {
   const svg = visualizer.querySelector<SVGSVGElement>(".aqe-visualizer-svg");
   const scale = svg ? svgViewBoxScale(svg).x : 1;
   return x / scale;
+}
+
+function practiceStateForField(ord: number) {
+  const practiceSnapshot = readEditorPracticeSnapshot();
+  const practiceState = practiceSnapshot?.state ?? null;
+  return practiceState && (
+    ("pass" in practiceState && practiceState.pass.ord === ord)
+    || ("spec" in practiceState && practiceState.spec.fieldOrd === ord)
+  ) ? practiceState : null;
 }

@@ -18,6 +18,9 @@ from .errors import (
     MissingSpleeterError,
 )
 
+_SPLEETER_VOCALS_FILENAME = "vocals.fp16.onnx"
+_SPLEETER_ACCOMPANIMENT_FILENAME = "accompaniment.fp16.onnx"
+
 BUNDLED_DEEP_FILTER_VERSION = "0.5.6"
 BUNDLED_RNNOISE_VERSION = "0.2"
 BUNDLED_DPDFNET_VERSION = "0.1.0"
@@ -274,8 +277,8 @@ def expected_bundled_spleeter_model_path(model_name: str) -> Path | None:
 
 def _managed_spleeter_bundle() -> tuple[Path, Path, Path] | None:
     managed_executable = managed_tool_path("sherpa-spleeter")
-    managed_vocals = runtime_manager.managed_spleeter_model_path(_PACKAGE_DIR, "vocals.fp16.onnx")
-    managed_accompaniment = runtime_manager.managed_spleeter_model_path(_PACKAGE_DIR, "accompaniment.fp16.onnx")
+    managed_vocals = runtime_manager.managed_spleeter_model_path(_PACKAGE_DIR, _SPLEETER_VOCALS_FILENAME)
+    managed_accompaniment = runtime_manager.managed_spleeter_model_path(_PACKAGE_DIR, _SPLEETER_ACCOMPANIMENT_FILENAME)
     if managed_executable is not None and managed_vocals is not None and managed_accompaniment is not None:
         return managed_executable, managed_vocals, managed_accompaniment
     return None
@@ -300,8 +303,8 @@ def find_spleeter_bundle(
     if bundled_expected is not None and bundled_expected.is_file():
         return (
             bundled_expected,
-            _required_spleeter_model("vocals.fp16.onnx", locate_model=get_model),
-            _required_spleeter_model("accompaniment.fp16.onnx", locate_model=get_model),
+            _required_spleeter_model(_SPLEETER_VOCALS_FILENAME, locate_model=get_model),
+            _required_spleeter_model(_SPLEETER_ACCOMPANIMENT_FILENAME, locate_model=get_model),
         )
     executable_path = managed_expected or bundled_expected
     if executable_path is None:
@@ -317,8 +320,8 @@ def find_spleeter_bundle(
 
     return (
         spleeter_path,
-        _required_spleeter_model("vocals.fp16.onnx", locate_model=get_model),
-        _required_spleeter_model("accompaniment.fp16.onnx", locate_model=get_model),
+        _required_spleeter_model(_SPLEETER_VOCALS_FILENAME, locate_model=get_model),
+        _required_spleeter_model(_SPLEETER_ACCOMPANIMENT_FILENAME, locate_model=get_model),
     )
 
 

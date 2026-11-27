@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .audio_operation_params import parameters_from_raw
+from .audio_operation_params import RawSizeReductionParameters, parameters_from_raw
 from .audio_operations import (
     BATCH_OPERATIONS,
     OP_CONVERT,
@@ -116,10 +116,12 @@ def request_from_batch_start_payload(
             denoise_algorithm=params.get("denoise_algorithm"),
             dpdfnet_attn_limit_db=params.get("dpdfnet_attn_limit_db"),
             target_format=params.get("target_format"),
-            size_reduction_mode=params.get("size_reduction_mode"),
-            size_reduction_bitrate_kbps=params.get("size_reduction_bitrate_kbps"),
-            size_reduction_sample_rate_hz=params.get("size_reduction_sample_rate_hz"),
-            size_reduction_channels=params.get("size_reduction_channels"),
+            size_reduction=RawSizeReductionParameters(
+                size_reduction_mode=params.get("size_reduction_mode"),
+                size_reduction_bitrate_kbps=params.get("size_reduction_bitrate_kbps"),
+                size_reduction_sample_rate_hz=params.get("size_reduction_sample_rate_hz"),
+                size_reduction_channels=params.get("size_reduction_channels"),
+            ),
         ),
     )
 

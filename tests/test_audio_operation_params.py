@@ -1,5 +1,6 @@
 from anki_audio_quick_editor.audio_operation_params import (
     AudioOperationParameters,
+    RawSizeReductionParameters,
     effective_config_for_operation,
     parameters_from_raw,
 )
@@ -24,10 +25,12 @@ def test_parameters_from_raw_clamps_editor_matching_ranges() -> None:
         denoise_algorithm="invalid",
         dpdfnet_attn_limit_db=17.4,
         target_format=" FLAC ",
-        size_reduction_mode="invalid",
-        size_reduction_bitrate_kbps=999,
-        size_reduction_sample_rate_hz=12345,
-        size_reduction_channels=9,
+        size_reduction=RawSizeReductionParameters(
+            size_reduction_mode="invalid",
+            size_reduction_bitrate_kbps=999,
+            size_reduction_sample_rate_hz=12345,
+            size_reduction_channels=9,
+        ),
     )
 
     assert params.volume_step_db == 40.0

@@ -29,6 +29,8 @@ from .audio_pipeline import (
 from .audio_state import AudioProcessingConfig
 from .errors import AudioProcessingError
 
+_JSON_MIME_TYPE = "application/json"
+
 DENOISE_EXTERNAL_TIMEOUT_SECONDS = 20 * 60
 
 
@@ -124,7 +126,7 @@ def detect_silencedetect_pause_intervals(
     artifacts.extend(
         [
             artifact_record("silencedetect_stderr", raw_silence_path, "text/plain"),
-            artifact_record("detected_pause_intervals", detected_intervals_path, "application/json"),
+            artifact_record("detected_pause_intervals", detected_intervals_path, _JSON_MIME_TYPE),
         ]
     )
     write_manifest()
@@ -199,8 +201,8 @@ def detect_silero_pause_intervals(
     artifacts.extend(
         [
             artifact_record("silero_vad_stderr", raw_silero_path, "text/plain"),
-            artifact_record("silero_speech_intervals", speech_intervals_path, "application/json"),
-            artifact_record("detected_pause_intervals", detected_intervals_path, "application/json"),
+            artifact_record("silero_speech_intervals", speech_intervals_path, _JSON_MIME_TYPE),
+            artifact_record("detected_pause_intervals", detected_intervals_path, _JSON_MIME_TYPE),
         ]
     )
     write_manifest()

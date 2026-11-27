@@ -83,7 +83,7 @@ export class PracticeRuntime {
 
   dispatch(runId: ProgramRunId, fact: PracticeFact): boolean {
     const current = this.active;
-    if (!current || current.runId !== runId) return false;
+    if (current?.runId !== runId) return false;
     const transition = reducePracticeProgram(current.state, fact);
     this.apply(runId, transition);
     return true;

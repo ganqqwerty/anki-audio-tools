@@ -187,9 +187,9 @@ def _history_jump_entries(
     return list(reversed(stack.entries[-steps:]))
 
 
-def _commit_journal(editor: Any, entries: list[UndoEntry], undo: bool, deps: HistoryDeps) -> bool:
+def _commit_journal(editor: Any, entries: list[UndoEntry], is_undo: bool, deps: HistoryDeps) -> bool:
     try:
-        update_history_journal(editor, entries, undo=undo)
+        update_history_journal(editor, entries, undo=is_undo)
     except (HistoryJournalError, OSError) as exc:
         deps.eval_status(editor, str(exc), kind="error")
         return False

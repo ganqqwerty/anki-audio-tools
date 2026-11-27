@@ -22,6 +22,8 @@ from .runtime_manifest import (
 from .runtime_paths import DOWNLOADS_DIRNAME, managed_runtime_root, runtime_base_dir
 from .runtime_state import write_ready_state
 
+_DOWNLOAD_ZIP_STEP = "Download zip"
+
 DOWNLOAD_TIMEOUT_SECONDS = 60
 USER_AGENT = "anki-audio-quick-editor-runtime/1.0"
 
@@ -94,7 +96,7 @@ def _download_pack(
     if destination.is_file():
         try:
             _verify_pack_file(pack, destination)
-            progress(55, "Download zip", f"Reusing verified runtime archive at {destination}.")
+            progress(55, _DOWNLOAD_ZIP_STEP, f"Reusing verified runtime archive at {destination}.")
             return
         except RuntimeInstallError:
             destination.unlink(missing_ok=True)
@@ -102,7 +104,7 @@ def _download_pack(
     tmp_path.unlink(missing_ok=True)
     request = urllib.request.Request(pack.url, headers={"User-Agent": USER_AGENT})
     downloaded = 0
-    progress(10, "Download zip", f"Downloading {pack.name} from {pack.url}.")
+    progress(10, _DOWNLOAD_ZIP_STEP, f"Downloading {pack.name} from {pack.url}.")
     try:
         with (
             urllib.request.urlopen(request, timeout=DOWNLOAD_TIMEOUT_SECONDS) as response,  # nosec B310
@@ -118,14 +120,14 @@ def _download_pack(
                 if pack.size:
                     progress(
                         min(55, max(10, int(downloaded * 55 / pack.size))),
-                        "Download zip",
+                        _DOWNLOAD_ZIP_STEP,
                         f"Downloaded {downloaded} of {pack.size} bytes.",
                     )
             check_cancel()
     except RuntimeInstallCancelledError:
         tmp_path.unlink(missing_ok=True)
         raise
-    except (OSError, urllib.error.URLError) as exc:
+    except OSError as exc:
         tmp_path.unlink(missing_ok=True)
         raise RuntimeInstallError(friendly_download_error(exc)) from exc
     try:

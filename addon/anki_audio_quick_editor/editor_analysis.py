@@ -25,6 +25,8 @@ from .prosody_settings import config_with_graph_settings, sanitize_graph_setting
 from .prosody_types import ProsodyTrack, clamp_cursor_ms
 from .sound_refs import safe_media_basename
 
+_GRAPH_FAILED_MESSAGE = "editor.graph.failed"
+
 if TYPE_CHECKING:
     from .editor_deps_protocols import AnalysisDeps
 
@@ -171,7 +173,7 @@ def start_field_analysis_async(
                 exc,
                 operation="editor.graph_analysis",
                 operation_id=operation_id,
-                user_message=message or t("editor.graph.failed"),
+                user_message=message or t(_GRAPH_FAILED_MESSAGE),
                 context={"field_index": field_index, "filename": filename, "media_path": str(media_path)},
             )
             deps.main(editor, lambda: deps.analysis_failed(editor, generation, field_index, message))
@@ -196,7 +198,7 @@ def finish_ignored_field_analysis(editor: Any, field_index: int, deps: AnalysisD
 def fail_field_analysis_without_generation(editor: Any, field_index: int, message: str, deps: AnalysisDeps) -> None:
     """Report analysis failure before a generation is registered."""
     deps.set_busy_for_field(editor, field_index, False)
-    display_message = message or t("editor.graph.failed")
+    display_message = message or t(_GRAPH_FAILED_MESSAGE)
     deps.eval_visualizer_status_for_field(
         editor,
         field_index,
@@ -248,7 +250,7 @@ def analysis_failed(editor: Any, generation: int, field_index: int, message: str
         return
     end_field_analysis(session, field_index)
     deps.set_busy_for_field(editor, field_index, False)
-    display_message = message or t("editor.graph.failed")
+    display_message = message or t(_GRAPH_FAILED_MESSAGE)
     deps.eval_visualizer_status_for_field(
         editor,
         field_index,

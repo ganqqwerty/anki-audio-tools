@@ -28,14 +28,12 @@ import {
   projectPracticeSelection,
   projectPracticeWait,
 } from "./editor-practice-projections.js";
-import type {
-  PracticeFailure,
-  PracticePlaybackPass,
-  ProgramRunId,
-} from "./practice/index.js";
 import {
   browserPracticeScheduler,
   PracticeRuntime,
+  type PracticeFailure,
+  type PracticePlaybackPass,
+  type ProgramRunId,
   type PracticeRuntimeSnapshot,
 } from "./practice/index.js";
 import { selectionForVisualizer } from "./selection-controller.js";
@@ -247,7 +245,7 @@ function handleTransportPassCompleted(ord: number, request: HtmlAudioStartReques
     }
   }
   const current = practiceRuntime.readSnapshot();
-  if (!current || current.runId !== snapshot.runId || current.state.kind === "record_once") return false;
+  if (current?.runId !== snapshot.runId || current.state.kind === "record_once") return false;
   if (current.state.pass.endMs !== request.endMs || current.state.pass.regionMode !== request.regionMode) return false;
   practiceRuntime.dispatch(current.runId, { type: "PassCompleted" });
   projectPracticeChorusingState(ord, practiceRuntime.readSnapshot());

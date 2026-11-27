@@ -99,7 +99,11 @@ An accepted transport failure receives a failure identity and is delivered once 
 
 Lifecycle-bearing cross-language messages are schema-first in [`contracts/communication.schema.json`](contracts/communication.schema.json): pending editor intents and terminal receipts, recorder commands/snapshots, and source-mutation commands. Post-edit autoplay is a retryable bootstrap delivery owned by the Python adapter until its terminal receipt; its program is explicitly `once` or `repeat`, and repeat carries the configured pause across the WebView remount. Media readiness and playback state remain frontend transport facts. Python does not mirror HTML playback state.
 
+**ARCH-RC4-2:** The HTML-audio reducer dispatches source and metadata events to `html-audio-session-machine-helpers.ts` and playback events to `html-audio-session-playback-transitions.ts`. These functions return state and effects without touching the audio element. The controller still owns effect execution, resource checks, and transport identity.
+
 ## Batchable Operations
+
+**ARCH-RC4-1:** Pause-removal stages share typed path, runtime-tool, and diagnostic objects from `audio_pause_pipeline_context.py`. Each run owns these objects. The render stage writes through the same diagnostic lists and manifest callback, so error reports retain the full processing history.
 
 Shared batchable operations are the authoritative single source of truth for cross-UI operations. They are defined in [`audio_operations.py`](addon/anki_audio_quick_editor/audio_operations.py).
 Current operation names are intentionally owned by [`audio_operations.py`](addon/anki_audio_quick_editor/audio_operations.py). Do not duplicate the list here; adapters should consume shared operation metadata so editor and Browser batch semantics stay aligned.

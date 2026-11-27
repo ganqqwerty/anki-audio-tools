@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 
 from .i18n import active_context
@@ -14,36 +15,44 @@ _BUNDLE_CSS = _BUNDLE_DIR / "editor_bundle.css"
 _STYLE_ID = "aqe-inline-style"
 
 
+@dataclass(frozen=True)
+class EditorInitialState:
+    """Session history, status, and pending intent restored when a WebView mounts."""
+
+    initial_history_availability_by_field: dict[int, dict[str, bool]] | None = None
+    initial_history_snapshots_by_field: Mapping[int, object] | None = None
+    initial_status_by_field: dict[int, dict[str, str]] | None = None
+    pending_editor_intent: dict[str, object] | None = None
+
+
 def injection_script(
     audio_field_indices: list[int] | None = None,
     *,
     audio_field_metadata: dict[int, dict[str, int | None]] | None = None,
     audio_field_sources: dict[int, str] | None = None,
-    initial_history_availability_by_field: dict[int, dict[str, bool]] | None = None,
-    initial_history_snapshots_by_field: Mapping[int, object] | None = None,
-    initial_status_by_field: dict[int, dict[str, str]] | None = None,
     editor_history_size: int = 100,
     repeat_playback_by_default: bool = True,
     selection_marker_shift_buttons_enabled: bool = False,
     show_graph_by_default: bool = True,
     split_button_defaults: dict[str, object] | None = None,
-    pending_editor_intent: dict[str, object] | None = None,
     backend_editor_context: dict[str, object] | None = None,
     visible_editor_buttons: list[str] | None = None,
     editor_button_modes: dict[str, str] | None = None,
     processing_presets: list[dict[str, object]] | None = None,
+    initial_state: EditorInitialState | None = None,
 ) -> str:
     """Return JavaScript that mounts compact controls next to audio fields."""
+    initial_state = initial_state or EditorInitialState()
     i18n = active_context()
     config = {
         "audioFieldIndices": audio_field_indices or [],
         "audioFieldMetadata": audio_field_metadata or {},
         "audioFieldSources": audio_field_sources or {},
-        "initialHistoryAvailabilityByField": initial_history_availability_by_field or {},
-        "initialHistorySnapshotsByField": initial_history_snapshots_by_field or {},
-        "initialStatusByField": initial_status_by_field or {},
+        "initialHistoryAvailabilityByField": initial_state.initial_history_availability_by_field or {},
+        "initialHistorySnapshotsByField": initial_state.initial_history_snapshots_by_field or {},
+        "initialStatusByField": initial_state.initial_status_by_field or {},
         "editorHistorySize": int(editor_history_size),
-        "pendingEditorIntent": pending_editor_intent,
+        "pendingEditorIntent": initial_state.pending_editor_intent,
         "backendEditorContext": backend_editor_context,
         "repeatPlaybackByDefault": bool(repeat_playback_by_default),
         "selectionMarkerShiftButtonsEnabled": bool(selection_marker_shift_buttons_enabled),

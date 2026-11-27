@@ -29,12 +29,10 @@ import {
   startSelectionGesture as startSelectionGestureFlow,
   type SelectionGestureDependencies,
 } from "./selection-gestures.js";
-import { playbackStateFor, startSourcePlayback, stopProgressClock } from "./playback-actions.js";
-import { currentProgressMs } from "./playback-actions.js";
+import { currentProgressMs, playbackStateFor, startSourcePlayback, stopProgressClock } from "./playback-actions.js";
 import { readVisualizerTargetDurationMs, setVisualizerResumeRequiresRestart } from "./visualizer-state.js";
 import { audioClockReady } from "./actions-audio-clock.js";
-import { seekAudioElementForCursorPreview } from "./actions-playback.js";
-import { playbackRequestForStart, setCursor } from "./actions-playback.js";
+import { playbackRequestForStart, seekAudioElementForCursorPreview, setCursor } from "./actions-playback.js";
 import type { PlaybackRegion } from "./playback-state.js";
 import type { VisualizerElement } from "./types.js";
 

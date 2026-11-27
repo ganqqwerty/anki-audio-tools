@@ -117,11 +117,8 @@ function syncToolbarPlayButton(visualizer: VisualizerElement, busy: boolean): vo
   const label = playing ? t("editor.command.pause.label") : t("editor.command.play.label");
   play.disabled = busy || loading;
   play.dataset.aqeButtonState = playing ? "pause" : "play";
-  const reason = busy
-    ? t("tooltip.disabled.editor_busy")
-    : loading
-      ? t("tooltip.disabled.audio_metadata_loading")
-      : undefined;
+  const loadingReason = loading ? t("tooltip.disabled.audio_metadata_loading") : undefined;
+  const reason = busy ? t("tooltip.disabled.editor_busy") : loadingReason;
   setButtonTooltipContent(
     play,
     tooltipWithDisabledClarification(
@@ -143,7 +140,8 @@ function syncToolbarDeleteButton(
   button.hidden = !valid;
   button.disabled = busy || !valid;
   button.dataset.aqeButtonState = valid ? "destructive" : "unavailable";
-  const reason = busy && valid ? t("tooltip.disabled.editor_busy") : (!valid ? invalidTitle : undefined);
+  const invalidReason = valid ? undefined : invalidTitle;
+  const reason = busy && valid ? t("tooltip.disabled.editor_busy") : invalidReason;
   const enabledTitle = button.dataset.aqeEnabledTitle || validTitle;
   setButtonTooltipContent(button, tooltipWithDisabledClarification(enabledTitle, reason));
   button.setAttribute("aria-disabled", button.disabled ? "true" : "false");

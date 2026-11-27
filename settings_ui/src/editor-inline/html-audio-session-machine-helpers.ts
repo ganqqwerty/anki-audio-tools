@@ -1,6 +1,7 @@
 import type {
   HtmlAudioFailureReason,
   HtmlAudioSessionEffect,
+  HtmlAudioSessionEvent,
   HtmlAudioSessionState,
   HtmlAudioSessionTransition,
 } from "./html-audio-session-types.js";
@@ -89,7 +90,7 @@ function playbackFailureStatusEffects(
   mediaErrorCode: number | null,
   mediaResponseStatus: number | null,
 ): HtmlAudioSessionEffect[] {
-  const request = "request" in state ? state.request : state.kind === "loading" ? state.pendingStart : null;
+  const request = pendingPlaybackRequest(state);
   const recovery = playbackRecoveryFor(state, reason, mediaErrorCode, mediaResponseStatus);
   const passiveFailure = request === null && (reason === "audio_error" || reason === "metadata_timeout")
     ? { preserveStableError: true }
@@ -152,4 +153,87 @@ function mediaResponseIsMissing(status: number | null): boolean {
 
 export function exhaustive(value: never): never {
   throw new Error(`Unhandled html audio session case: ${JSON.stringify(value)}`);
+}
+
+const METADATA_TIMEOUT_MS = 5000;
+
+export function initialHtmlAudioSessionState(ord: number): HtmlAudioSessionState {
+  return { kind: "empty", ord, cursorMs: 0 };
+}
+
+export function transitionSourceConfigured(
+  state: HtmlAudioSessionState,
+  event: Extract<HtmlAudioSessionEvent, { type: "SourceConfigured" }>,
+): HtmlAudioSessionTransition {
+  if (!event.replace && sameConfiguredSource(state, event.source)) return noChange(state);
+  return {
+    state: {
+      kind: "loading",
+      ord: state.ord,
+      source: event.source,
+      cursorMs: event.cursorMs,
+      pendingStart: null,
+    },
+    effects: [
+      ...sourceReconfigurationEffects(state),
+      { type: "ConfigureAudioSource", sourceFilename: event.source.sourceFilename },
+      { type: "StartMetadataTimer", timeoutMs: METADATA_TIMEOUT_MS },
+      { type: "PublishPlaybackState", status: "stopped" },
+    ],
+  };
+}
+
+export function transitionMetadataLoaded(
+  state: HtmlAudioSessionState,
+  event: Extract<HtmlAudioSessionEvent, { type: "MetadataLoaded" }>,
+): HtmlAudioSessionTransition {
+  if (state.kind !== "loading") {
+    return noChange(state);
+  }
+  if (state.pendingStart !== null) {
+    return {
+      state: {
+        kind: "starting",
+        ord: state.ord,
+        source: state.source,
+        request: state.pendingStart,
+        durationMs: event.durationMs,
+      },
+      effects: [
+        { type: "ClearMetadataTimer" },
+        { type: "SeekAudio", cursorMs: state.pendingStart.cursorMs },
+        { type: "PlayAudio" },
+      ],
+    };
+  }
+  return {
+    state: {
+      kind: "ready",
+      ord: state.ord,
+      source: state.source,
+      durationMs: event.durationMs,
+      cursorMs: state.cursorMs,
+    },
+    effects: [
+      { type: "ClearMetadataTimer" },
+      { type: "PublishPlaybackState", status: "stopped" },
+    ],
+  };
+}
+
+function sameConfiguredSource(
+  state: HtmlAudioSessionState,
+  source: Extract<HtmlAudioSessionEvent, { type: "SourceConfigured" }>["source"],
+): boolean {
+  if (state.kind === "empty" || state.kind === "failed") return false;
+  if (state.source.kind !== source.kind) return false;
+  if (state.source.sourceFilename !== source.sourceFilename) return false;
+  return state.source.kind !== "learner_recording"
+    || (source.kind === "learner_recording" && state.source.attemptId === source.attemptId);
+}
+
+function pendingPlaybackRequest(state: Exclude<HtmlAudioSessionState, { kind: "empty" | "failed" }>) {
+  if ("request" in state) return state.request;
+  if (state.kind === "loading") return state.pendingStart;
+  return null;
 }

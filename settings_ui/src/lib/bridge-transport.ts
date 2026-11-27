@@ -19,7 +19,7 @@ export function sendBridgeCommand(command: string, attempt = 0): void {
   if (attempt >= BRIDGE_MAX_ATTEMPTS) {
     return;
   }
-  window.setTimeout(() => sendBridgeCommand(command, attempt + 1), BRIDGE_RETRY_DELAY_MS);
+  globalThis.setTimeout(() => sendBridgeCommand(command, attempt + 1), BRIDGE_RETRY_DELAY_MS);
 }
 
 export function encodeBridgeCommand<TPayload>(command: string, payload?: TPayload): string {

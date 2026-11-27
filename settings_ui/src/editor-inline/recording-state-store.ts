@@ -51,7 +51,7 @@ export function writeLearnerRecordingState(
   const previous = readLearnerRecordingState(ord);
   const status = payload.status || "idle";
   const next: LearnerRecordingFieldState = {
-    attemptId: payload.attemptId == null ? null : payload.attemptId,
+    attemptId: payload.attemptId ?? null,
     failureMessage: payload.failureMessage || "",
     mediaFilename: payload.mediaFilename || "",
     playbackStatus: status === "ready" ? previous.playbackStatus : "stopped",

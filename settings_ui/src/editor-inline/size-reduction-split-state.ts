@@ -147,15 +147,15 @@ function syncSizeReductionAdvancedDefaults(
 function syncNumberSizeReductionDefault(
   state: FieldSplitButtonState,
   defaultKey: keyof SizeReductionAdvancedDefaults,
-  valueKey: keyof FieldSplitButtonState,
+  valueKey: "sizeReductionBitrateKbps" | "sizeReductionSampleRateHz" | "sizeReductionChannels",
   value: number,
   forceCurrentField: boolean,
 ): void {
   if (state[defaultKey] !== value) {
-    (state[defaultKey] as number) = value;
-    if (forceCurrentField || !state.sizeReductionEdited) (state[valueKey] as number) = value;
+    state[defaultKey] = value;
+    if (forceCurrentField || !state.sizeReductionEdited) state[valueKey] = value;
   }
-  if (!Number.isFinite(state[valueKey] as number)) (state[valueKey] as number) = value;
+  if (!Number.isFinite(state[valueKey])) state[valueKey] = value;
 }
 
 function sizeReductionAdvancedValuesChanged(values: SplitDefaultSaveRequest["defaults"]): boolean {

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +18,15 @@ from .audio_commands import (
     build_working_original_filters,
 )
 from .audio_external import probe_duration_ms
+from .audio_pause_pipeline_context import (
+    PauseDetectionRuntime as _PauseDetectionRuntime,
+)
+from .audio_pause_pipeline_context import (
+    PausePipelineJournal,
+)
+from .audio_pause_pipeline_context import (
+    PausePipelinePaths as _PausePipelinePaths,
+)
 from .audio_pause_pipeline_stage import run_pipeline_stage
 from .audio_pause_pipeline_steps import (
     render_pause_removal_audio,
@@ -27,24 +35,6 @@ from .audio_state import AudioEditState, AudioProcessingConfig
 from .audio_tools import find_dpdfnet_bundle, find_silero_vad_bundle
 from .audio_types import AudioProcessingResult
 from .support import record_latest_pause_pipeline_support_incident
-
-
-@dataclass(frozen=True)
-class _PauseDetectionRuntime:
-    dpdfnet_path: Path | None = None
-    silero_vad_path: Path | None = None
-    silero_model_path: Path | None = None
-
-
-@dataclass(frozen=True)
-class _PausePipelinePaths:
-    analysis_input: Path
-    denoised_analysis: Path
-    raw_silence_path: Path
-    intervals_path: Path
-    timeline_path: Path
-    filter_script_path: Path
-
 
 _WORKING_WAV_CODEC_ARGS = ("-codec:a", "pcm_s24le")
 
@@ -77,7 +67,7 @@ def render_pause_removal_pipeline_audio(
     errors: list[str] = []
     working_original = run_dir / "01_working_original.wav"
     final_copy_path = run_dir / f"07_final_output{output_path.suffix or '.mp3'}"
-    paths = _pause_pipeline_artifact_paths(run_dir)
+    paths = _pause_pipeline_artifact_paths(run_dir, output_path)
 
     manifest = build_pause_pipeline_manifest(
         run_dir,
@@ -123,29 +113,22 @@ def render_pause_removal_pipeline_audio(
         write_manifest()
         output_policy = resolve_output_policy(source_path, config, output_path=output_path)
 
-        return _render_selected_pause_detection_pipeline(
+        return render_pause_removal_audio(
             state,
             config,
             ffmpeg_path,
             output_path,
             on_command,
-            manifest_path=manifest_path,
-            manifest=manifest,
-            stages=stages,
-            attempted_commands=attempted_commands,
-            artifacts=artifacts,
-            write_manifest=write_manifest,
-            run_dir=run_dir,
-            working_original=working_original,
+            paths=paths,
+            journal=PausePipelineJournal(
+                manifest=manifest,
+                stages=stages,
+                attempted_commands=attempted_commands,
+                artifacts=artifacts,
+                write_manifest=write_manifest,
+            ),
             working_duration_ms=working_duration_ms,
-            final_copy_path=final_copy_path,
             runtime=runtime,
-            analysis_input=paths.analysis_input,
-            denoised_analysis=paths.denoised_analysis,
-            raw_silence_path=paths.raw_silence_path,
-            intervals_path=paths.intervals_path,
-            timeline_path=paths.timeline_path,
-            filter_script_path=paths.filter_script_path,
             codec_args=output_policy.codec_args,
             output_mime_type=output_policy.mime_type,
         )
@@ -173,8 +156,12 @@ def render_pause_removal_pipeline_audio(
         raise
 
 
-def _pause_pipeline_artifact_paths(run_dir: Path) -> _PausePipelinePaths:
+def _pause_pipeline_artifact_paths(run_dir: Path, output_path: Path) -> _PausePipelinePaths:
     return _PausePipelinePaths(
+        run_dir=run_dir,
+        manifest_path=run_dir / "manifest.json",
+        working_original=run_dir / "01_working_original.wav",
+        final_copy_path=run_dir / f"07_final_output{output_path.suffix or '.mp3'}",
         analysis_input=run_dir / "02_analysis_input.wav",
         denoised_analysis=run_dir / "02_denoised_analysis.wav",
         raw_silence_path=run_dir / "04_detection_stderr.txt",
@@ -243,60 +230,3 @@ def _render_working_original(
     )
     artifacts.append(artifact_record("working_original", working_original, WAV_MIME_TYPE))
     return probe_duration_ms(working_original, config)
-
-
-def _render_selected_pause_detection_pipeline(
-        state: AudioEditState,
-        config: AudioProcessingConfig,
-        ffmpeg_path: Path,
-        output_path: Path,
-        on_command: Callable[[tuple[str, ...]], None] | None,
-        *,
-        manifest_path: Path,
-        manifest: dict[str, object],
-        stages: list[dict[str, object]],
-        attempted_commands: list[dict[str, object]],
-        artifacts: list[dict[str, object]],
-        write_manifest: Callable[[], None],
-        run_dir: Path,
-        working_original: Path,
-        working_duration_ms: int,
-        analysis_input: Path,
-        denoised_analysis: Path,
-        raw_silence_path: Path,
-        intervals_path: Path,
-        timeline_path: Path,
-        filter_script_path: Path,
-        final_copy_path: Path,
-        runtime: _PauseDetectionRuntime,
-        codec_args: tuple[str, ...],
-        output_mime_type: str,
-) -> AudioProcessingResult:
-    return render_pause_removal_audio(
-        state,
-        config,
-        ffmpeg_path,
-        output_path,
-        on_command,
-        manifest_path=manifest_path,
-        manifest=manifest,
-        stages=stages,
-        attempted_commands=attempted_commands,
-        artifacts=artifacts,
-        write_manifest=write_manifest,
-        run_dir=run_dir,
-        working_original=working_original,
-        working_duration_ms=working_duration_ms,
-        analysis_input=analysis_input,
-        denoised_analysis=denoised_analysis,
-        raw_silence_path=raw_silence_path,
-        intervals_path=intervals_path,
-        timeline_path=timeline_path,
-        filter_script_path=filter_script_path,
-        final_copy_path=final_copy_path,
-        dpdfnet_path=runtime.dpdfnet_path,
-        silero_vad_path=runtime.silero_vad_path,
-        silero_model_path=runtime.silero_model_path,
-        codec_args=codec_args,
-        output_mime_type=output_mime_type,
-    )

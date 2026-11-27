@@ -9,6 +9,7 @@ from anki_audio_quick_editor.support import (
     format_denoise_support_log_block,
     record_latest_denoise_support_incident,
 )
+from anki_audio_quick_editor.support_reporting import RuntimeHealthReports
 
 
 def test_support_report_renders_denoise_incident_and_health() -> None:
@@ -16,8 +17,6 @@ def test_support_report_renders_denoise_incident_and_health() -> None:
         version="1.2.3",
         addon_dir="/addon",
         log_file_path="/addon/anki_audio_quick_editor.log",
-        deep_filter_health={"available": False},
-        rnnoise_health={"available": True, "path": "/bin/rnnoise-cli", "version": "rnnoise-cli 0.2", "error": ""},
         denoise_incident={
             "timestamp": "2026-05-17T09:08:07+00:00",
             "operation": "rnnoise_denoise",
@@ -37,6 +36,10 @@ def test_support_report_renders_denoise_incident_and_health() -> None:
         },
         pause_pipeline_incident=None,
         log_tail="recent log",
+        runtime_health=RuntimeHealthReports(
+            deep_filter_health={"available": False},
+            rnnoise_health={"available": True, "path": "/bin/rnnoise-cli", "version": "rnnoise-cli 0.2", "error": ""},
+        ),
     )
 
     assert "Latest denoise failure" in report
@@ -51,9 +54,6 @@ def test_support_report_renders_dpdfnet_incident_path_and_health() -> None:
         version="1.2.3",
         addon_dir="/addon",
         log_file_path="/addon/anki_audio_quick_editor.log",
-        deep_filter_health={"available": False},
-        rnnoise_health={"available": False},
-        dpdfnet_health={"available": True, "path": "/bin/dpdfnet", "version": "dpdfnet-lite 0.1.0", "error": ""},
         denoise_incident={
             "timestamp": "2026-05-17T09:08:07+00:00",
             "operation": "dpdfnet_denoise",
@@ -73,6 +73,11 @@ def test_support_report_renders_dpdfnet_incident_path_and_health() -> None:
         },
         pause_pipeline_incident=None,
         log_tail="recent log",
+        runtime_health=RuntimeHealthReports(
+            deep_filter_health={"available": False},
+            rnnoise_health={"available": False},
+            dpdfnet_health={"available": True, "path": "/bin/dpdfnet", "version": "dpdfnet-lite 0.1.0", "error": ""},
+        ),
     )
 
     assert "Latest denoise failure" in report

@@ -207,10 +207,15 @@ AUDIO_CORE_CONTRACTS: dict[str, ModuleContract] = {
         layer=Layer.IMPORT_SAFE_CORE,
         allowed_addon_deps=("audio_pitch_hum_frames",),
     ),
+    "audio_pause_pipeline_context": contract(
+        "audio_pause_pipeline_context",
+        layer=Layer.IMPORT_SAFE_CORE,
+    ),
     "audio_pause_pipeline": contract(
         "audio_pause_pipeline",
         layer=Layer.IMPORT_SAFE_CORE,
         allowed_addon_deps=(
+            "audio_pause_pipeline_context",
             "audio_artifacts",
             "audio_commands",
             "audio_external",
@@ -226,6 +231,7 @@ AUDIO_CORE_CONTRACTS: dict[str, ModuleContract] = {
         "audio_pause_pipeline_steps",
         layer=Layer.IMPORT_SAFE_CORE,
         allowed_addon_deps=(
+            "audio_pause_pipeline_context",
             "audio_artifacts",
             "audio_commands",
             "audio_external",

@@ -63,7 +63,7 @@ export function projectPracticeWait(
     }
     return;
   }
-  if (!recording || recording.fieldOrd !== fieldOrd || !waiting) return;
+  if (recording?.fieldOrd !== fieldOrd || !waiting) return;
   setLearnerRecordingState({
     countdownSeconds: Math.ceil(durationMs / 1000),
     fieldOrd,
@@ -77,7 +77,7 @@ export function projectPracticeChorusingState(
   fieldOrd: number,
   snapshot: PracticeRuntimeSnapshot | null,
 ): void {
-  if (!snapshot || snapshot.state.kind !== "chorusing" || snapshot.state.pass.ord !== fieldOrd) {
+  if (snapshot?.state.kind !== "chorusing" || snapshot.state.pass.ord !== fieldOrd) {
     return;
   }
   const visualizer = visualizerForOrd(fieldOrd);

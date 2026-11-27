@@ -152,7 +152,7 @@ export function startPlaybackCursorTransition(
   const plot = plotGeometryForVisualizer(visualizer);
   const endX = cssXForViewBoxX(visualizer, xForMs(endMs, durationMs, viewport, plot));
   nodes.cssCursor.style.transition = "none";
-  void nodes.cssCursor.offsetWidth;
+  nodes.cssCursor.getBoundingClientRect();
   nodes.cssCursor.style.transition = `transform ${Math.max(0, endMs - startMs).toFixed(0)}ms linear`;
   nodes.cssCursor.style.transform = `translate3d(${endX.toFixed(2)}px, 0, 0)`;
 }

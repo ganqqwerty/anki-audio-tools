@@ -1,3 +1,4 @@
+import { promoteDefault, repairNumericDefault, syncUneditedDefault } from "./split-button-default-sync.js";
 import type { FieldSplitButtonState, SplitButtonDefaults } from "./types.js";
 import type { SplitDefaultSaveRequest } from "./split-default-save-types.js";
 import {
@@ -83,31 +84,15 @@ export function getSplitButtonState(ord: number): FieldSplitButtonState {
   const existing = states[ord];
   if (existing) {
     const runtimeState = existing as FieldSplitButtonState & FieldSplitButtonPauseType;
-    if (!Number.isFinite(existing.repeatPauseSeconds)) {
-      existing.repeatPauseSeconds = defaultRepeatPauseSeconds;
-      existing.defaultRepeatPauseSeconds = defaultRepeatPauseSeconds;
-      existing.repeatPauseEdited = false;
-    }
-    if (!Number.isFinite(existing.chorusingPauseSeconds)) {
-      existing.chorusingPauseSeconds = defaultChorusingPauseSeconds;
-      existing.defaultChorusingPauseSeconds = defaultChorusingPauseSeconds;
-      existing.chorusingEdited = false;
-    }
-    if (!Number.isFinite(existing.chorusingRepeatCount)) {
-      existing.chorusingRepeatCount = defaultChorusingRepeatCount;
-      existing.defaultChorusingRepeatCount = defaultChorusingRepeatCount;
-      existing.chorusingEdited = false;
-    }
+    repairNumericDefault(existing, "repeatPauseSeconds", "defaultRepeatPauseSeconds", defaultRepeatPauseSeconds, "repeatPauseEdited");
+    repairNumericDefault(existing, "chorusingPauseSeconds", "defaultChorusingPauseSeconds", defaultChorusingPauseSeconds, "chorusingEdited");
+    repairNumericDefault(existing, "chorusingRepeatCount", "defaultChorusingRepeatCount", defaultChorusingRepeatCount, "chorusingEdited");
     if (typeof existing.chorusingAutoAdvance !== "boolean") {
       existing.chorusingAutoAdvance = defaultChorusingAutoAdvance;
       existing.defaultChorusingAutoAdvance = defaultChorusingAutoAdvance;
       existing.chorusingEdited = false;
     }
-    if (!Number.isFinite(existing.voiceRecordingCountdownSeconds)) {
-      existing.voiceRecordingCountdownSeconds = defaultVoiceRecordingCountdownSeconds;
-      existing.defaultVoiceRecordingCountdownSeconds = defaultVoiceRecordingCountdownSeconds;
-      existing.voiceRecordingCountdownEdited = false;
-    }
+    repairNumericDefault(existing, "voiceRecordingCountdownSeconds", "defaultVoiceRecordingCountdownSeconds", defaultVoiceRecordingCountdownSeconds, "voiceRecordingCountdownEdited");
     if (runtimeState.shareTarget !== "catbox" && runtimeState.shareTarget !== "litterbox") {
       runtimeState.shareTarget = defaultShareTarget;
       existing.shareEdited = false;
@@ -131,86 +116,24 @@ export function getSplitButtonState(ord: number): FieldSplitButtonState {
     if (!existing.shareEdited && existing.shareTarget !== defaultShareTarget) {
       existing.shareTarget = defaultShareTarget;
     }
-    if (!existing.volumeEdited && existing.defaultVolumeStepDb !== defaultVolumeStepDb) {
-      existing.defaultVolumeStepDb = defaultVolumeStepDb;
-      existing.volumeStepDb = defaultVolumeStepDb;
-    }
-    if (!existing.speedEdited && existing.defaultSpeedStep !== defaultSpeedStep) {
-      existing.defaultSpeedStep = defaultSpeedStep;
-      existing.speedStep = defaultSpeedStep;
-    }
-    if (!existing.repeatPauseEdited && existing.defaultRepeatPauseSeconds !== defaultRepeatPauseSeconds) {
-      existing.defaultRepeatPauseSeconds = defaultRepeatPauseSeconds;
-      existing.repeatPauseSeconds = defaultRepeatPauseSeconds;
-    }
-    if (!existing.chorusingEdited && existing.defaultChorusingPauseSeconds !== defaultChorusingPauseSeconds) {
-      existing.defaultChorusingPauseSeconds = defaultChorusingPauseSeconds;
-      existing.chorusingPauseSeconds = defaultChorusingPauseSeconds;
-    }
-    if (!existing.chorusingEdited && existing.defaultChorusingAutoAdvance !== defaultChorusingAutoAdvance) {
-      existing.defaultChorusingAutoAdvance = defaultChorusingAutoAdvance;
-      existing.chorusingAutoAdvance = defaultChorusingAutoAdvance;
-    }
-    if (!existing.chorusingEdited && existing.defaultChorusingRepeatCount !== defaultChorusingRepeatCount) {
-      existing.defaultChorusingRepeatCount = defaultChorusingRepeatCount;
-      existing.chorusingRepeatCount = defaultChorusingRepeatCount;
-    }
-    if (
-      !existing.voiceRecordingCountdownEdited
-      && existing.defaultVoiceRecordingCountdownSeconds !== defaultVoiceRecordingCountdownSeconds
-    ) {
-      existing.defaultVoiceRecordingCountdownSeconds = defaultVoiceRecordingCountdownSeconds;
-      existing.voiceRecordingCountdownSeconds = defaultVoiceRecordingCountdownSeconds;
-    }
-    if (!existing.pauseEdited && existing.defaultPauseAggressiveness !== pauseDefaults.defaultPauseAggressiveness) {
-      existing.defaultPauseAggressiveness = pauseDefaults.defaultPauseAggressiveness;
-      existing.pauseAggressiveness = pauseDefaults.defaultPauseAggressiveness;
-    }
-    if (
-      !existing.pauseEdited
-      && existing.defaultPauseDetectionAlgorithm !== pauseDefaults.defaultPauseDetectionAlgorithm
-    ) {
-      existing.defaultPauseDetectionAlgorithm = pauseDefaults.defaultPauseDetectionAlgorithm;
-      existing.pauseDetectionAlgorithm = pauseDefaults.defaultPauseDetectionAlgorithm;
-    }
-    if (!existing.outputFormatEdited && existing.defaultOutputFormat !== defaultOutputFormat) {
-      existing.defaultOutputFormat = defaultOutputFormat;
-      existing.outputFormat = defaultOutputFormat;
-    }
-    if (!existing.pitchHumEdited && existing.defaultPitchHumMode !== defaultPitchHumMode) {
-      existing.defaultPitchHumMode = defaultPitchHumMode;
-      existing.pitchHumMode = defaultPitchHumMode;
-    }
-    if (!existing.denoiseEdited && existing.defaultDenoiseAlgorithm !== defaultDenoiseAlgorithm) {
-      existing.defaultDenoiseAlgorithm = defaultDenoiseAlgorithm;
-      existing.denoiseAlgorithm = defaultDenoiseAlgorithm;
-    }
-    if (!existing.dpdfnetEdited && existing.defaultDpdfnetAttnLimitDb !== defaultDpdfnetAttnLimitDb) {
-      existing.defaultDpdfnetAttnLimitDb = defaultDpdfnetAttnLimitDb;
-      existing.dpdfnetAttnLimitDb = defaultDpdfnetAttnLimitDb;
-    }
-    if (!existing.graphEdited) {
-      if (existing.defaultGraphVoiceRange !== defaultGraphVoiceRange) {
-        existing.defaultGraphVoiceRange = defaultGraphVoiceRange;
-        existing.graphVoiceRange = defaultGraphVoiceRange;
-      }
-      if (existing.defaultGraphRecordingCondition !== defaultGraphRecordingCondition) {
-        existing.defaultGraphRecordingCondition = defaultGraphRecordingCondition;
-        existing.graphRecordingCondition = defaultGraphRecordingCondition;
-      }
-      if (existing.defaultGraphSmoothness !== defaultGraphSmoothness) {
-        existing.defaultGraphSmoothness = defaultGraphSmoothness;
-        existing.graphSmoothness = defaultGraphSmoothness;
-      }
-      if (existing.defaultGraphConnectShortDropoutsMs !== defaultGraphConnectShortDropoutsMs) {
-        existing.defaultGraphConnectShortDropoutsMs = defaultGraphConnectShortDropoutsMs;
-        existing.graphConnectShortDropoutsMs = defaultGraphConnectShortDropoutsMs;
-      }
-      if (existing.defaultGraphVoiceLock !== defaultGraphVoiceLock) {
-        existing.defaultGraphVoiceLock = defaultGraphVoiceLock;
-        existing.graphVoiceLock = defaultGraphVoiceLock;
-      }
-    }
+    syncUneditedDefault(existing, "volumeStepDb", "defaultVolumeStepDb", defaultVolumeStepDb, "volumeEdited");
+    syncUneditedDefault(existing, "speedStep", "defaultSpeedStep", defaultSpeedStep, "speedEdited");
+    syncUneditedDefault(existing, "repeatPauseSeconds", "defaultRepeatPauseSeconds", defaultRepeatPauseSeconds, "repeatPauseEdited");
+    syncUneditedDefault(existing, "chorusingPauseSeconds", "defaultChorusingPauseSeconds", defaultChorusingPauseSeconds, "chorusingEdited");
+    syncUneditedDefault(existing, "chorusingAutoAdvance", "defaultChorusingAutoAdvance", defaultChorusingAutoAdvance, "chorusingEdited");
+    syncUneditedDefault(existing, "chorusingRepeatCount", "defaultChorusingRepeatCount", defaultChorusingRepeatCount, "chorusingEdited");
+    syncUneditedDefault(existing, "voiceRecordingCountdownSeconds", "defaultVoiceRecordingCountdownSeconds", defaultVoiceRecordingCountdownSeconds, "voiceRecordingCountdownEdited");
+    syncUneditedDefault(existing, "pauseAggressiveness", "defaultPauseAggressiveness", pauseDefaults.defaultPauseAggressiveness, "pauseEdited");
+    syncUneditedDefault(existing, "pauseDetectionAlgorithm", "defaultPauseDetectionAlgorithm", pauseDefaults.defaultPauseDetectionAlgorithm, "pauseEdited");
+    syncUneditedDefault(existing, "outputFormat", "defaultOutputFormat", defaultOutputFormat, "outputFormatEdited");
+    syncUneditedDefault(existing, "pitchHumMode", "defaultPitchHumMode", defaultPitchHumMode, "pitchHumEdited");
+    syncUneditedDefault(existing, "denoiseAlgorithm", "defaultDenoiseAlgorithm", defaultDenoiseAlgorithm, "denoiseEdited");
+    syncUneditedDefault(existing, "dpdfnetAttnLimitDb", "defaultDpdfnetAttnLimitDb", defaultDpdfnetAttnLimitDb, "dpdfnetEdited");
+    syncUneditedDefault(existing, "graphVoiceRange", "defaultGraphVoiceRange", defaultGraphVoiceRange, "graphEdited");
+    syncUneditedDefault(existing, "graphRecordingCondition", "defaultGraphRecordingCondition", defaultGraphRecordingCondition, "graphEdited");
+    syncUneditedDefault(existing, "graphSmoothness", "defaultGraphSmoothness", defaultGraphSmoothness, "graphEdited");
+    syncUneditedDefault(existing, "graphConnectShortDropoutsMs", "defaultGraphConnectShortDropoutsMs", defaultGraphConnectShortDropoutsMs, "graphEdited");
+    syncUneditedDefault(existing, "graphVoiceLock", "defaultGraphVoiceLock", defaultGraphVoiceLock, "graphEdited");
     return existing;
   }
   const state: FieldSplitButtonState = {
@@ -280,66 +203,38 @@ function applyPromotedDefaultsToState(
   forceCurrentField: boolean,
 ): void {
   if (values.volumeStepDb !== undefined) {
-    state.defaultVolumeStepDb = clampVolumeStepDb(defaults.volumeStepDb);
-    if (forceCurrentField || !state.volumeEdited) state.volumeStepDb = state.defaultVolumeStepDb;
-    if (forceCurrentField) state.volumeEdited = false;
+    promoteDefault(state, "volumeStepDb", "defaultVolumeStepDb", "volumeEdited", clampVolumeStepDb(defaults.volumeStepDb), forceCurrentField);
   }
   if (values.speedStep !== undefined) {
-    state.defaultSpeedStep = clampSpeedStep(defaults.speedStep);
-    if (forceCurrentField || !state.speedEdited) state.speedStep = state.defaultSpeedStep;
-    if (forceCurrentField) state.speedEdited = false;
+    promoteDefault(state, "speedStep", "defaultSpeedStep", "speedEdited", clampSpeedStep(defaults.speedStep), forceCurrentField);
   }
   if (values.repeatPauseSeconds !== undefined) {
-    state.defaultRepeatPauseSeconds = clampRepeatPauseSeconds(defaults.repeatPauseSeconds);
-    if (forceCurrentField || !state.repeatPauseEdited) state.repeatPauseSeconds = state.defaultRepeatPauseSeconds;
-    if (forceCurrentField) state.repeatPauseEdited = false;
+    promoteDefault(state, "repeatPauseSeconds", "defaultRepeatPauseSeconds", "repeatPauseEdited", clampRepeatPauseSeconds(defaults.repeatPauseSeconds), forceCurrentField);
   }
   if (values.chorusingPauseSeconds !== undefined) {
-    state.defaultChorusingPauseSeconds = clampChorusingPauseSeconds(defaults.chorusingPauseSeconds);
-    if (forceCurrentField || !state.chorusingEdited) {
-      state.chorusingPauseSeconds = state.defaultChorusingPauseSeconds;
-    }
-    if (forceCurrentField) state.chorusingEdited = false;
+    promoteDefault(state, "chorusingPauseSeconds", "defaultChorusingPauseSeconds", "chorusingEdited", clampChorusingPauseSeconds(defaults.chorusingPauseSeconds), forceCurrentField);
   }
   if (values.chorusingAutoAdvanceByDefault !== undefined) {
-    state.defaultChorusingAutoAdvance = defaults.chorusingAutoAdvanceByDefault === true;
-    if (forceCurrentField || !state.chorusingEdited) {
-      state.chorusingAutoAdvance = state.defaultChorusingAutoAdvance;
-    }
-    if (forceCurrentField) state.chorusingEdited = false;
+    promoteDefault(state, "chorusingAutoAdvance", "defaultChorusingAutoAdvance", "chorusingEdited", defaults.chorusingAutoAdvanceByDefault === true, forceCurrentField);
   }
   if (values.chorusingAutoAdvanceRepeats !== undefined) {
-    state.defaultChorusingRepeatCount = clampChorusingRepeatCount(defaults.chorusingAutoAdvanceRepeats);
-    if (forceCurrentField || !state.chorusingEdited) {
-      state.chorusingRepeatCount = state.defaultChorusingRepeatCount;
-    }
-    if (forceCurrentField) state.chorusingEdited = false;
+    promoteDefault(state, "chorusingRepeatCount", "defaultChorusingRepeatCount", "chorusingEdited", clampChorusingRepeatCount(defaults.chorusingAutoAdvanceRepeats), forceCurrentField);
   }
   if (values.voiceRecordingCountdownSeconds !== undefined) {
-    state.defaultVoiceRecordingCountdownSeconds = clampVoiceRecordingCountdownSeconds(
+    promoteDefault(state, "voiceRecordingCountdownSeconds", "defaultVoiceRecordingCountdownSeconds", "voiceRecordingCountdownEdited", clampVoiceRecordingCountdownSeconds(
       defaults.voiceRecordingCountdownSeconds,
-    );
-    if (forceCurrentField || !state.voiceRecordingCountdownEdited) {
-      state.voiceRecordingCountdownSeconds = state.defaultVoiceRecordingCountdownSeconds;
-    }
-    if (forceCurrentField) state.voiceRecordingCountdownEdited = false;
+    ), forceCurrentField);
   }
   applyPromotedPauseDefaultsToState(state, defaults, values, forceCurrentField);
   if (values.denoiseAlgorithm !== undefined) {
-    state.defaultDenoiseAlgorithm = defaults.denoiseAlgorithm;
-    if (forceCurrentField || !state.denoiseEdited) state.denoiseAlgorithm = state.defaultDenoiseAlgorithm;
-    if (forceCurrentField) state.denoiseEdited = false;
+    promoteDefault(state, "denoiseAlgorithm", "defaultDenoiseAlgorithm", "denoiseEdited", defaults.denoiseAlgorithm, forceCurrentField);
   }
   if (values.dpdfnetAttnLimitDb !== undefined) {
-    state.defaultDpdfnetAttnLimitDb = clampDpdfnetAttnLimitDb(defaults.dpdfnetAttnLimitDb);
-    if (forceCurrentField || !state.dpdfnetEdited) state.dpdfnetAttnLimitDb = state.defaultDpdfnetAttnLimitDb;
-    if (forceCurrentField) state.dpdfnetEdited = false;
+    promoteDefault(state, "dpdfnetAttnLimitDb", "defaultDpdfnetAttnLimitDb", "dpdfnetEdited", clampDpdfnetAttnLimitDb(defaults.dpdfnetAttnLimitDb), forceCurrentField);
   }
   applyPromotedSizeReductionDefaultsToState(state, defaults, values, forceCurrentField);
   if (values.pitchHumMode !== undefined) {
-    state.defaultPitchHumMode = pitchHumModeOrDefault(defaults.pitchHumMode);
-    if (forceCurrentField || !state.pitchHumEdited) state.pitchHumMode = state.defaultPitchHumMode;
-    if (forceCurrentField) state.pitchHumEdited = false;
+    promoteDefault(state, "pitchHumMode", "defaultPitchHumMode", "pitchHumEdited", pitchHumModeOrDefault(defaults.pitchHumMode), forceCurrentField);
   }
   if (values.shareTarget !== undefined) {
     const nextShareTarget = shareTargetOrDefault(defaults.shareTarget);

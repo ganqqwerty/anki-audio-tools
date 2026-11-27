@@ -27,7 +27,9 @@ export function toolbarPanels(
   buttons: readonly ToolbarButtonSpec[] = toolbarButtons(),
 ): readonly ToolbarPanelSpec[] {
   const panels: ToolbarPanelSpec[] = [];
-  for (let index = 0; index < buttons.length; index += 1) {
+  let step = 1;
+  for (let index = 0; index < buttons.length; index += step) {
+    step = 1;
     const button = buttons[index];
     if (!button) continue;
     const matchedPanel = toolbarPanelDefinitionAt(buttons, index);
@@ -49,7 +51,7 @@ export function toolbarPanels(
         slug: matchedPanel.definition.slug,
         title: t(matchedPanel.definition.titleKey),
       });
-      index += matchedPanel.buttons.length - 1;
+      step = matchedPanel.buttons.length;
       continue;
     }
     panels.push({

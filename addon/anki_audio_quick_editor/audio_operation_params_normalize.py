@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 from .audio_formats import validate_target_format
@@ -29,6 +30,16 @@ from .audio_size_reduction import (
 from .dpdfnet_settings import normalize_dpdfnet_attn_limit_db
 
 
+@dataclass(frozen=True)
+class RawSizeReductionParameters:
+    """Untrusted size-reduction values to validate together."""
+
+    size_reduction_mode: Any = None
+    size_reduction_bitrate_kbps: Any = None
+    size_reduction_sample_rate_hz: Any = None
+    size_reduction_channels: Any = None
+
+
 def parameters_from_raw(
     *,
     volume_step_db: Any = None,
@@ -42,12 +53,10 @@ def parameters_from_raw(
     denoise_algorithm: Any = None,
     dpdfnet_attn_limit_db: Any = None,
     target_format: Any = None,
-    size_reduction_mode: Any = None,
-    size_reduction_bitrate_kbps: Any = None,
-    size_reduction_sample_rate_hz: Any = None,
-    size_reduction_channels: Any = None,
+    size_reduction: RawSizeReductionParameters | None = None,
 ) -> AudioOperationParameters:
     """Normalize raw UI values into clamped operation parameters."""
+    size_reduction = size_reduction or RawSizeReductionParameters()
     return AudioOperationParameters(
         volume_step_db=_clamp_float(
             _float_or_none(volume_step_db),
@@ -68,14 +77,14 @@ def parameters_from_raw(
         denoise_algorithm=_denoise_algorithm_or_none(denoise_algorithm),
         dpdfnet_attn_limit_db=_dpdfnet_attn_limit_or_none(dpdfnet_attn_limit_db),
         target_format=_target_format_or_none(target_format),
-        size_reduction_mode=_size_reduction_mode_or_none(size_reduction_mode),
+        size_reduction_mode=_size_reduction_mode_or_none(size_reduction.size_reduction_mode),
         size_reduction_bitrate_kbps=_size_reduction_bitrate_or_none(
-            size_reduction_bitrate_kbps
+            size_reduction.size_reduction_bitrate_kbps
         ),
         size_reduction_sample_rate_hz=_size_reduction_sample_rate_or_none(
-            size_reduction_sample_rate_hz
+            size_reduction.size_reduction_sample_rate_hz
         ),
-        size_reduction_channels=_size_reduction_channels_or_none(size_reduction_channels),
+        size_reduction_channels=_size_reduction_channels_or_none(size_reduction.size_reduction_channels),
     )
 
 

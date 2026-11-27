@@ -25,6 +25,8 @@ from .external_command_text import (
 )
 from .permission_guidance import launch_error_message
 
+_OGG_MIME_TYPE = "audio/ogg"
+
 FFMPEG_AUDIO_CODEC_ARG = "-codec:a"
 DEFAULT_MP3_CODEC_ARGS = (FFMPEG_AUDIO_CODEC_ARG, "libmp3lame", "-q:a", "4")
 PRESERVABLE_SOURCE_FORMATS = frozenset(
@@ -152,9 +154,9 @@ def mime_type_for_output_format(output_format: str) -> str:
         "aac": "audio/aac",
         "wav": "audio/wav",
         "flac": "audio/flac",
-        "ogg": "audio/ogg",
-        "oga": "audio/ogg",
-        "opus": "audio/ogg",
+        "ogg": _OGG_MIME_TYPE,
+        "oga": _OGG_MIME_TYPE,
+        "opus": _OGG_MIME_TYPE,
         "webm": "audio/webm",
     }.get(output_format, "audio/mpeg")
 

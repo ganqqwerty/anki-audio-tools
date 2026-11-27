@@ -61,6 +61,7 @@ export interface EditorRuntimeConfig {
 
 type DenoiseAlgorithm = "standard" | "rnnoise" | "dpdfnet" | "voice_only";
 type PauseDetectionAlgorithm = "silencedetect" | "silero_vad";
+type PauseAggressiveness = "gentle" | "normal" | "aggressive";
 type PitchHumMode = "direct" | "pitch_tier";
 
 export interface ProcessingPresetOption {
@@ -87,7 +88,7 @@ export interface SplitButtonDefaults {
   sizeReductionBitrateKbps?: number;
   sizeReductionSampleRateHz?: number;
   sizeReductionChannels?: number;
-  pauseAggressiveness: "gentle" | "normal" | "aggressive";
+  pauseAggressiveness: PauseAggressiveness;
   pauseDetectionAlgorithm?: PauseDetectionAlgorithm;
   pauseSilencedetectThresholdDb?: number;
   pauseSilencedetectMinSilenceSeconds?: number;
@@ -118,7 +119,7 @@ export interface EditorCommandPayload {
   overrides?: {
     denoiseAlgorithm?: DenoiseAlgorithm;
     dpdfnetAttnLimitDb?: number;
-    pauseAggressiveness?: "gentle" | "normal" | "aggressive";
+    pauseAggressiveness?: PauseAggressiveness;
     pauseDetectionAlgorithm?: PauseDetectionAlgorithm;
     pauseThreshold?: number;
     pauseMinSilenceSeconds?: number;
@@ -152,7 +153,7 @@ export interface FieldSplitButtonState {
   defaultGraphVoiceLock: GraphVoiceLock;
   defaultGraphVoiceRange: GraphVoiceRange;
   defaultOutputFormat: OutputFormatValue;
-  defaultPauseAggressiveness: "gentle" | "normal" | "aggressive";
+  defaultPauseAggressiveness: PauseAggressiveness;
   defaultPauseDetectionAlgorithm: PauseDetectionAlgorithm;
   defaultPauseSilencedetectThresholdDb: number;
   defaultPauseSilencedetectMinSilenceSeconds: number;
@@ -184,7 +185,7 @@ export interface FieldSplitButtonState {
   graphVoiceRange: GraphVoiceRange;
   outputFormat: OutputFormatValue;
   outputFormatEdited: boolean;
-  pauseAggressiveness: "gentle" | "normal" | "aggressive";
+  pauseAggressiveness: PauseAggressiveness;
   pauseDetectionAlgorithm: PauseDetectionAlgorithm;
   pauseSilencedetectThresholdDb: number;
   pauseSilencedetectMinSilenceSeconds: number;

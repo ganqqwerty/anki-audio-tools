@@ -42,7 +42,7 @@ describe("editor inline learner recording HTML playback", () => {
     initAndScan(recordingConfig());
     await setupAudioTrack();
 
-    expect(toggleLearnerRecordingHtmlPlayback(0)).toBe(true);
+    toggleLearnerRecordingHtmlPlayback(0);
 
     expect(bridgeCommands()).not.toContain("aqe:play-recording");
     expect(document.querySelector('[data-testid="aqe-learner-audio-0"]')).toBeNull();

@@ -15,6 +15,11 @@ from .audio_commands import (
 from .audio_external import (
     probe_duration_ms,
 )
+from .audio_pause_pipeline_context import (
+    PauseDetectionRuntime,
+    PausePipelineJournal,
+    PausePipelinePaths,
+)
 from .audio_pause_pipeline_detection import (
     analysis_source_for_detection,
     detect_silencedetect_pause_intervals,
@@ -44,30 +49,16 @@ def render_pause_removal_audio(
     output_path: Path,
     on_command: Callable[[tuple[str, ...]], None] | None,
     *,
-    manifest_path: Path,
-    manifest: dict[str, object],
-    stages: list[dict[str, object]],
-    attempted_commands: list[dict[str, object]],
-    artifacts: list[dict[str, object]],
-    write_manifest: Callable[[], None],
-    run_dir: Path,
-    working_original: Path,
+    paths: PausePipelinePaths,
+    journal: PausePipelineJournal,
     working_duration_ms: int,
-    analysis_input: Path,
-    denoised_analysis: Path,
-    raw_silence_path: Path,
-    intervals_path: Path,
-    timeline_path: Path,
-    filter_script_path: Path,
-    final_copy_path: Path,
-    dpdfnet_path: Path | None,
-    silero_vad_path: Path | None,
-    silero_model_path: Path | None,
+    runtime: PauseDetectionRuntime,
     codec_args: tuple[str, ...] = ("-codec:a", "libmp3lame", "-q:a", "4"),
     output_mime_type: str = "audio/mpeg",
 ) -> AudioProcessingResult:
+    """Detect pauses, render the shortened audio, and persist its diagnostics."""
     active_params = active_pause_detection_params(config)
-    manifest["pause_detection_parameters"] = {
+    journal.manifest["pause_detection_parameters"] = {
         "algorithm": config.pause_detection_algorithm,
         "aggressiveness": config.pause_aggressiveness,
         **active_params,
@@ -75,14 +66,14 @@ def render_pause_removal_audio(
     analysis_source = analysis_source_for_detection(
         config,
         ffmpeg_path,
-        working_original,
-        denoised_analysis,
-        dpdfnet_path,
-        manifest,
-        stages,
-        attempted_commands,
-        artifacts,
-        write_manifest,
+        paths.working_original,
+        paths.denoised_analysis,
+        runtime.dpdfnet_path,
+        journal.manifest,
+        journal.stages,
+        journal.attempted_commands,
+        journal.artifacts,
+        journal.write_manifest,
         on_command,
     )
 
@@ -90,16 +81,16 @@ def render_pause_removal_audio(
         detected_intervals, detection_cmd = detect_silero_pause_intervals(
             config,
             ffmpeg_path,
-            run_dir,
+            paths.run_dir,
             analysis_source,
-            analysis_input,
+            paths.analysis_input,
             working_duration_ms,
-            silero_vad_path,
-            silero_model_path,
-            stages,
-            attempted_commands,
-            artifacts,
-            write_manifest,
+            runtime.silero_vad_path,
+            runtime.silero_model_path,
+            journal.stages,
+            journal.attempted_commands,
+            journal.artifacts,
+            journal.write_manifest,
             on_command,
         )
     else:
@@ -108,12 +99,12 @@ def render_pause_removal_audio(
             ffmpeg_path,
             analysis_source,
             working_duration_ms,
-            raw_silence_path,
-            run_dir / "04_detected_pause_intervals.json",
-            stages,
-            attempted_commands,
-            artifacts,
-            write_manifest,
+            paths.raw_silence_path,
+            paths.run_dir / "04_detected_pause_intervals.json",
+            journal.stages,
+            journal.attempted_commands,
+            journal.artifacts,
+            journal.write_manifest,
             on_command,
         )
 
@@ -126,27 +117,27 @@ def render_pause_removal_audio(
     _write_pause_interval_artifacts(
         detected_intervals,
         removed_intervals,
-        intervals_path,
-        manifest,
-        artifacts,
+        paths.intervals_path,
+        journal.manifest,
+        journal.artifacts,
     )
-    write_manifest()
+    journal.write_manifest()
 
     _write_pause_timeline_artifacts(
         state,
         working_duration_ms,
         removed_intervals,
-        timeline_path,
-        filter_script_path,
-        manifest,
-        artifacts,
+        paths.timeline_path,
+        paths.filter_script_path,
+        journal.manifest,
+        journal.artifacts,
     )
-    write_manifest()
+    journal.write_manifest()
 
     render_cmd = build_filter_complex_render_command(
         ffmpeg_path,
-        working_original,
-        filter_script_path,
+        paths.working_original,
+        paths.filter_script_path,
         output_path,
         codec_args,
     )
@@ -155,25 +146,25 @@ def render_pause_removal_audio(
         render_cmd,
         "Could not start pause-shortened audio rendering.",
         "Could not render pause-shortened audio.",
-        stages,
-        attempted_commands,
+        journal.stages,
+        journal.attempted_commands,
         on_command,
     )
-    if output_path.resolve() != final_copy_path.resolve():
-        shutil.copyfile(output_path, final_copy_path)
-    artifacts.append(artifact_record("final_output", final_copy_path, output_mime_type))
+    if output_path.resolve() != paths.final_copy_path.resolve():
+        shutil.copyfile(output_path, paths.final_copy_path)
+    journal.artifacts.append(artifact_record("final_output", paths.final_copy_path, output_mime_type))
     final_duration_ms = probe_duration_ms(output_path, config)
-    manifest["final_output"] = {
+    journal.manifest["final_output"] = {
         "path": str(output_path),
-        "artifact_path": str(final_copy_path),
+        "artifact_path": str(paths.final_copy_path),
         "duration_ms": final_duration_ms,
     }
-    write_manifest()
+    journal.write_manifest()
     return AudioProcessingResult(
         output_path=output_path,
         command=detection_cmd,
         duration_ms=final_duration_ms,
-        artifact_manifest_path=manifest_path,
+        artifact_manifest_path=paths.manifest_path,
     )
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shlex
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -93,22 +94,29 @@ def read_log_tail(log_path: Path, max_lines: int = LOG_TAIL_LINE_COUNT) -> str:
     return "\n".join(lines[-max_lines:])
 
 
+@dataclass(frozen=True)
+class RuntimeHealthReports:
+    """Health snapshots for native tools included in a support report."""
+
+    deep_filter_health: dict[str, Any]
+    rnnoise_health: dict[str, Any]
+    dpdfnet_health: dict[str, Any] | None = None
+    silero_vad_health: dict[str, Any] | None = None
+    spleeter_health: dict[str, Any] | None = None
+
+
 def build_support_report_text(
     *,
     version: str,
     addon_dir: str,
     log_file_path: str,
-    deep_filter_health: dict[str, Any],
-    rnnoise_health: dict[str, Any],
-    dpdfnet_health: dict[str, Any] | None = None,
-    silero_vad_health: dict[str, Any] | None = None,
     denoise_incident: dict[str, Any] | None,
     pause_pipeline_incident: dict[str, Any] | None,
     log_tail: str,
-    spleeter_health: dict[str, Any] | None = None,
     spleeter_incident: dict[str, Any] | None = None,
     diagnostics_context: dict[str, Any] | None = None,
     release_info: dict[str, Any] | None = None,
+    runtime_health: RuntimeHealthReports,
 ) -> str:
     """Build a support report suitable for copying into a bug report."""
     release_info = release_info or {}
@@ -155,19 +163,19 @@ def build_support_report_text(
         [
             "",
             "Current DeepFilterNet health",
-            json.dumps(deep_filter_health, indent=2, sort_keys=True),
+            json.dumps(runtime_health.deep_filter_health, indent=2, sort_keys=True),
             "",
             "Current RNNoise health",
-            json.dumps(rnnoise_health, indent=2, sort_keys=True),
+            json.dumps(runtime_health.rnnoise_health, indent=2, sort_keys=True),
             "",
             "Current DPDFNet health",
-            json.dumps(dpdfnet_health or {}, indent=2, sort_keys=True),
+            json.dumps(runtime_health.dpdfnet_health or {}, indent=2, sort_keys=True),
             "",
             "Current Sherpa Spleeter health",
-            json.dumps(spleeter_health or {"available": False}, indent=2, sort_keys=True),
+            json.dumps(runtime_health.spleeter_health or {"available": False}, indent=2, sort_keys=True),
             "",
             "Current Silero VAD health",
-            json.dumps(silero_vad_health or {"available": False}, indent=2, sort_keys=True),
+            json.dumps(runtime_health.silero_vad_health or {"available": False}, indent=2, sort_keys=True),
             "",
             f"Recent log tail (last {LOG_TAIL_LINE_COUNT} lines)",
             log_tail,

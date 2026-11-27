@@ -26,7 +26,7 @@ from .editor_runtime import (
     config as _config,
 )
 from .editor_session import EditorSession
-from .editor_ui import injection_script
+from .editor_ui import EditorInitialState, injection_script
 
 logger = logging.getLogger(__name__)
 
@@ -56,10 +56,6 @@ def editor_injection_script(editor: Any, note: Any) -> str:
         audio_field_metadata={},
         audio_field_sources=audio_field_sources,
         editor_history_size=editor_history_size,
-        initial_history_availability_by_field=_availability_by_field(initial_history_snapshots),
-        initial_history_snapshots_by_field=initial_history_snapshots,
-        initial_status_by_field=_initial_status_by_field(_SESSIONS.get(editor)),
-        pending_editor_intent=_pending_editor_intent(editor),
         backend_editor_context=_backend_editor_context(editor),
         repeat_playback_by_default=bool(config.get("repeat_playback_by_default", True)),
         selection_marker_shift_buttons_enabled=bool(
@@ -135,6 +131,12 @@ def editor_injection_script(editor: Any, note: Any) -> str:
             ),
             "graphVoiceLock": str(config.get("graph_voice_lock", "balanced")),
         },
+        initial_state=EditorInitialState(
+            initial_history_availability_by_field=_availability_by_field(initial_history_snapshots),
+            initial_history_snapshots_by_field=initial_history_snapshots,
+            initial_status_by_field=_initial_status_by_field(_SESSIONS.get(editor)),
+            pending_editor_intent=_pending_editor_intent(editor),
+        ),
     )
 
 

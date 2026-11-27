@@ -167,13 +167,7 @@ def _config_with_silencedetect_pause_parameters(
         pause_detection_algorithm="silencedetect",
         pause_silencedetect_threshold_db=clamp_pause_threshold(
             "silencedetect",
-            preset.threshold
-            if preset is not None
-            else (
-                parameters.pause_threshold
-                if parameters.pause_threshold is not None
-                else config.pause_silencedetect_threshold_db
-            ),
+            _pause_threshold_value(preset, parameters.pause_threshold, config.pause_silencedetect_threshold_db),
             config.pause_silencedetect_threshold_db,
         ),
         pause_silencedetect_min_silence_seconds=(
@@ -211,13 +205,7 @@ def _config_with_silero_pause_parameters(
         pause_detection_algorithm="silero_vad",
         pause_silero_threshold=clamp_pause_threshold(
             "silero_vad",
-            preset.threshold
-            if preset is not None
-            else (
-                parameters.pause_threshold
-                if parameters.pause_threshold is not None
-                else config.pause_silero_threshold
-            ),
+            _pause_threshold_value(preset, parameters.pause_threshold, config.pause_silero_threshold),
             config.pause_silero_threshold,
         ),
         pause_silero_min_silence_seconds=(
@@ -239,3 +227,13 @@ def _config_with_silero_pause_parameters(
             )
         ),
     )
+
+
+def _pause_threshold_value(
+    preset: PauseDetectionPreset | None,
+    threshold: float | None,
+    fallback: float,
+) -> float:
+    if preset is not None:
+        return preset.threshold
+    return threshold if threshold is not None else fallback

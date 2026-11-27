@@ -11,6 +11,8 @@ from .audio_state import AudioProcessingConfig
 from .diagnostics_runtime import capture_exception, new_operation_id, record_breadcrumb
 from .i18n import t
 
+_SOURCE_METADATA_OPERATION = "editor.source_metadata"
+
 if TYPE_CHECKING:
     from .editor_deps_protocols import BridgeDeps
 
@@ -78,7 +80,7 @@ def _start_probe(
     record_breadcrumb(
         "editor.source_metadata.started",
         source="editor",
-        operation="editor.source_metadata",
+        operation=_SOURCE_METADATA_OPERATION,
         operation_id=operation_id,
         boundary="editor.bridge",
         context={"field_ord": request["fieldOrd"], "source_filename": request["sourceFilename"]},
@@ -99,9 +101,9 @@ def _start_probe(
             }
         except Exception as exc:
             capture_exception(
-                "editor.source_metadata",
+                _SOURCE_METADATA_OPERATION,
                 exc,
-                operation="editor.source_metadata",
+                operation=_SOURCE_METADATA_OPERATION,
                 operation_id=operation_id,
                 user_message=t(_SOURCE_INFO_ERROR),
                 context={

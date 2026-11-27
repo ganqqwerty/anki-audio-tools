@@ -67,7 +67,7 @@ export function fitTimeViewportForVisualizer(visualizer: VisualizerElement): voi
 export function zoomSelectionForVisualizer(visualizer: VisualizerElement): boolean {
   const selection = selectionForVisualizer(visualizer);
   const durationMs = readVisualizerTargetDurationMs(visualizer);
-  if (!selection || selection.mode !== "selection") return false;
+  if (selection?.mode !== "selection") return false;
   applyVisualizerTimeViewport(
     visualizer,
     zoomTimeViewportToRange(selection.startMs, selection.endMs, durationMs, {

@@ -15,7 +15,7 @@ export function executePlaybackRecovery(
 ): boolean {
   const backend = editorRuntimeConfig().backendEditorContext;
   const mediaTarget = backend?.mediaTargetsByField?.[action.fieldOrd];
-  if (!backend || !mediaTarget || mediaTarget.sourceFilename !== action.sourceFilename) {
+  if (!backend || mediaTarget?.sourceFilename !== action.sourceFilename) {
     logger.warn("transport.recovery_missing_backend_target", {
       failureId: action.failureIdentity.failureId,
       ord: action.fieldOrd,

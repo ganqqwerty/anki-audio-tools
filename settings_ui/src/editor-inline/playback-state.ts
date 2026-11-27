@@ -1,8 +1,6 @@
 import type { PlaybackRequest } from "./types.js";
 import {
-  clampMsToRegion,
   planPlaybackRequest,
-  type PlaybackEngine,
   type PlaybackRegion,
   type PlaybackRegionMode,
   type PlaybackSnapshot,
@@ -10,12 +8,12 @@ import {
 
 export {
   clampMsToRegion,
-};
+} from "./playback-model.js";
 export type {
   PlaybackEngine,
   PlaybackRegion,
   PlaybackRegionMode,
-};
+} from "./playback-model.js";
 
 export type PlaybackRequestState = PlaybackSnapshot;
 

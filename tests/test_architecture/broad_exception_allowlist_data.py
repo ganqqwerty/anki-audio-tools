@@ -168,7 +168,7 @@ BROAD_EXCEPTION_ALLOWLIST: tuple[BroadExceptionAllowance, ...] = (
     ),
     BroadExceptionAllowance(
         "diagnostics_runtime",
-        "flush_logging",
+        "_flush_handler_once",
         1,
         "Diagnostics must never fail while flushing a broken logging handler after an error.",
     ),

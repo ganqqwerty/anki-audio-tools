@@ -51,15 +51,7 @@ export function planPlaybackRequest(snapshot: PlaybackSnapshot): PlaybackRequest
     && snapshot.resumeRequiresRestart
     && !pausedSelectedRepeatRestart;
   if (action === "start" && snapshot.region.mode === "selection") {
-    if (pausedSelectedRepeatRestart) {
-      cursorMs = snapshot.region.startMs;
-    } else {
-      cursorMs = pausedRestart
-        ? clampMsToRegion(snapshot.cursorMs, snapshot.region)
-        : fullCoverSelection
-          ? clampMsToRegion(progressOrFallback(null, snapshot.anchorMs, snapshot.region.startMs), snapshot.region)
-          : snapshot.region.startMs;
-    }
+    cursorMs = selectionStartCursor(snapshot, pausedSelectedRepeatRestart, pausedRestart, fullCoverSelection);
   }
   if (action === "pause") {
     cursorMs = progressOrFallback(snapshot.currentProgressMs, snapshot.cursorMs, cursorMs);
@@ -106,4 +98,26 @@ function finiteMsOrNull(value: number | null): number | null {
 
 function finiteMs(value: number): number {
   return Number.isFinite(value) ? value : 0;
+}
+
+function selectionStartCursor(
+  snapshot: PlaybackSnapshot,
+  pausedSelectedRepeatRestart: boolean,
+  pausedRestart: boolean,
+  fullCoverSelection: boolean,
+): number {
+  if (pausedSelectedRepeatRestart) return snapshot.region.startMs;
+  if (pausedRestart) return clampMsToRegion(snapshot.cursorMs, snapshot.region);
+  if (fullCoverSelection) {
+    return clampMsToRegion(progressOrFallback(null, snapshot.anchorMs, snapshot.region.startMs), snapshot.region);
+  }
+  return snapshot.region.startMs;
+}
+
+/** Project program and transport state into the user's source playback control. */
+export function projectPlaybackState(programState: PlaybackState, isTarget: boolean, paused: boolean, active: boolean): PlaybackState {
+  if (programState !== "stopped") return programState;
+  if (!isTarget) return "stopped";
+  if (paused) return "paused";
+  return active ? "playing" : "stopped";
 }
