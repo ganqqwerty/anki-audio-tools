@@ -1,0 +1,3 @@
+DEREVERB-1: This directory ships inside the add-on archive. It contains Cathar 0.8.0, the LocalVQE C executable for each supported platform, and the 5 MB LocalVQE v1.2 model. These engines need no first-use download. assets.lock.json records downloaded asset hashes and source revisions. LocalVQE model and runtime use Apache-2.0; Cathar offers Apache-2.0 or MIT. License texts are included.
+
+DEREVERB-2: NARA-WPE is vendored separately in ../nara_wpe. It uses the locked NumPy wheels already packaged with the add-on. LocalVQE works at 16 kHz and combines denoising with de-reverb; NARA-WPE and Cathar process the input sample rate.

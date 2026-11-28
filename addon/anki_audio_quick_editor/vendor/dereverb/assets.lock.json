@@ -1,0 +1,30 @@
+{
+  "localvqe_commit": "25e547eb614c93a82a0aa20ead05fcd6341ec78a",
+  "nara_wpe_commit": "5fbfc3639274e5a70dffcf08e20615a38c372ebb",
+  "cathar_version": "0.8.0",
+  "files": {
+    "macos-arm64/cathar": {
+      "sha256": "19bed193860f9a0ce8543640d804336d5786943be5dcd77bcb8ccb132fd9e5d0",
+      "size": 6318512,
+      "source_url": "https://github.com/vbasky/cathar/releases/download/v0.8.0/cathar-v0.8.0-aarch64-apple-darwin.tar.gz",
+      "source_sha256": "ed215ed83c9b6ec78013c2bc89bd757178ef314423a456424a6df7e6ce2b8c1e"
+    },
+    "macos-x86_64/cathar": {
+      "sha256": "848b06a5f7606756d75b6c915c0f114d4176b1cdbf9e787307ad164d7b5a4e64",
+      "size": 7934488,
+      "source_url": "https://github.com/vbasky/cathar/releases/download/v0.8.0/cathar-v0.8.0-x86_64-apple-darwin.tar.gz",
+      "source_sha256": "bb8c9891b6f041b65504da1af3ceac7859b8090c6935cb25265a4ade1a12d00f"
+    },
+    "windows-x86_64/cathar.exe": {
+      "sha256": "0afcd511a72772f57d2cecc7b61f027b57820960cd2d63a629d00a3990a38e14",
+      "size": 7595008,
+      "source_url": "https://github.com/vbasky/cathar/releases/download/v0.8.0/cathar-v0.8.0-x86_64-pc-windows-msvc.zip",
+      "source_sha256": "6c85b9851b248c10223acc8bef21f59c1ae6cda480981ad030e4a730f0f1a603"
+    },
+    "localvqe-v1.2.gguf": {
+      "sha256": "4856ecf5f522b23fb2bc5caeac81f323c0ef1c4c156a9c7d40a6adbe092ba9ce",
+      "size": 5173088,
+      "source_url": "https://huggingface.co/LocalAI-io/LocalVQE/resolve/29ca38495cba9d6393a92a4dd890f28dd81f758d/localvqe-v1.2-1.3M-f32.gguf"
+    }
+  }
+}
