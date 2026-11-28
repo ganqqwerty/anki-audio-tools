@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from anki_audio_quick_editor.config_migration import CURRENT_CONFIG_VERSION
-
 from e2e import conftest as e2e_conftest
+
+from anki_audio_quick_editor.config_migration import CURRENT_CONFIG_VERSION
 
 
 class _FakeAudioConfig:
