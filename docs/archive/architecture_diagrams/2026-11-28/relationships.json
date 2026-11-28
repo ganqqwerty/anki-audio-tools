@@ -8445,6 +8445,18 @@
     "source_category": "logic"
   },
   {
+    "source": "src/editor-inline/dereverb-split-state.ts",
+    "target": "src/editor-inline/types.js",
+    "type": "svelte_import",
+    "source_category": "state"
+  },
+  {
+    "source": "src/editor-inline/dereverb-split-state.ts",
+    "target": "src/lib/dereverb-parameters.js",
+    "type": "svelte_import",
+    "source_category": "state"
+  },
+  {
     "source": "src/editor-inline/dom-selectors.ts",
     "target": "src/editor-inline/sound-source.js",
     "type": "svelte_import",
@@ -11201,6 +11213,12 @@
   {
     "source": "src/editor-inline/split-button-state-commands.ts",
     "target": "src/editor-inline/types.js",
+    "type": "svelte_import",
+    "source_category": "state"
+  },
+  {
+    "source": "src/editor-inline/split-button-state-core.ts",
+    "target": "src/editor-inline/dereverb-split-state.js",
     "type": "svelte_import",
     "source_category": "state"
   },

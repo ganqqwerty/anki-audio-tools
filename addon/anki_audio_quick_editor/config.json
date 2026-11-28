@@ -1,6 +1,6 @@
 {
   "$schema": "./config.schema.json",
-  "_config_version": 2,
+  "_config_version": 3,
   "enabled": true,
   "debug_logging": true,
   "show_ffmpeg_commands": false,

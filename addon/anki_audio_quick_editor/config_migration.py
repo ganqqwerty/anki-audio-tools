@@ -20,7 +20,7 @@ from .editor_button_visibility import (
 )
 from .editor_history_settings import normalize_editor_history_size
 
-CURRENT_CONFIG_VERSION = 2
+CURRENT_CONFIG_VERSION = 3
 PAUSE_DETECTION_ALGORITHMS = frozenset({"silencedetect", "silero_vad"})
 V2_DEFAULT_VISIBLE_EDITOR_BUTTONS = ("aqe:delete-selection", "aqe:delete-rest")
 
@@ -43,10 +43,26 @@ def migrate_config(
     """Merge defaults into user config and stamp the current schema version."""
     merged = deep_merge(defaults, user_config)
     changed = merged != user_config
+    changed = _append_dereverb_button_for_upgrade(merged, defaults, user_config.get("_config_version")) or changed
     changed = _apply_post_merge_migrations(merged, defaults) or changed
     changed = _stamp_current_config_version(merged) or changed
 
     return merged, changed
+
+
+def _append_dereverb_button_for_upgrade(
+    merged: dict[str, Any], defaults: dict[str, Any], previous_version: Any,
+) -> bool:
+    """Show the new operation once, then preserve later visibility choices."""
+    if isinstance(previous_version, int) and previous_version >= 3:
+        return False
+    visible = merged.get("visible_editor_buttons")
+    if not isinstance(visible, list) or "aqe:dereverb" in visible:
+        return False
+    if "aqe:dereverb" not in defaults.get("visible_editor_buttons", []):
+        return False
+    visible.append("aqe:dereverb")
+    return True
 
 
 def _apply_post_merge_migrations(

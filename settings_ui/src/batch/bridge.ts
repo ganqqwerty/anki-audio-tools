@@ -44,10 +44,10 @@ export function batchCopyLog(): void {
 }
 
 export function registerBatchCallbacks(callbacks: BatchCallbacks): void {
-  if (callbacks.onProgress) window.onBatchProgress = callbacks.onProgress;
-  if (callbacks.onLog) window.onBatchLog = callbacks.onLog;
-  if (callbacks.onFinish) window.onBatchFinish = callbacks.onFinish;
-  if (callbacks.onError) window.onBatchError = callbacks.onError;
+  if (callbacks.onProgress) globalThis.onBatchProgress = callbacks.onProgress;
+  if (callbacks.onLog) globalThis.onBatchLog = callbacks.onLog;
+  if (callbacks.onFinish) globalThis.onBatchFinish = callbacks.onFinish;
+  if (callbacks.onError) globalThis.onBatchError = callbacks.onError;
 }
 
 export function audioExportChooseDestination(request: AudioExportDestinationRequest): void {
@@ -71,14 +71,25 @@ export function audioExportCopyLog(): void {
 }
 
 export function registerAudioExportCallbacks(callbacks: AudioExportCallbacks): void {
-  if (callbacks.onDestination) window.onAudioExportDestination = callbacks.onDestination;
-  if (callbacks.onProgress) window.onAudioExportProgress = callbacks.onProgress;
-  if (callbacks.onLog) window.onAudioExportLog = callbacks.onLog;
-  if (callbacks.onFinish) window.onAudioExportFinish = callbacks.onFinish;
-  if (callbacks.onError) window.onAudioExportError = callbacks.onError;
+  if (callbacks.onDestination) globalThis.onAudioExportDestination = callbacks.onDestination;
+  if (callbacks.onProgress) globalThis.onAudioExportProgress = callbacks.onProgress;
+  if (callbacks.onLog) globalThis.onAudioExportLog = callbacks.onLog;
+  if (callbacks.onFinish) globalThis.onAudioExportFinish = callbacks.onFinish;
+  if (callbacks.onError) globalThis.onAudioExportError = callbacks.onError;
 }
 
 declare global {
+  var __AQE_BATCH_INITIAL_STATE__: import("$lib/types.js").BatchInitialState | import("$lib/types.js").AudioExportInitialState | undefined;
+  var onBatchProgress: ((payload: BatchProgressPayload) => void) | undefined;
+  var onBatchLog: ((payload: BatchLogPayload) => void) | undefined;
+  var onBatchFinish: ((payload: BatchFinishPayload) => void) | undefined;
+  var onBatchError: ((payload: BatchErrorPayload) => void) | undefined;
+  var onAudioExportDestination: ((payload: AudioExportDestinationPayload) => void) | undefined;
+  var onAudioExportProgress: ((payload: AudioExportProgressPayload) => void) | undefined;
+  var onAudioExportLog: ((payload: BatchLogPayload) => void) | undefined;
+  var onAudioExportFinish: ((payload: AudioExportFinishPayload) => void) | undefined;
+  var onAudioExportError: ((payload: BatchErrorPayload) => void) | undefined;
+
   interface Window {
     __AQE_BATCH_INITIAL_STATE__?: import("$lib/types.js").BatchInitialState | import("$lib/types.js").AudioExportInitialState;
     onBatchProgress?: (payload: BatchProgressPayload) => void;

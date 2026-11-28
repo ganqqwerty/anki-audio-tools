@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from anki_audio_quick_editor.config_migration import (
     CURRENT_CONFIG_VERSION,
     migrate_config,
@@ -23,6 +25,24 @@ def _defaults() -> dict[str, object]:
             "aqe:settings": "icon",
         },
     }
+
+
+@pytest.mark.parametrize("previous_version", [None, 1, 2])
+def test_upgrade_adds_dereverb_once_and_then_respects_hiding(previous_version) -> None:
+    defaults = _defaults()
+    defaults["visible_editor_buttons"] = ["aqe:play", "aqe:dereverb", "aqe:settings"]
+    defaults["editor_button_modes"] = {"aqe:play": "icon", "aqe:dereverb": "text", "aqe:settings": "icon"}
+    old = {"visible_editor_buttons": ["aqe:play", "aqe:settings"]}
+    if previous_version is not None:
+        old["_config_version"] = previous_version
+    upgraded, changed = migrate_config(old, defaults)
+    assert changed
+    assert upgraded["visible_editor_buttons"] == ["aqe:play", "aqe:dereverb", "aqe:settings"]
+    assert old["visible_editor_buttons"] == ["aqe:play", "aqe:settings"]
+    upgraded["visible_editor_buttons"].remove("aqe:dereverb")
+    again, changed = migrate_config(upgraded, defaults)
+    assert not changed
+    assert "aqe:dereverb" not in again["visible_editor_buttons"]
 
 
 def test_keeps_supported_default_hidden_visible_editor_buttons() -> None:

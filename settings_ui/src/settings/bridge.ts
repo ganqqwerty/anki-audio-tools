@@ -60,6 +60,7 @@ export function registerCallbacks(callbacks: BridgeCallbacks): void {
 }
 
 declare global {
+  var __INITIAL_STATE__: import("../lib/types.js").InitialState | undefined;
   var onAsyncProgress: ((payload: AsyncProgressPayload) => void) | undefined;
   var onAsyncDone: ((payload: AsyncDonePayload) => void) | undefined;
   var onSaveError: ((payload: SaveErrorPayload) => void) | undefined;

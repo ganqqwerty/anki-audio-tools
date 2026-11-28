@@ -27,6 +27,7 @@ export const DEFAULT_VISIBLE_EDITOR_BUTTONS = [
   VisibleEditorButton.AqeShare,
   VisibleEditorButton.AqePreset,
   VisibleEditorButton.AqeDenoiseStandard,
+  VisibleEditorButton.AqeDereverb,
   VisibleEditorButton.AqeRemovePauses,
   VisibleEditorButton.AqeSlower,
   VisibleEditorButton.AqeFaster,
@@ -91,7 +92,7 @@ const DEFAULT_AUDIO_PROCESSING_PRESETS: Config["audio_processing_presets"] = [
 
 export const FALLBACK_INITIAL_STATE: InitialState = {
   config: {
-    _config_version: 2,
+    _config_version: 3,
     ...DEFAULT_DEREVERB,
     enabled: true,
     debug_logging: true,
@@ -173,7 +174,7 @@ export const FALLBACK_INITIAL_STATE: InitialState = {
 };
 
 export function initialSettingsState(): InitialState {
-  return window.__INITIAL_STATE__ ?? FALLBACK_INITIAL_STATE;
+  return globalThis.__INITIAL_STATE__ ?? FALLBACK_INITIAL_STATE;
 }
 
 export function cloneConfig(config: Config): Config {

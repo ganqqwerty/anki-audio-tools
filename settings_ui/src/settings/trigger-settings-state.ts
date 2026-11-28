@@ -104,32 +104,7 @@ export function parametersForTriggerOperation(
     };
   }
   if (operation === AudioTriggerRuleOperation.RemovePauses) {
-    const algorithm = pauseDetectionAlgorithmOrDefault(
-      current.pause_detection_algorithm ?? config.pause_detection_algorithm,
-    ) as Config["pause_detection_algorithm"];
-    const silero = algorithm === "silero_vad";
-    return {
-      pause_aggressiveness: current.pause_aggressiveness ?? config.pause_aggressiveness,
-      pause_detection_algorithm: algorithm,
-      pause_threshold:
-        current.pause_threshold ??
-        (silero ? config.pause_silero_threshold : config.pause_silencedetect_threshold_db),
-      pause_min_silence_seconds:
-        current.pause_min_silence_seconds ??
-        (silero
-          ? config.pause_silero_min_silence_seconds
-          : config.pause_silencedetect_min_silence_seconds),
-      pause_min_speech_seconds:
-        current.pause_min_speech_seconds ??
-        (silero
-          ? config.pause_silero_min_speech_seconds
-          : config.pause_silencedetect_min_speech_seconds),
-      pause_preprocess_denoise:
-        current.pause_preprocess_denoise ??
-        (silero
-          ? config.pause_silero_preprocess_denoise
-          : config.pause_silencedetect_preprocess_denoise),
-    };
+    return pauseParametersForTrigger(config, current);
   }
   if (
     operation === AudioTriggerRuleOperation.Slower ||
@@ -160,6 +135,38 @@ export function parametersForTriggerOperation(
     };
   }
   return {};
+}
+
+function pauseParametersForTrigger(
+  config: Config,
+  current: AudioTriggerRule["parameters"],
+): AudioTriggerRule["parameters"] {
+  const algorithm = pauseDetectionAlgorithmOrDefault(
+    current.pause_detection_algorithm ?? config.pause_detection_algorithm,
+  ) as Config["pause_detection_algorithm"];
+  const silero = algorithm === "silero_vad";
+  return {
+    pause_aggressiveness: current.pause_aggressiveness ?? config.pause_aggressiveness,
+    pause_detection_algorithm: algorithm,
+    pause_threshold:
+      current.pause_threshold ??
+      (silero ? config.pause_silero_threshold : config.pause_silencedetect_threshold_db),
+    pause_min_silence_seconds:
+      current.pause_min_silence_seconds ??
+      (silero
+        ? config.pause_silero_min_silence_seconds
+        : config.pause_silencedetect_min_silence_seconds),
+    pause_min_speech_seconds:
+      current.pause_min_speech_seconds ??
+      (silero
+        ? config.pause_silero_min_speech_seconds
+        : config.pause_silencedetect_min_speech_seconds),
+    pause_preprocess_denoise:
+      current.pause_preprocess_denoise ??
+      (silero
+        ? config.pause_silero_preprocess_denoise
+        : config.pause_silencedetect_preprocess_denoise),
+  };
 }
 
 export function fieldsForRule(

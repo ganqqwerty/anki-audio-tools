@@ -1126,6 +1126,19 @@
     }
   },
   {
+    "module": "src/editor-inline/dereverb-split-state.ts",
+    "file": "src/editor-inline/dereverb-split-state.ts",
+    "category": "state",
+    "summary": "dereverb-split-state",
+    "imports": {
+      "internal": [
+        "src/editor-inline/types.js",
+        "src/lib/dereverb-parameters.js"
+      ],
+      "external": []
+    }
+  },
+  {
     "module": "src/editor-inline/dom-selectors.ts",
     "file": "src/editor-inline/dom-selectors.ts",
     "category": "logic",
@@ -2699,6 +2712,7 @@
     "summary": "split-button-state-core",
     "imports": {
       "internal": [
+        "src/editor-inline/dereverb-split-state.js",
         "src/editor-inline/editor-runtime-config.js",
         "src/editor-inline/graph-promoted-defaults.js",
         "src/editor-inline/graph-split-values.js",

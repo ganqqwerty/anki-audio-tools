@@ -168,7 +168,7 @@ export const FALLBACK_BATCH_INITIAL_STATE: BatchInitialState = {
 };
 
 export function initialBatchState(): BatchBundleInitialState {
-  return window.__AQE_BATCH_INITIAL_STATE__ ?? FALLBACK_BATCH_INITIAL_STATE;
+  return globalThis.__AQE_BATCH_INITIAL_STATE__ ?? FALLBACK_BATCH_INITIAL_STATE;
 }
 
 export function initialFormState(state: BatchInitialState): BatchFormState {

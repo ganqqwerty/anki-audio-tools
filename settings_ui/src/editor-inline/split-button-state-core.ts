@@ -1,4 +1,5 @@
 import { dereverbValues } from "../lib/dereverb-parameters.js";
+import { promoteDereverbDefaults, syncDereverbDefaults } from "./dereverb-split-state.js";
 import { promoteDefault, repairNumericDefault, syncUneditedDefault } from "./split-button-default-sync.js";
 import type { FieldSplitButtonState, SplitButtonDefaults } from "./types.js";
 import type { SplitDefaultSaveRequest } from "./split-default-save-types.js";
@@ -85,8 +86,7 @@ export function getSplitButtonState(ord: number): FieldSplitButtonState {
   const states = fieldStates();
   const existing = states[ord];
   if (existing) {
-    if (!existing.dereverbEdited) existing.dereverb = { ...defaultDereverb };
-    existing.defaultDereverb = defaultDereverb;
+    syncDereverbDefaults(existing, defaultDereverb);
     const runtimeState = existing as FieldSplitButtonState & FieldSplitButtonPauseType;
     repairNumericDefault(existing, "repeatPauseSeconds", "defaultRepeatPauseSeconds", defaultRepeatPauseSeconds, "repeatPauseEdited");
     repairNumericDefault(existing, "chorusingPauseSeconds", "defaultChorusingPauseSeconds", defaultChorusingPauseSeconds, "chorusingEdited");
@@ -233,11 +233,7 @@ function applyPromotedDefaultsToState(
     ), forceCurrentField);
   }
   applyPromotedPauseDefaultsToState(state, defaults, values, forceCurrentField);
-  if (values.dereverb !== undefined) {
-    state.defaultDereverb = dereverbValues(values.dereverb);
-    if (forceCurrentField || !state.dereverbEdited) state.dereverb = { ...state.defaultDereverb };
-    if (forceCurrentField) state.dereverbEdited = false;
-  }
+  promoteDereverbDefaults(state, values.dereverb, forceCurrentField);
   if (values.denoiseAlgorithm !== undefined) {
     promoteDefault(state, "denoiseAlgorithm", "defaultDenoiseAlgorithm", "denoiseEdited", defaults.denoiseAlgorithm, forceCurrentField);
   }

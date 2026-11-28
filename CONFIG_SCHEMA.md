@@ -17,3 +17,5 @@ Pause shortening has one persisted detector choice plus algorithm-specific advan
 For the full mapping from persisted defaults to editor buttons, field-local quick settings, generated files, and editor/batch parity expectations, see [`EDITOR_MODIFICATION_BUTTON_BEHAVIOR_RULES.md`](EDITOR_MODIFICATION_BUTTON_BEHAVIOR_RULES.md).
 
 DR-CONFIG-1. Speech de-reverb adds six validated `dereverb_*` defaults. Editor, batch, presets, and triggers share the same values. See [Speech de-reverb](docs/de-reverb.md) for ranges and override behavior.
+
+CFG-DEREVERB-2. Config version 3 adds the De-reverb button once on upgrade. The migration keeps other toolbar choices and respects later removal of the new button.
