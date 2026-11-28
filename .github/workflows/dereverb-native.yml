@@ -22,6 +22,7 @@ jobs:
         with:
           python-version: '3.13'
       - uses: msys2/setup-msys2@v2
+        id: msys2
         if: runner.os == 'Windows'
         with:
           msystem: MINGW64
@@ -32,7 +33,7 @@ jobs:
       - name: Build portable C engine on Windows
         if: runner.os == 'Windows'
         shell: pwsh
-        run: python scripts/build_dereverb_localvqe.py --compiler C:/msys64/mingw64/bin/gcc.exe
+        run: python scripts/build_dereverb_localvqe.py --compiler '${{ steps.msys2.outputs.msys2-location }}/mingw64/bin/gcc.exe'
       - name: Exercise all bundled engines and wheel imports
         run: python scripts/verify_dereverb_native.py dist/dereverb-${{ matrix.os }}.json
       - uses: actions/upload-artifact@v4
