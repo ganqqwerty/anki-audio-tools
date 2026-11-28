@@ -441,13 +441,13 @@
       }
     },
     "BatchOperationName": {
-      "enum": ["graph", "convert", "reduce_size", "denoise", "remove_pauses", "slower", "faster", "volume_down", "volume_up", "preset"]
+      "enum": ["graph", "convert", "reduce_size", "denoise", "dereverb", "remove_pauses", "slower", "faster", "volume_down", "volume_up", "preset"]
     },
     "BatchParameterKind": {
-      "enum": ["none", "speed", "volume", "pause", "denoise", "format", "size_reduction", "preset"]
+      "enum": ["none", "speed", "volume", "pause", "denoise", "format", "size_reduction", "preset", "dereverb"]
     },
     "BatchParameterName": {
-      "enum": ["none", "speed_step", "volume_step_db", "pause_aggressiveness", "denoise_algorithm", "target_format", "size_reduction_mode", "preset_id"]
+      "enum": ["none", "speed_step", "volume_step_db", "pause_aggressiveness", "denoise_algorithm", "target_format", "size_reduction_mode", "preset_id", "dereverb_algorithm"]
     },
     "BatchPauseAggressiveness": {
       "enum": ["gentle", "normal", "aggressive"]
@@ -513,7 +513,13 @@
           "type": "integer",
           "enum": [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000]
         },
-        "size_reduction_channels": { "type": "integer", "minimum": 1, "maximum": 2 }
+        "size_reduction_channels": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "dereverb_algorithm": {"type": "string", "enum": ["nara_wpe", "cathar", "localvqe"]},
+        "dereverb_mix": {"type": "number", "minimum": 0, "maximum": 1},
+        "dereverb_taps": {"type": "integer", "minimum": 2, "maximum": 30},
+        "dereverb_delay": {"type": "integer", "minimum": 1, "maximum": 10},
+        "dereverb_iterations": {"type": "integer", "minimum": 1, "maximum": 10},
+        "dereverb_cathar_strength": {"type": "number", "minimum": 0, "maximum": 5}
       }
     },
     "BatchOperationOption": {
@@ -594,7 +600,13 @@
           "type": "integer",
           "enum": [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000]
         },
-        "size_reduction_channels": { "type": "integer", "minimum": 1, "maximum": 2 }
+        "size_reduction_channels": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "dereverb_algorithm": {"type": "string", "enum": ["nara_wpe", "cathar", "localvqe"]},
+        "dereverb_mix": {"type": "number", "minimum": 0, "maximum": 1},
+        "dereverb_taps": {"type": "integer", "minimum": 2, "maximum": 30},
+        "dereverb_delay": {"type": "integer", "minimum": 1, "maximum": 10},
+        "dereverb_iterations": {"type": "integer", "minimum": 1, "maximum": 10},
+        "dereverb_cathar_strength": {"type": "number", "minimum": 0, "maximum": 5}
       }
     },
     "BatchInitialState": {

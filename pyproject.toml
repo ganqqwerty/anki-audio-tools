@@ -219,6 +219,7 @@ max-nested-blocks = 4
 docstring-code-format = true
 
 [tool.mypy]
+mypy_path = "addon/anki_audio_quick_editor/vendor"
 python_version = "3.13"
 files = [
     "addon/anki_audio_quick_editor",
@@ -311,6 +312,11 @@ name = "import-safe-no-upper-layers"
 type = "forbidden"
 source_modules = [
     "anki_audio_quick_editor._version",
+    "anki_audio_quick_editor.audio_dereverb",
+    "anki_audio_quick_editor.audio_dereverb_dsp",
+    "anki_audio_quick_editor.audio_dereverb_engines",
+    "anki_audio_quick_editor.audio_dereverb_pcm",
+    "anki_audio_quick_editor.audio_dereverb_settings",
     "anki_audio_quick_editor.audio_formats",
     "anki_audio_quick_editor.audio_operation_params",
     "anki_audio_quick_editor.audio_operation_params_config",
@@ -560,9 +566,10 @@ exclude = [
 praat-parselmouth = ["parselmouth"]
 
 [tool.deptry.per_rule_ignores]
-DEP001 = ["aqt", "anki", "anki_audio_quick_editor", "debugpy", "parselmouth", "PyQt6", "dev"]
+# NumPy ships through vendor/wheels.lock.json instead of development dependencies.
+DEP001 = ["nara_wpe", "aqt", "anki", "anki_audio_quick_editor", "debugpy", "parselmouth", "PyQt6", "dev"]
 DEP002 = ["pytest-qt", "pytest-randomly"]
-DEP003 = ["aqt", "anki", "PyQt6"]
+DEP003 = ["aqt", "anki", "PyQt6", "numpy"]
 DEP004 = ["parselmouth"]
 
 [tool.mutmut]

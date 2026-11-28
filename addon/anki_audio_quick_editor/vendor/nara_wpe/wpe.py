@@ -618,10 +618,10 @@ def wpe_v8(
 ):
     """
     Loopy Multiple Input Multiple Output Weighted Prediction Error [1, 2] implementation
-    
+
     In many cases this implementation is the fastest Numpy implementation.
     It loops over the independent axes. This reduces the memory footprint
-    and in experiments it turned out that this is faster than a batched 
+    and in experiments it turned out that this is faster than a batched
     implementation (i.e. `wpe_v6` or `wpe_v7`) due to memory locality.
 
     Args:
@@ -1438,5 +1438,3 @@ def perform_filter_operation_v4(Y, filter_matrix_conj, taps, delay):
 def perform_filter_operation_v5(Y, Y_tilde, filter_matrix):
     X = Y - np.matmul(hermite(filter_matrix), Y_tilde)
     return X
-
-

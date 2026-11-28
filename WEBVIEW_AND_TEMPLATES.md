@@ -92,3 +92,5 @@ Use the archive to understand connections, then point readers back to source and
 
 The raw toolbar labels `aqe:play`, `aqe:play-recording`, and record/stop actions are frontend commands. They must not be added to the Python bridge registry merely because their UI identifiers use the `aqe:` namespace.
 - Prefer stable `data-testid` attributes for settings controls that e2e tests must click. Text labels and Svelte structure are easier to disturb during UI polish than explicit test ids.
+
+WEB-DEREVERB-1. The editor split menu, Browser batch form, settings, presets, and triggers share `DereverbFields.svelte`. The field store owns temporary editor values and saved-default promotion. The `aqe:dereverb` bridge command sends the same six parameters used by batch and preset requests. See [speech de-reverb](docs/de-reverb.md) for the contract and engine controls.

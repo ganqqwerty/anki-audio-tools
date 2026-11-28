@@ -81,7 +81,7 @@ def _special_transform_config(
 ) -> AudioProcessingConfig:
     if command is None:
         return config
-    if command.command == "aqe:reduce-size":
+    if command.command in {"aqe:reduce-size", "aqe:dereverb"}:
         return processing_config_for_command(command, config)
     if command.overrides.dpdfnet_attn_limit_db is not None:
         config = replace(config, dpdfnet_attn_limit_db=command.overrides.dpdfnet_attn_limit_db)

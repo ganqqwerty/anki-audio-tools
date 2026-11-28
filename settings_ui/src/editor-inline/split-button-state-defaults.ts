@@ -1,3 +1,4 @@
+import { DEFAULT_DEREVERB } from "../lib/dereverb-parameters.js";
 import type { FieldSplitButtonState, SplitButtonDefaults } from "./types.js";
 import { t } from "../lib/i18n.js";
 import {
@@ -21,6 +22,7 @@ export const CHORUSING_REPEAT_COUNT_MIN = 1;
 export const CHORUSING_REPEAT_COUNT_MAX = 20;
 
 const DEFAULTS: CompleteSplitButtonDefaults = {
+  dereverb: { ...DEFAULT_DEREVERB },
   chorusingAutoAdvanceByDefault: false,
   chorusingAutoAdvanceRepeats: 3,
   chorusingMarkerIntervalMs: DEFAULT_CHORUSING_MARKER_INTERVAL_MS,

@@ -10,6 +10,8 @@ exclude:
   - name: All
     paths:
       - "addon/anki_audio_quick_editor/user_files/**"
+      # Pinned upstream dependencies are validated by native-engine and lock checks.
+      - "addon/anki_audio_quick_editor/vendor/"
       - "scripts/graphs/"
       - "scripts/graphs_archive.py"
       - "scripts/graphs_bridge.py"

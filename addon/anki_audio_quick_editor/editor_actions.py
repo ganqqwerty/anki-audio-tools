@@ -6,6 +6,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+from .audio_dereverb_settings import dereverb_overrides
 from .audio_operation_params import (
     AudioOperationParameters,
     RawSizeReductionParameters,
@@ -36,6 +37,7 @@ CMD_CONVERT = "aqe:convert"
 CMD_REDUCE_SIZE = "aqe:reduce-size"
 CMD_DENOISE_STANDARD = "aqe:denoise-standard"
 CMD_RNNOISE = "aqe:rnnoise"
+CMD_DEREVERB = "aqe:dereverb"
 CMD_DPDFNET = "aqe:dpdfnet"
 CMD_VOICE_ONLY = "aqe:voice-only"
 CMD_PITCH_HUM = "aqe:pitch-hum"
@@ -83,6 +85,7 @@ BRIDGE_COMMANDS = (
     CMD_DENOISE_STANDARD,
     CMD_RNNOISE,
     CMD_DPDFNET,
+    CMD_DEREVERB,
     CMD_VOICE_ONLY,
     CMD_PITCH_HUM,
     CMD_DELETE_SELECTION,
@@ -102,6 +105,7 @@ PROCESSING_COMMANDS = (
 )
 
 BRIDGE_COMMAND_TO_OPERATION = {
+    CMD_DEREVERB: "dereverb",
     CMD_SLOWER: OP_SLOWER,
     CMD_FASTER: OP_FASTER,
     CMD_VOLUME_DOWN: OP_VOLUME_DOWN,
@@ -124,6 +128,7 @@ class EditorCommandOverrides:
     pause_min_silence_seconds: float | None = None
     pause_min_speech_seconds: float | None = None
     pause_preprocess_denoise: bool | None = None
+    dereverb: dict[str, str | int | float] | None = None
     denoise_algorithm: str | None = None
     dpdfnet_attn_limit_db: float | None = None
     target_format: str | None = None
@@ -185,6 +190,7 @@ def _overrides_from_raw(raw: Any) -> EditorCommandOverrides:
         ),
     )
     return EditorCommandOverrides(
+        dereverb=dereverb_overrides(raw.get("dereverb")),
         volume_step_db=params.volume_step_db,
         speed_step=params.speed_step,
         pause_aggressiveness=params.pause_aggressiveness,
@@ -296,6 +302,7 @@ def processing_config_for_command(
         operation,
         config,
         AudioOperationParameters(
+            **(payload.overrides.dereverb or {}),  # type: ignore[arg-type]
             volume_step_db=payload.overrides.volume_step_db,
             speed_step=payload.overrides.speed_step,
             pause_aggressiveness=payload.overrides.pause_aggressiveness,
@@ -324,6 +331,6 @@ def apply_processing_command(
     operation = operation_for_command(payload.command)
     if operation is None:
         return None
-    if operation in {OP_CONVERT, OP_REDUCE_SIZE}:
+    if operation in {OP_CONVERT, OP_REDUCE_SIZE, "dereverb"}:
         return None
     return apply_audio_operation(operation, state, effective_config)

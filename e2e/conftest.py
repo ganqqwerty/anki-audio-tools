@@ -185,6 +185,11 @@ def anki_app(anki_base, qapp):
     addon_manager = aqt.mw.addonManager
     addon_manager.writeConfig(ADDON_NUMERIC_ID, _canonical_default_config(aqt.mw))
     yield aqt.mw
+    diagnostics = import_runtime_addon_module(".diagnostics_runtime")
+    diagnostics.mark_session_clean()
+    diagnostics.release_runtime_files()
+    # Anki installs a Qt stderr proxy without flush(); restore it before Qt teardown.
+    aqt.mw.errorHandler.unload()
 
 
 @pytest.fixture(scope="session")

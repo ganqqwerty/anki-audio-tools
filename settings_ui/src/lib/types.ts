@@ -54,6 +54,7 @@ export {
   BatchPauseAggressiveness as PauseAggressiveness,
   BatchPauseDetectionAlgorithm as PauseDetectionAlgorithm,
   DenoiseAlgorithm,
+  DereverbAlgorithm,
   Direction,
   EditorButtonMode,
   GraphRecordingCondition,

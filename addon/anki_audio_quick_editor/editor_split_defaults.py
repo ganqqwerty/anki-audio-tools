@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from .audio_dereverb_settings import dereverb_overrides
 from .audio_operation_params import RawSizeReductionParameters, parameters_from_raw
 from .error_codes import AQE_SETTINGS_INVALID_PAYLOAD, coded_error
 from .i18n import t
@@ -67,6 +68,7 @@ def split_default_config_updates(raw_payload: Any) -> dict[str, object]:
     if not isinstance(raw_defaults, dict):
         return {}
     updates: dict[str, object] = {}
+    updates.update(dereverb_overrides(raw_defaults.get("dereverb")))
     updates.update(_audio_parameter_updates(raw_defaults))
     updates.update(_repeat_updates(raw_defaults))
     updates.update(_chorusing_updates(raw_defaults))

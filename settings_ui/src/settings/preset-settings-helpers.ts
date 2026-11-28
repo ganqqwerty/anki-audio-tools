@@ -2,6 +2,7 @@ import {
   pauseDetectionAlgorithmOrDefault,
   pausePreset,
 } from "$lib/audio-operation-parameters.js";
+import { dereverbValues } from "$lib/dereverb-parameters.js";
 import { t } from "$lib/i18n.js";
 import {
   Operation,
@@ -15,6 +16,7 @@ import {
 
 export const TRANSFORM_OPERATIONS = [
   Operation.Denoise,
+  Operation.Dereverb,
   Operation.RemovePauses,
   Operation.Convert,
   Operation.Slower,
@@ -41,6 +43,7 @@ export function parametersForOperation(
   operation: Operation,
   config: Config,
 ): AudioProcessingPresetParameters {
+  if (operation === Operation.Dereverb) return dereverbValues(config);
   if (operation === Operation.Convert) return { target_format: config.output_format };
   if (operation === Operation.Denoise) {
     return {

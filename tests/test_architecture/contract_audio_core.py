@@ -22,7 +22,7 @@ AUDIO_CORE_CONTRACTS: dict[str, ModuleContract] = {
     "audio_operation_params_config": contract(
         "audio_operation_params_config",
         layer=Layer.IMPORT_SAFE_CORE,
-        allowed_addon_deps=(
+        allowed_addon_deps=("audio_dereverb_settings",
             "audio_operation_params_types",
             "audio_pause_settings",
             "audio_size_reduction",
@@ -32,7 +32,7 @@ AUDIO_CORE_CONTRACTS: dict[str, ModuleContract] = {
     "audio_operation_params_normalize": contract(
         "audio_operation_params_normalize",
         layer=Layer.IMPORT_SAFE_CORE,
-        allowed_addon_deps=(
+        allowed_addon_deps=("audio_dereverb_settings",
             "audio_formats",
             "audio_operation_params_types",
             "audio_pause_settings",
@@ -269,7 +269,7 @@ AUDIO_CORE_CONTRACTS: dict[str, ModuleContract] = {
     "audio_processor": contract(
         "audio_processor",
         layer=Layer.IMPORT_SAFE_CORE,
-        allowed_addon_deps=(
+        allowed_addon_deps=("audio_dereverb",
             "audio_commands",
             "audio_deps",
             "audio_external",
@@ -339,7 +339,7 @@ AUDIO_CORE_CONTRACTS: dict[str, ModuleContract] = {
     "audio_state": contract(
         "audio_state",
         layer=Layer.IMPORT_SAFE_CORE,
-        allowed_addon_deps=(
+        allowed_addon_deps=("audio_dereverb_settings",
             "audio_formats",
             "audio_pause_settings",
             "audio_size_reduction",

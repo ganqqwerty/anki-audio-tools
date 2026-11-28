@@ -32,6 +32,7 @@ def test_processing_commands_are_registered_bridge_commands() -> None:
 
 def test_batchable_processing_commands_map_to_shared_operations() -> None:
     assert BRIDGE_COMMAND_TO_OPERATION == {
+        "aqe:dereverb": "dereverb",
         "aqe:slower": OP_SLOWER,
         "aqe:faster": OP_FASTER,
         "aqe:volume-down": OP_VOLUME_DOWN,

@@ -46,6 +46,7 @@ class BatchOperationDeps:
     render_converted_audio: Callable[..., Any]
     render_size_reduced_audio: Callable[..., Any]
     render_batch_denoise: Callable[..., Any]
+    render_dereverb_audio: Callable[..., Any]
 
 
 def process_graph_operation(
@@ -163,8 +164,12 @@ def process_transform_operation(
         else:
             desired_name = make_output_filename(audio_filename, output_format=effective_config.output_format)
             output_path = temp_final_path(desired_name)
-            if request.operation == OP_DENOISE:
-                deps.render_batch_denoise(source_path, effective_config, output_path)
+            special_renderer = {
+                "dereverb": deps.render_dereverb_audio,
+                OP_DENOISE: deps.render_batch_denoise,
+            }.get(request.operation)
+            if special_renderer is not None:
+                special_renderer(source_path, effective_config, output_path)
             else:
                 updated_state = apply_audio_operation(
                     request.operation,
@@ -275,6 +280,7 @@ def batch_preset_runner_adapters(deps: BatchOperationDeps) -> ProcessingPresetRu
         render_converted_audio=render_converted_audio,
         render_size_reduced_audio=render_size_reduced_audio,
         render_denoise_audio=deps.render_batch_denoise,
+        render_dereverb_audio=deps.render_dereverb_audio,
         analyze_prosody=deps.analyze_prosody_cached,
         render_graph_svg=render_prosody_svg,
     )

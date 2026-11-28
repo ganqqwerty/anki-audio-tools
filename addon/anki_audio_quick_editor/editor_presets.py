@@ -197,6 +197,7 @@ def _editor_preset_runner_adapters(deps: ProcessingDeps) -> ProcessingPresetRunn
         render_converted_audio=_render_preset_converted_audio(deps),
         render_size_reduced_audio=_render_preset_size_reduced_audio(deps),
         render_denoise_audio=_render_preset_denoise_audio(deps),
+        render_dereverb_audio=deps.render_dereverb_audio,
         analyze_prosody=deps.analyze_prosody_cached,
         render_graph_svg=lambda _track: b"",
     )

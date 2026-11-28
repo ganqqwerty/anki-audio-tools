@@ -13,6 +13,7 @@ from .audio_operations import OP_GRAPH, OP_PRESET, is_transform_operation
 from .audio_processor import (
     render_audio,
     render_converted_audio,
+    render_dereverb_audio,
     render_dpdfnet_audio,
     render_noise_reduced_audio,
     render_rnnoise_audio,
@@ -61,6 +62,7 @@ __all__ = [
     "process_note_batch_operation",
     "render_audio",
     "render_converted_audio",
+    "render_dereverb_audio",
     "render_dpdfnet_audio",
     "render_noise_reduced_audio",
     "render_rnnoise_audio",
@@ -116,6 +118,7 @@ def _batch_operation_deps() -> BatchOperationDeps:
         analyze_prosody_cached=analyze_prosody_cached,
         render_audio=render_audio,
         render_converted_audio=render_converted_audio,
+        render_dereverb_audio=render_dereverb_audio,
         render_size_reduced_audio=render_size_reduced_audio,
         render_batch_denoise=render_batch_denoise,
     )

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DereverbFields from "$lib/DereverbFields.svelte";
   import FieldTooltipTarget from "$lib/FieldTooltipTarget.svelte";
   import { t } from "$lib/i18n.js";
   import UnitNumberInput from "$lib/UnitNumberInput.svelte";
@@ -9,7 +10,6 @@
     formatPauseAggressiveness,
     formatOutputFormat,
     formatPauseDetectionAlgorithm,
-    pausePreset,
     OUTPUT_FORMAT_VALUES,
   } from "$lib/audio-operation-parameters.js";
   import PauseAdvancedParamsFields from "$lib/PauseAdvancedParamsFields.svelte";
@@ -32,6 +32,7 @@
     BatchProcessingPresetOption,
   } from "$lib/types.js";
   import { activeBatchPauseAlgorithm, type BatchFormState } from "./batch-state.js";
+  import { applyBatchPausePreset } from "./batch-pause-presets.js";
   import BatchFieldSelectors from "./BatchFieldSelectors.svelte";
   import BatchSizeReductionFields from "./BatchSizeReductionFields.svelte";
 
@@ -56,22 +57,7 @@
     return t("settings.speed_step.tooltip");
   }
 
-  function applyPausePreset(value: BatchPauseAggressiveness): void {
-    const algorithm = activeBatchPauseAlgorithm(form);
-    const preset = pausePreset(algorithm, value);
-    form.pauseAggressiveness = value;
-    if (algorithm === "silero_vad") {
-      form.pauseSileroThreshold = preset.threshold;
-      form.pauseSileroMinSilenceSeconds = preset.minSilenceSeconds;
-      form.pauseSileroMinSpeechSeconds = preset.minSpeechSeconds;
-      form.pauseSileroPreprocessDenoise = preset.preprocessDenoise;
-      return;
-    }
-    form.pauseSilencedetectThresholdDb = preset.threshold;
-    form.pauseSilencedetectMinSilenceSeconds = preset.minSilenceSeconds;
-    form.pauseSilencedetectMinSpeechSeconds = preset.minSpeechSeconds;
-    form.pauseSilencedetectPreprocessDenoise = preset.preprocessDenoise;
-  }
+
 </script>
 
 <div class="batch-grid">
@@ -123,7 +109,7 @@
               data-aqe-tooltip-content={clarifiedTooltip(tooltip)}
               role="radio"
               aria-checked={form.pauseAggressiveness === value ? "true" : "false"}
-              onclick={() => applyPausePreset(value)}
+              onclick={() => applyBatchPausePreset(form, value)}
             >
               {formatPauseAggressiveness(value)}
             </button>
@@ -197,6 +183,8 @@
     </label>
   {:else if selected?.parameter_kind === BatchParameterKind.SizeReduction}
     <BatchSizeReductionFields bind:form {disabled} {disabledReason} />
+  {:else if selected?.parameter_kind === BatchParameterKind.Dereverb}
+    <DereverbFields values={form.dereverb} onChange={(values) => { form.dereverb = values; }} {disabled} testPrefix="batch-dereverb" />
   {:else if selected?.parameter_kind === BatchParameterKind.Denoise}
     <label>
       <span>{t("batch.suppressor")}</span>

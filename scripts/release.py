@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import release_assets
 import scripts.release_bundle_freshness as release_bundle_freshness
+import scripts.release_dereverb as release_dereverb
 import scripts.release_manifest_selection as release_manifest_selection
 import scripts.release_runtime_metadata as release_runtime_metadata
 import scripts.release_runtime_remote as release_runtime_remote
@@ -206,6 +207,7 @@ def main() -> None:
         _run_checks(full=args.full)
     _build_required_artifacts()
     _verify_vendor_wheels()
+    release_dereverb.verify_source(ADDON_DIR)
     lock = release_assets.load_lock()
     target_keys, target_label = _selected_release_targets(args.target, lock)
     include_ffmpeg = not args.no_bundle_ffmpeg
@@ -245,6 +247,7 @@ def main() -> None:
         include_ffmpeg=include_ffmpeg,
         embed_runtime=args.embed_runtime,
     )
+    release_dereverb.verify_archive(archive)
     if runtime_release is not None and args.verify_runtime_urls:
         try:
             release_runtime_remote.verify_runtime_release_urls(runtime_release)

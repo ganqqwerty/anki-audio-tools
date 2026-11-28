@@ -171,7 +171,7 @@ EDITOR_OPERATION_CONTRACTS: dict[str, ModuleContract] = {
     "editor_split_defaults": contract(
         "editor_split_defaults",
         layer=Layer.UI_ADAPTER,
-        allowed_addon_deps=(
+        allowed_addon_deps=("audio_dereverb_settings",
             "audio_operation_params",
             "error_codes",
             "i18n",

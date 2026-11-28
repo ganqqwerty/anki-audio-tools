@@ -9,6 +9,8 @@
     formatPauseDetectionAlgorithm,
     pauseDetectionAlgorithmOrDefault,
   } from "$lib/audio-operation-parameters.js";
+  import DereverbFields from "$lib/DereverbFields.svelte";
+  import { dereverbValues } from "$lib/dereverb-parameters.js";
   import FieldTooltipTarget from "$lib/FieldTooltipTarget.svelte";
   import { t } from "$lib/i18n.js";
   import {
@@ -142,6 +144,9 @@
           </select>
         </label>
       </FieldTooltipTarget>
+    {:else if step.operation === Operation.Dereverb}
+      <DereverbFields values={dereverbValues({ ...dereverbValues(config), ...step.parameters })}
+        onChange={updateParameters} testPrefix={`preset-step-${index}-dereverb`} />
     {:else if step.operation === Operation.Denoise}
       <FieldTooltipTarget block content={t("settings.denoise_algorithm.tooltip")}>
         <label class="settings-field">

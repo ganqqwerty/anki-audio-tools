@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from anki_audio_quick_editor.audio_operation_params import AudioOperationParameters
 from anki_audio_quick_editor.audio_operations import OP_CONVERT, OP_REDUCE_SIZE
 from anki_audio_quick_editor.audio_state import AudioProcessingConfig
@@ -240,6 +242,7 @@ def test_process_transform_operation_uses_explicit_render_deps(tmp_path: Path) -
         render_size_reduced_audio=lambda *_args, **_kwargs: (_ for _ in ()).throw(
             AssertionError("size renderer should not run")
         ),
+        render_dereverb_audio=lambda *_args, **_kwargs: pytest.fail("Unexpected de-reverb render"),
         render_batch_denoise=lambda *_args, **_kwargs: (_ for _ in ()).throw(
             AssertionError("denoise renderer should not run")
         ),

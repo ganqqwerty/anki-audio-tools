@@ -276,3 +276,5 @@ Before a modification button is considered complete:
 - It has shared batch semantics before Browser batch support is exposed, or it is explicitly documented as editor-only.
 - Any intentional no-op or non-mutating behavior is documented in "Buttons Outside Or Diverging From This Contract".
 - It has focused unit, frontend, integration, and E2E coverage for the behavior above.
+
+DR-UI-1. De-reverb follows this modification-button contract. Its split menu chooses NARA-WPE, Cathar, or LocalVQE and edits only that field until Save as default. The primary button and menu Run action share the same payload. Batch, preset, and trigger controls use the same engine settings; Undo/Redo and post-edit playback follow the common transform lifecycle.

@@ -25,7 +25,7 @@ def write_pcm16(path: Path, channels: list[list[float]], rate: int) -> None:
     """Write aligned channels, retaining the sample rate and exact frame count."""
     values = array.array("h", (
         min(32767, max(-32768, round(value * 32768)))
-        for frame in zip(*channels) for value in frame
+        for frame in zip(*channels, strict=True) for value in frame
     ))
     if sys.byteorder != "little":
         values.byteswap()

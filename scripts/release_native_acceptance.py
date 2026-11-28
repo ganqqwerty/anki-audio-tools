@@ -15,6 +15,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from verify_dereverb_native import verify as verify_dereverb
+
 
 def _check_wheels(addon_dir: Path, package_name: str) -> dict[str, Any]:
     vendor = importlib.import_module(package_name + ".vendor_runtime")
@@ -93,6 +95,9 @@ def validate_native_release(archive: Path, report: dict[str, Any]) -> None:
         runtime_root = Path(state["runtime_root"])
         report["native_probes"] = _check_native_tools(runtime_root, entries)
         report["encoded_audio"] = _check_encoding(root, runtime_root, entries)
+        dereverb_report = root / "dereverb.json"
+        verify_dereverb(dereverb_report, runtime_root / entries["ffmpeg"]["path"], addon_dir)
+        report["dereverb"] = json.loads(dereverb_report.read_text())
 
 
 def main() -> None:
@@ -106,7 +111,7 @@ def main() -> None:
         "archive": str(archive),
         "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
         "python": sys.version,
-        "scope": "Packaged wheels, pitch analysis, native tool probes, and WAV encoding",
+        "scope": "Packaged wheels, pitch analysis, native tools, WAV encoding, and all de-reverb engines",
         "status": "failed",
     }
     try:

@@ -1,3 +1,4 @@
+import { dereverbValues } from "../lib/dereverb-parameters.js";
 import { promoteDefault, repairNumericDefault, syncUneditedDefault } from "./split-button-default-sync.js";
 import type { FieldSplitButtonState, SplitButtonDefaults } from "./types.js";
 import type { SplitDefaultSaveRequest } from "./split-default-save-types.js";
@@ -77,12 +78,15 @@ export function getSplitButtonState(ord: number): FieldSplitButtonState {
   );
   const pauseDefaults = pauseDefaultValues(defaults);
   const defaultPitchHumMode = pitchHumModeOrDefault(defaults.pitchHumMode);
+  const defaultDereverb = dereverbValues(defaults.dereverb);
   const defaultDenoiseAlgorithm = defaults.denoiseAlgorithm;
   const defaultDpdfnetAttnLimitDb = clampDpdfnetAttnLimitDb(defaults.dpdfnetAttnLimitDb);
   const defaultShareTarget = shareTargetOrDefault(defaults.shareTarget);
   const states = fieldStates();
   const existing = states[ord];
   if (existing) {
+    if (!existing.dereverbEdited) existing.dereverb = { ...defaultDereverb };
+    existing.defaultDereverb = defaultDereverb;
     const runtimeState = existing as FieldSplitButtonState & FieldSplitButtonPauseType;
     repairNumericDefault(existing, "repeatPauseSeconds", "defaultRepeatPauseSeconds", defaultRepeatPauseSeconds, "repeatPauseEdited");
     repairNumericDefault(existing, "chorusingPauseSeconds", "defaultChorusingPauseSeconds", defaultChorusingPauseSeconds, "chorusingEdited");
@@ -137,6 +141,9 @@ export function getSplitButtonState(ord: number): FieldSplitButtonState {
     return existing;
   }
   const state: FieldSplitButtonState = {
+    dereverb: { ...defaultDereverb },
+    defaultDereverb,
+    dereverbEdited: false,
     chorusingAutoAdvance: defaultChorusingAutoAdvance,
     chorusingEdited: false,
     chorusingPauseSeconds: defaultChorusingPauseSeconds,
@@ -226,6 +233,11 @@ function applyPromotedDefaultsToState(
     ), forceCurrentField);
   }
   applyPromotedPauseDefaultsToState(state, defaults, values, forceCurrentField);
+  if (values.dereverb !== undefined) {
+    state.defaultDereverb = dereverbValues(values.dereverb);
+    if (forceCurrentField || !state.dereverbEdited) state.dereverb = { ...state.defaultDereverb };
+    if (forceCurrentField) state.dereverbEdited = false;
+  }
   if (values.denoiseAlgorithm !== undefined) {
     promoteDefault(state, "denoiseAlgorithm", "defaultDenoiseAlgorithm", "denoiseEdited", defaults.denoiseAlgorithm, forceCurrentField);
   }

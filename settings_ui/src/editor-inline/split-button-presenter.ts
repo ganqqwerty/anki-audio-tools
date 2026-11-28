@@ -1,3 +1,4 @@
+import { dereverbEngineLabel, type DereverbValues } from "../lib/dereverb-parameters.js";
 import { t } from "../lib/i18n.js";
 import { formatGraphRecordingCondition, formatGraphSmoothness, formatGraphVoiceLock, formatGraphVoiceRange } from "./graph-split-values.js";
 import {
@@ -18,6 +19,7 @@ type PitchHumMode = FieldSplitButtonState["pitchHumMode"];
 type ShareTarget = FieldSplitButtonState["shareTarget"];
 
 type SplitButtonValueState = {
+  dereverb: DereverbValues;
   denoiseAlgorithm: DenoiseAlgorithm;
   dpdfnetAttnLimitDb: number;
   graphConnectShortDropoutsMs: number;
@@ -111,6 +113,7 @@ export function currentValueLabel(
   groupSlug: "speed" | "volume" | undefined,
   state: SplitButtonValueState,
 ): string {
+  if (button.command === "aqe:dereverb") return `${dereverbEngineLabel(state.dereverb.dereverb_algorithm)} · ${Math.round(state.dereverb.dereverb_mix * 100)}%`;
   if (groupSlug === "volume") return formatVolumeDb(state.volumeStepDb);
   if (groupSlug === "speed") return groupedSpeedValueLabel(state.speedStep);
   if (button.command === "aqe:volume-up" || button.command === "aqe:volume-down") return formatVolumeDb(state.volumeStepDb);

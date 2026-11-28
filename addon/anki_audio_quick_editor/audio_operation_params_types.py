@@ -23,6 +23,12 @@ class AudioOperationParameters:
     pause_min_silence_seconds: float | None = None
     pause_min_speech_seconds: float | None = None
     pause_preprocess_denoise: bool | None = None
+    dereverb_algorithm: str | None = None
+    dereverb_mix: float | None = None
+    dereverb_taps: int | None = None
+    dereverb_delay: int | None = None
+    dereverb_iterations: int | None = None
+    dereverb_cathar_strength: float | None = None
     denoise_algorithm: str | None = None
     dpdfnet_attn_limit_db: float | None = None
     target_format: str | None = None

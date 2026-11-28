@@ -1,4 +1,6 @@
 <script lang="ts">
+  import DereverbFields from "$lib/DereverbFields.svelte";
+  import { dereverbValues } from "$lib/dereverb-parameters.js";
   import FieldTooltipTarget from "$lib/FieldTooltipTarget.svelte";
   import { t } from "$lib/i18n.js";
   import { AudioTriggerActionType, AudioTriggerRuleOperation, TriggerEvent, type AudioTriggerRule, type Config, type TriggerNoteTypeOption, type TriggerSettingsMetadata } from "$lib/types.js";
@@ -262,6 +264,10 @@
                 </label></FieldTooltipTarget>
             {/if}
 
+            {#if selectedRule.action_type === AudioTriggerActionType.Operation && selectedRule.operation === AudioTriggerRuleOperation.Dereverb}
+              <DereverbFields values={dereverbValues({ ...dereverbValues(config), ...selectedRule.parameters })}
+                onChange={(values) => updateRule({ ...selectedRule, parameters: values })} testPrefix="trigger-dereverb" />
+            {/if}
             {#if needsTargetField(selectedRule)}
               <FieldTooltipTarget block content={t("settings.triggers.target_field.tooltip")}><label class="settings-field">
                   <span>{t("settings.triggers.target_field")}</span>

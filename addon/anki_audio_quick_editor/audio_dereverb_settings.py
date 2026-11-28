@@ -20,6 +20,14 @@ def bounded_number(value: object, default: float, minimum: float, maximum: float
     return min(maximum, max(minimum, number)) if math.isfinite(number) else default
 
 
+def dereverb_overrides(values: object) -> dict[str, str | int | float]:
+    """Validate only supplied settings, preserving unspecified saved defaults."""
+    if not isinstance(values, Mapping):
+        return {}
+    normalized = DereverbSettings.from_mapping(values).to_mapping()
+    return {key: value for key, value in normalized.items() if key in values and values[key] is not None}
+
+
 @dataclass(frozen=True)
 class DereverbSettings:
     """Natural-voice defaults, shared by editor, batch, and preset operations."""

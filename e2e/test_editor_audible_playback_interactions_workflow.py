@@ -109,9 +109,16 @@ def test_audible_replacing_selection_during_repeat_cancels_the_old_region(
         parent.close()
 
 
+@pytest.mark.parametrize(("command", "overrides"), [
+    ("aqe:volume-down", {}),
+    *[("aqe:dereverb", {"dereverb_algorithm": engine, "dereverb_mix": 0.5})
+      for engine in ("nara_wpe", "cathar", "localvqe")],
+])
 def test_audible_transform_during_repeat_stops_old_audio_and_autoplays_new_source(
     anki_mw,
     ffmpeg_config,
+    command,
+    overrides,
 ) -> None:
     """Forbid an old repeat timer or decoded source from surviving a transform."""
     enable_audible_worklet(anki_mw)
@@ -119,7 +126,7 @@ def test_audible_transform_during_repeat_stops_old_audio_and_autoplays_new_sourc
         anki_mw,
         ffmpeg_config,
         AUDIBLE_FIXTURE_DIR / AUDIBLE_SOURCE_NAME,
-        config_overrides={"repeat_pause_seconds": 0.15},
+        config_overrides={"repeat_pause_seconds": 0.15, **overrides},
     )
     try:
         _shift_drag_region(editor, 0.2, 0.3)
@@ -136,7 +143,7 @@ def test_audible_transform_during_repeat_stops_old_audio_and_autoplays_new_sourc
         )
 
         previous_name = _sound_filename(note.fields[0])
-        click_selector(editor.web, _button_selector("aqe:volume-down"), timeout=5.0)
+        click_selector(editor.web, _button_selector(command), timeout=5.0)
         generated_name = _wait_for_generated_mp3(note, media_dir, previous_name)
         wait_for_js_condition(
             editor.web,
@@ -174,7 +181,9 @@ def test_audible_transform_during_repeat_stops_old_audio_and_autoplays_new_sourc
                 "maxTransitionMs": 250,
                 "sourcePositionToleranceMs": 80,
             },
-            oracle_options={"transitionMaxMs": 40},
+            # Filtering can distort a boundary window. Use the oracle's normal
+            # confidence floor instead of the relaxed compressed-audio floor.
+            oracle_options={"transitionMaxMs": 40, "minConfidence": 0.45},
         )
         assert verdict["pass"], json.dumps(verdict, indent=2)
     finally:

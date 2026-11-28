@@ -14,7 +14,7 @@ def blend_audio(original: list[float], processed: list[float], mix: float) -> li
         raise ValueError("De-reverb output must contain only finite samples")
     if mix == 0:
         return list(original)
-    blended = [dry * (1 - mix) + wet * mix for dry, wet in zip(original, processed)]
+    blended = [dry * (1 - mix) + wet * mix for dry, wet in zip(original, processed, strict=True)]
     peak = max((abs(value) for value in blended), default=0)
     if peak > 0.999:
         blended = [value * 0.999 / peak for value in blended]
@@ -26,8 +26,7 @@ def wpe_dereverb(
 ) -> list[float]:
     """Run the pinned NARA-WPE NumPy core with full-band, padded STFT audio."""
     import numpy as np
-
-    from .vendor.nara_wpe.wpe import wpe_v8
+    from nara_wpe.wpe import wpe_v8
 
     fft_size = 2 ** math.ceil(math.log2(max(256, sample_rate * 0.032)))
     hop = fft_size // 4

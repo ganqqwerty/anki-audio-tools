@@ -1,3 +1,4 @@
+import { DEFAULT_DEREVERB } from "../src/lib/dereverb-parameters.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -31,6 +32,7 @@ import { DEFAULT_EDITOR_BUTTON_MODES as DEFAULT_BUTTON_MODES } from "../src/lib/
 const pycmd = (globalThis as unknown as Record<string, ReturnType<typeof vi.fn>>)["pycmd"]!;
 const config: Config = {
   _config_version: 2,
+    ...DEFAULT_DEREVERB,
   enabled: true,
   debug_logging: true,
   show_ffmpeg_commands: false,

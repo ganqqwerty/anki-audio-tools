@@ -63,7 +63,7 @@ _EXPORT_NAMES = (
     "analyze_field_from_frontend", "analyze_requested_field_async", "begin_field_analysis",
     "can_persistent_undo", "convert_async",
     "delete_selection_from_frontend", "delete_selection_with_request", "denoise_standard_async",
-    "dispose_editor_frontend_controls", "dpdfnet_async", "end_field_analysis",
+    "dispose_editor_frontend_controls", "dpdfnet_async", "dereverb_async", "end_field_analysis",
     "eval_history_availability", "eval_history_snapshot", "eval_learner_recording_state",
     "eval_status", "eval_visualizer_status",
     "eval_visualizer_status_for_field", "eval_with_callback", "fail_field_analysis_without_generation",
@@ -214,6 +214,7 @@ _render_failed = _with_deps(editor_processing.render_failed, _processing_deps)
 _denoise_standard_async = _with_deps(editor_special_transforms.denoise_standard_async, _processing_deps)
 _convert_async = _with_deps(editor_conversion.convert_async, _processing_deps)
 _rnnoise_async = _with_deps(editor_special_transforms.rnnoise_async, _processing_deps)
+_dereverb_async = _with_deps(editor_special_transforms.dereverb_async, _processing_deps)
 _dpdfnet_async = _with_deps(editor_special_transforms.dpdfnet_async, _processing_deps)
 _voice_only_async = _with_deps(editor_special_transforms.voice_only_async, _processing_deps)
 _pitch_hum_async = _with_deps(editor_special_transforms.pitch_hum_async, _processing_deps)

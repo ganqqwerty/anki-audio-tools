@@ -92,6 +92,17 @@ def dpdfnet_async(
     )
 
 
+def dereverb_async(editor: Any, command: EditorCommandPayload, deps: ProcessingDeps) -> None:
+    """Run de-reverb through the shared history and playback transform lifecycle."""
+    deps.run_special_audio_transform_async(
+        editor,
+        label=t("editor.status.dereverb"),
+        failure_log_label="speech de-reverb failed",
+        renderer=deps.render_dereverb_audio,
+        command=command,
+    )
+
+
 def voice_only_async(editor: Any, deps: ProcessingDeps) -> None:
     deps.run_special_audio_transform_async(
         editor,

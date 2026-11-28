@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 
+from anki_audio_quick_editor.audio_dereverb_settings import DereverbSettings
 from anki_audio_quick_editor.ffmpeg_defaults import with_platform_ffmpeg_default
 from anki_audio_quick_editor.settings_state import (
     build_initial_state_payload,
@@ -19,6 +20,7 @@ def _log_file_path(addon_dir: str) -> str:
 def _full_config() -> dict[str, object]:
     return {
         "_config_version": 2,
+        **DereverbSettings().to_mapping(),
         "enabled": True,
         "debug_logging": True,
         "show_ffmpeg_commands": False,

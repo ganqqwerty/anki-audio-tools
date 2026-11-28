@@ -26,6 +26,7 @@ DEFAULT_VISIBLE_EDITOR_BUTTONS = (
     "aqe:reduce-size",
     "aqe:remove-pauses",
     "aqe:denoise-standard",
+    "aqe:dereverb",
     "aqe:pitch-hum",
     "aqe:slower",
     "aqe:faster",
@@ -104,7 +105,10 @@ def _sound_filename(field_html: str) -> str:
 
 def _configure_ffmpeg(anki_mw, ffmpeg_config, **overrides: Any) -> None:
     config = anki_mw.addonManager.getConfig(ADDON_NUMERIC_ID) or {}
-    config.update(asdict(ffmpeg_config))
+    processing_values = asdict(ffmpeg_config)
+    processing_values.pop("dereverb", None)
+    config.update(processing_values)
+    config.update(ffmpeg_config.dereverb.to_mapping())
     config.update(
         {
             "ffmpeg_path": ffmpeg_config.ffmpeg_path,

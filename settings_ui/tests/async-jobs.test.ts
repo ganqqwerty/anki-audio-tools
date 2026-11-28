@@ -1,3 +1,4 @@
+import { DEFAULT_DEREVERB } from "../src/lib/dereverb-parameters.js";
 /**
  * Tests for src/settings/async-jobs.ts
  *
@@ -33,6 +34,7 @@ import {
 const pycmd = (globalThis as unknown as Record<string, ReturnType<typeof vi.fn>>)["pycmd"]!;
 const config = {
   _config_version: 2,
+    ...DEFAULT_DEREVERB,
   enabled: true,
   debug_logging: true,
   show_ffmpeg_commands: false,

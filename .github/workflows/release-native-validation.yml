@@ -3,7 +3,7 @@ name: Release native validation
 on:
   workflow_dispatch:
   push:
-    branches: ['codex/release-*']
+    branches: ['codex/release-*', 'codex/de-reverb']
 
 permissions:
   contents: read

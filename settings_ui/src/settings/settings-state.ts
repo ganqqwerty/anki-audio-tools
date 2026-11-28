@@ -1,3 +1,4 @@
+import { DEFAULT_DEREVERB } from "../lib/dereverb-parameters.js";
 import {
   DenoiseAlgorithm,
   Direction,
@@ -91,6 +92,7 @@ const DEFAULT_AUDIO_PROCESSING_PRESETS: Config["audio_processing_presets"] = [
 export const FALLBACK_INITIAL_STATE: InitialState = {
   config: {
     _config_version: 2,
+    ...DEFAULT_DEREVERB,
     enabled: true,
     debug_logging: true,
     show_ffmpeg_commands: false,

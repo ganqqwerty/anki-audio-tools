@@ -1,3 +1,5 @@
+import { dereverbValues, type DereverbValues } from "../lib/dereverb-parameters.js";
+import { getSplitButtonState } from "./split-button-state-core.js";
 import type { GraphRecordingCondition, GraphSmoothness, GraphVoiceLock, GraphVoiceRange } from "./graph-settings.js";
 import type { FieldSplitButtonState } from "./types.js";
 import {
@@ -39,6 +41,7 @@ export type SizeReductionMode = FieldSplitButtonState["sizeReductionMode"];
 export type ShareTarget = FieldSplitButtonState["shareTarget"];
 
 export interface SplitButtonStateMutators {
+  setDereverb: (value: DereverbValues) => void;
   setVolumeStepDb: (value: number) => void;
   setSpeedStep: (value: number) => void;
   setPauseAggressiveness: (value: PauseAggressiveness) => void;
@@ -65,6 +68,7 @@ export interface SplitButtonStateMutators {
 }
 
 export interface SplitButtonStateHandlers {
+  applyDereverb: (value: DereverbValues) => void;
   syncFromState: (state: FieldSplitButtonState) => void;
   syncPauseFromState: (state: FieldSplitButtonState) => void;
   applyVolumeStep: (value: number) => void;
@@ -138,6 +142,7 @@ export function createSplitButtonStateHandlers(
   };
 
   const syncFromState = (state: FieldSplitButtonState): void => {
+    mutators.setDereverb({ ...state.dereverb });
     setVolumeStepDb(state.volumeStepDb);
     setSpeedStep(state.speedStep);
     setPauseAggressiveness(state.pauseAggressiveness);
@@ -270,6 +275,12 @@ export function createSplitButtonStateHandlers(
   };
 
   return {
+    applyDereverb: (values) => {
+      const state = getSplitButtonState(getTargetOrd());
+      state.dereverb = dereverbValues(values);
+      state.dereverbEdited = true;
+      mutators.setDereverb({ ...state.dereverb });
+    },
     syncFromState,
     syncPauseFromState,
     applyVolumeStep,

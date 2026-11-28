@@ -11,6 +11,7 @@ from .i18n import format_message
 OP_GRAPH = "graph"
 OP_CONVERT = "convert"
 OP_REDUCE_SIZE = "reduce_size"
+OP_DEREVERB = "dereverb"
 OP_DENOISE = "denoise"
 OP_REMOVE_PAUSES = "remove_pauses"
 OP_SLOWER = "slower"
@@ -23,6 +24,7 @@ TRANSFORM_OPERATIONS = (
     OP_CONVERT,
     OP_REDUCE_SIZE,
     OP_DENOISE,
+    OP_DEREVERB,
     OP_REMOVE_PAUSES,
     OP_SLOWER,
     OP_FASTER,
@@ -37,6 +39,7 @@ OPERATION_LABELS: dict[str, str] = {
     OP_CONVERT: "Convert",
     OP_REDUCE_SIZE: "Smaller",
     OP_DENOISE: "Denoise",
+    OP_DEREVERB: "De-reverb",
     OP_REMOVE_PAUSES: "Shorten Pauses",
     OP_SLOWER: "Slower",
     OP_FASTER: "Faster",
@@ -50,6 +53,7 @@ OPERATION_LABEL_KEYS: dict[str, str] = {
     OP_CONVERT: "operation.convert",
     OP_REDUCE_SIZE: "operation.reduce_size",
     OP_DENOISE: "operation.denoise",
+    OP_DEREVERB: "operation.dereverb",
     OP_REMOVE_PAUSES: "operation.remove_pauses",
     OP_SLOWER: "operation.slower",
     OP_FASTER: "operation.faster",

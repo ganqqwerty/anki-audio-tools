@@ -8,9 +8,9 @@ import importlib
 import json
 import math
 import platform
+import sys
 import tempfile
 import types
-import sys
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -36,13 +36,13 @@ def _ffmpeg(target: str, root: Path) -> Path:
     return executable
 
 
-def verify(report_path: Path, ffmpeg_path: Path | None) -> None:
+def verify(report_path: Path, ffmpeg_path: Path | None, addon_path: Path = ADDON) -> None:
     """Load the packaged NumPy wheels and run real engines on audio edge cases."""
     package = types.ModuleType("dereverb_native_addon")
-    package.__path__ = [str(ADDON)]
+    package.__path__ = [str(addon_path)]
     sys.modules[package.__name__] = package
     vendor = importlib.import_module(package.__name__ + ".vendor_runtime")
-    vendor.activate_vendor(ADDON)
+    vendor.activate_vendor(addon_path)
     engines = importlib.import_module(package.__name__ + ".audio_dereverb_engines")
     pcm = importlib.import_module(package.__name__ + ".audio_dereverb_pcm")
     settings = importlib.import_module(package.__name__ + ".audio_dereverb_settings")
@@ -52,7 +52,19 @@ def verify(report_path: Path, ffmpeg_path: Path | None) -> None:
         with tempfile.TemporaryDirectory(prefix="aqe-dereverb-native-") as directory:
             root = Path(directory)
             ffmpeg = ffmpeg_path or _ffmpeg(target, root)
+            speech, speech_rate = pcm.read_pcm16(ROOT / "e2e/fixtures/audio/3d8ca69aee6_input_48k_mono.wav")
             for algorithm in ("localvqe", "nara_wpe", "cathar"):
+                work = root / f"{algorithm}-speech"
+                work.mkdir()
+                source, output = work / "source.wav", work / "result.wav"
+                pcm.write_pcm16(source, speech, speech_rate)
+                engines.process_dereverb_wav(source, output, settings.DereverbSettings(algorithm=algorithm, mix=1.0), ffmpeg)
+                result, output_rate = pcm.read_pcm16(output)
+                assert output_rate == speech_rate
+                assert len(result[0]) == len(speech[0])
+                assert max(map(abs, result[0])) > 0.01, "Speech was silenced at full mix"
+                assert sum((a-b)**2 for a, b in zip(result[0], speech[0], strict=True)) > 1e-5, "Engine did not process speech"
+                report["cases"].append({"engine": algorithm, "fixture": "speech", "samples": len(speech[0])})
                 for rate, channel_count, length in ((16000, 1, 24007), (44100, 2, 44117), (48000, 1, 97)):
                     work = root / f"{algorithm}-{rate}"
                     work.mkdir()
@@ -64,7 +76,8 @@ def verify(report_path: Path, ffmpeg_path: Path | None) -> None:
                     engines.process_dereverb_wav(source, output, settings.DereverbSettings(algorithm=algorithm), ffmpeg)
                     result, output_rate = pcm.read_pcm16(output)
                     assert source.read_bytes() == before, "Source changed"
-                    assert output_rate == rate and len(result) == channel_count
+                    assert output_rate == rate
+                    assert len(result) == channel_count
                     assert all(len(channel) == length for channel in result)
                     assert all(math.isfinite(x) and abs(x) <= 1 for channel in result for x in channel)
                     assert max(map(abs, result[0])) > 0.01, "Voice was silenced"

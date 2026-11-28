@@ -25,6 +25,24 @@
       "sha256": "4856ecf5f522b23fb2bc5caeac81f323c0ef1c4c156a9c7d40a6adbe092ba9ce",
       "size": 5173088,
       "source_url": "https://huggingface.co/LocalAI-io/LocalVQE/resolve/29ca38495cba9d6393a92a4dd890f28dd81f758d/localvqe-v1.2-1.3M-f32.gguf"
+    },
+    "macos-arm64/localvqe": {
+      "sha256": "6a0511ca41b3e34c8d57d1b1e09d672b521448fc80f688ba9235f6eff9ce0027",
+      "size": 105336,
+      "source_url": "https://github.com/ganqqwerty/anki-audio-tools/actions/runs/46184759156",
+      "source_commit": "48738c0a70a57be34679a53576970b0af1dcc47a"
+    },
+    "macos-x86_64/localvqe": {
+      "sha256": "820f1a48505ac797f9686d15318139968c720cd0ad48bae5b521eec6839394c8",
+      "size": 79784,
+      "source_url": "https://github.com/ganqqwerty/anki-audio-tools/actions/runs/46184759156",
+      "source_commit": "48738c0a70a57be34679a53576970b0af1dcc47a"
+    },
+    "windows-x86_64/localvqe.exe": {
+      "sha256": "c6dc3846b349079adf2011854fba7b704265a1308fa16aa0e0aae01f068bbeef",
+      "size": 142539,
+      "source_url": "https://github.com/ganqqwerty/anki-audio-tools/actions/runs/46184759156",
+      "source_commit": "48738c0a70a57be34679a53576970b0af1dcc47a"
     }
   }
 }

@@ -54,7 +54,13 @@
     "deep_filter_post_filter",
     "dpdfnet_attn_limit_db",
     "denoise_algorithm",
-    "pitch_hum_mode"
+    "pitch_hum_mode",
+    "dereverb_algorithm",
+    "dereverb_mix",
+    "dereverb_taps",
+    "dereverb_delay",
+    "dereverb_iterations",
+    "dereverb_cathar_strength"
   ],
   "properties": {
     "$schema": {
@@ -156,7 +162,8 @@
           "aqe:volume-up",
           "aqe:undo",
           "aqe:redo",
-          "aqe:settings"
+          "aqe:settings",
+          "aqe:dereverb"
         ]
       },
       "uniqueItems": true
@@ -189,7 +196,8 @@
           "aqe:volume-up",
           "aqe:undo",
           "aqe:redo",
-          "aqe:settings"
+          "aqe:settings",
+          "aqe:dereverb"
         ]
       },
       "additionalProperties": {
@@ -339,7 +347,13 @@
     "pitch_hum_mode": {
       "type": "string",
       "enum": ["direct", "pitch_tier"]
-    }
+    },
+    "dereverb_algorithm": {"type": "string", "enum": ["nara_wpe", "cathar", "localvqe"]},
+    "dereverb_mix": {"type": "number", "minimum": 0, "maximum": 1},
+    "dereverb_taps": {"type": "integer", "minimum": 2, "maximum": 30},
+    "dereverb_delay": {"type": "integer", "minimum": 1, "maximum": 10},
+    "dereverb_iterations": {"type": "integer", "minimum": 1, "maximum": 10},
+    "dereverb_cathar_strength": {"type": "number", "minimum": 0, "maximum": 5}
   },
   "definitions": {
     "AudioProcessingPreset": {
@@ -376,6 +390,7 @@
           "enum": [
             "convert",
             "denoise",
+            "dereverb",
             "remove_pauses",
             "slower",
             "faster",
@@ -435,7 +450,13 @@
         "target_format": {
           "type": "string",
           "enum": ["source", "mp3", "m4a", "wav", "flac"]
-        }
+        },
+        "dereverb_algorithm": {"type": "string", "enum": ["nara_wpe", "cathar", "localvqe"]},
+        "dereverb_mix": {"type": "number", "minimum": 0, "maximum": 1},
+        "dereverb_taps": {"type": "integer", "minimum": 2, "maximum": 30},
+        "dereverb_delay": {"type": "integer", "minimum": 1, "maximum": 10},
+        "dereverb_iterations": {"type": "integer", "minimum": 1, "maximum": 10},
+        "dereverb_cathar_strength": {"type": "number", "minimum": 0, "maximum": 5}
       }
     },
     "AudioProcessingPresetGraph": {
@@ -529,6 +550,7 @@
             "convert",
             "reduce_size",
             "denoise",
+            "dereverb",
             "remove_pauses",
             "slower",
             "faster",
@@ -684,7 +706,13 @@
         "graph_voice_lock": {
           "type": "string",
           "enum": ["loose", "balanced", "stable"]
-        }
+        },
+        "dereverb_algorithm": {"type": "string", "enum": ["nara_wpe", "cathar", "localvqe"]},
+        "dereverb_mix": {"type": "number", "minimum": 0, "maximum": 1},
+        "dereverb_taps": {"type": "integer", "minimum": 2, "maximum": 30},
+        "dereverb_delay": {"type": "integer", "minimum": 1, "maximum": 10},
+        "dereverb_iterations": {"type": "integer", "minimum": 1, "maximum": 10},
+        "dereverb_cathar_strength": {"type": "number", "minimum": 0, "maximum": 5}
       }
     }
   }

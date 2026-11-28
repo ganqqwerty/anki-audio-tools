@@ -36,9 +36,12 @@ import type {
   BatchStartRequest,
 } from "$lib/types.js";
 
+import { dereverbValues, type DereverbValues } from "../lib/dereverb-parameters.js";
+
 export type BatchBundleInitialState = BatchInitialState | AudioExportInitialState;
 
 export interface BatchFormState {
+  dereverb: DereverbValues;
   operation: BatchOperationName;
   sourceField: string;
   targetField: string;
@@ -70,6 +73,8 @@ export const FALLBACK_BATCH_INITIAL_STATE: BatchInitialState = {
   surface: BatchSurface.Operations,
   note_count: 0,
   operations: [
+    { operation: BatchOperationName.Dereverb, label: "De-reverb", requires_target_field: false,
+      parameter_kind: BatchParameterKind.Dereverb, parameter_name: BatchParameterName.DereverbAlgorithm },
     {
       operation: BatchOperationName.Graph,
       label: "Graph",
@@ -171,6 +176,7 @@ export function initialFormState(state: BatchInitialState): BatchFormState {
   const firstField = state.field_groups[0]?.fields[0] ?? "";
   const firstPreset = state.processing_presets[0]?.id ?? "";
   return {
+    dereverb: dereverbValues(state.defaults),
     operation: firstOperation,
     sourceField: firstField,
     targetField: firstField,
@@ -269,6 +275,7 @@ export function batchStartRequest(
     request.parameters.pause_min_speech_seconds = pauseParams.minSpeechSeconds;
     request.parameters.pause_preprocess_denoise = pauseParams.preprocessDenoise;
   }
+  if (operation?.parameter_kind === BatchParameterKind.Dereverb) request.parameters = dereverbValues(form.dereverb);
   if (operation?.parameter_name === BatchParameterName.DenoiseAlgorithm) {
     request.parameters.denoise_algorithm = form.denoiseAlgorithm;
     if (form.denoiseAlgorithm === DenoiseAlgorithm.Dpdfnet) {

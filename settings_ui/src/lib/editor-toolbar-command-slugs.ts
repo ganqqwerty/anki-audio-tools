@@ -20,6 +20,7 @@ export const COMMAND_SLUGS: Readonly<Record<EditorCommand, string>> = {
   "aqe:remove-pauses": "remove-pauses",
   "aqe:denoise-standard": "denoise-standard",
   "aqe:rnnoise": "rnnoise",
+  "aqe:dereverb": "dereverb",
   "aqe:dpdfnet": "dpdfnet",
   "aqe:voice-only": "voice-only",
   "aqe:pitch-hum": "pitch-hum",

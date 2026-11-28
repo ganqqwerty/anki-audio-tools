@@ -1,6 +1,7 @@
 """Regression checks for speech de-reverb alignment and signal preservation."""
 
 import math
+from pathlib import Path
 
 import pytest
 
@@ -38,3 +39,8 @@ def test_blend_prevents_overload_without_flattening_peaks():
     result = blend_audio([0.5, 0.25], [2.0, 1.0], 1.0)
     assert max(result) <= 1
     assert result[0] == pytest.approx(2 * result[1])
+
+
+@pytest.fixture(autouse=True)
+def _activate_pure_python_vendor(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "addon/anki_audio_quick_editor/vendor"))

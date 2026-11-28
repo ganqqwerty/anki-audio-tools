@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 
+from anki_audio_quick_editor.audio_dereverb_settings import DereverbSettings
 from anki_audio_quick_editor.settings.initial_state import build_initial_state
 
 
 def _full_config() -> dict[str, object]:
     return {
         "_config_version": 2,
+        **DereverbSettings().to_mapping(),
         "enabled": True,
         "debug_logging": True,
         "show_ffmpeg_commands": False,

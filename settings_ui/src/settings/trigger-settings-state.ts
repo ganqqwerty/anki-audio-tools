@@ -12,6 +12,7 @@ import {
   type TriggerNoteTypeOption,
   type TriggerSettingsMetadata,
 } from "$lib/types.js";
+import { dereverbValues } from "$lib/dereverb-parameters.js";
 import { pauseDetectionAlgorithmOrDefault } from "$lib/audio-operation-parameters.js";
 
 export const TRIGGER_OPERATIONS = [
@@ -19,6 +20,7 @@ export const TRIGGER_OPERATIONS = [
   AudioTriggerRuleOperation.Convert,
   AudioTriggerRuleOperation.ReduceSize,
   AudioTriggerRuleOperation.Denoise,
+  AudioTriggerRuleOperation.Dereverb,
   AudioTriggerRuleOperation.RemovePauses,
   AudioTriggerRuleOperation.Slower,
   AudioTriggerRuleOperation.Faster,
@@ -94,6 +96,7 @@ export function parametersForTriggerOperation(
         current.size_reduction_channels ?? config.size_reduction_channels,
     };
   }
+  if (operation === AudioTriggerRuleOperation.Dereverb) return dereverbValues({ ...dereverbValues(config), ...current });
   if (operation === AudioTriggerRuleOperation.Denoise) {
     return {
       denoise_algorithm: current.denoise_algorithm ?? config.denoise_algorithm,

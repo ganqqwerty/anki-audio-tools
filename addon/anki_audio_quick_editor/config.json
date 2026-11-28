@@ -27,6 +27,7 @@
     "aqe:reduce-size",
     "aqe:remove-pauses",
     "aqe:denoise-standard",
+    "aqe:dereverb",
     "aqe:slower",
     "aqe:faster",
     "aqe:delete-selection",
@@ -51,6 +52,7 @@
     "aqe:reduce-size": "text",
     "aqe:remove-pauses": "text",
     "aqe:denoise-standard": "text",
+    "aqe:dereverb": "text",
     "aqe:pitch-hum": "text",
     "aqe:slower": "icon",
     "aqe:faster": "icon",
@@ -137,5 +139,11 @@
   "deep_filter_post_filter": true,
   "dpdfnet_attn_limit_db": 12.0,
   "denoise_algorithm": "standard",
-  "pitch_hum_mode": "direct"
+  "pitch_hum_mode": "direct",
+  "dereverb_algorithm": "nara_wpe",
+  "dereverb_mix": 0.5,
+  "dereverb_taps": 10,
+  "dereverb_delay": 3,
+  "dereverb_iterations": 3,
+  "dereverb_cathar_strength": 1.0
 }

@@ -190,7 +190,9 @@ def _build_bridge_registry() -> list[dict]:
     chorus = {"CMD_BACK_CHAIN_PRACTICE", "CMD_BACK_CHAIN_PREVIOUS", "CMD_BACK_CHAIN_NEXT"}
 
     for const_name, command in sorted(cmd_constants.items()):
-        if const_name in processing:
+        if const_name == "CMD_DEREVERB":
+            handler = "dereverb_async()"
+        elif const_name in processing:
             handler = "update_state_and_render()"
         elif const_name in denoise or const_name in recording or const_name in chorus:
             handler = non_proc_handlers.get(command, "")
@@ -198,6 +200,7 @@ def _build_bridge_registry() -> list[dict]:
             handler = non_proc_handlers.get(command, "") or payload_handlers.get(command, "")
 
         cat = (
+            "dereverb" if const_name == "CMD_DEREVERB" else
             "processing" if const_name in processing else
             "denoise" if const_name in denoise else
             "recording" if const_name in recording else

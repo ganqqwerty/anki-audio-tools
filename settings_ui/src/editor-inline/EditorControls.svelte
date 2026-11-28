@@ -70,7 +70,8 @@
       "aqe:volume-down",
       "aqe:volume-up",
       "aqe:remove-pauses",
-      "aqe:denoise-standard",
+      "aqe:dereverb",
+  "aqe:denoise-standard",
       "aqe:pitch-hum",
     ].includes(command);
   }

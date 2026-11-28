@@ -136,6 +136,7 @@ def _parameters_from_raw(raw: Any) -> AudioOperationParameters:
         pause_min_silence_seconds=raw.get("pause_min_silence_seconds"),
         pause_min_speech_seconds=raw.get("pause_min_speech_seconds"),
         pause_preprocess_denoise=raw.get("pause_preprocess_denoise"),
+        dereverb=raw,
         denoise_algorithm=raw.get("denoise_algorithm"),
         dpdfnet_attn_limit_db=raw.get("dpdfnet_attn_limit_db"),
         target_format=raw.get("target_format"),

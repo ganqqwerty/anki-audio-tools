@@ -38,6 +38,10 @@ def command_status_summary(
 ) -> str:
     """Return the final status summary for one completed editor command."""
     payload = decode_editor_command_payload(command)
+    if payload.command == "aqe:dereverb":
+        settings = processing_config_for_command(payload, config).dereverb
+        labels = {"nara_wpe": "NARA-WPE", "cathar": "Cathar", "localvqe": "LocalVQE"}
+        return t("editor.status.operation.dereverb", {"engine": labels[settings.algorithm], "mix": round(settings.mix * 100)})
     if _is_denoise_command(payload.command):
         return _denoise_status_summary(payload, config)
     return _simple_command_status_summary(payload, config)

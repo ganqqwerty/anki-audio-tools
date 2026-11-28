@@ -96,6 +96,8 @@ def test_processing_toolbar_exposes_the_shipped_operation_contract(
                     "Options",
                     "Denoise",
                     "Options",
+                    "De-reverb",
+                    "Options",
                     "Shorten Pauses",
                     "Options",
                     "Slower",

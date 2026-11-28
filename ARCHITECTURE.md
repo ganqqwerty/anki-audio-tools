@@ -223,3 +223,5 @@ When a boundary becomes important enough to explain, make it executable in tests
 **ARCH-FIX-3:** A saved `running` flag does not prove that a worker exists. Scheduling checks process-local liveness. Before applying a trigger output, the worker saves its intended field updates. `trigger_recovery.py` reconciles an abandoned checkpoint only when every intended field matches the current note. The state lock protects read-modify-write operations; a temporary file and atomic replace protect sidecar writes.
 
 **ARCH-FIX-4:** RecorderService removes unpublished capture and analysis files on cancellation or failure. Late worker callbacks retry cleanup. Published paths remain protected after the editor releases its take. Playback practice binds to a source identity, and a fresh learner playback request cancels the prior practice program and its timers.
+
+DR-ARCH-1. The [speech de-reverb pipeline](docs/de-reverb.md) shares settings and rendering across editor, batch, presets, and triggers. Its engine modules stay import-safe; only the existing adapters write note fields and manage history. `contract_dereverb.py` enforces these boundaries.

@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock
 
+from anki_audio_quick_editor.audio_dereverb_settings import DereverbSettings
+
 _NO_PAYLOAD = object()
 
 
@@ -34,6 +36,7 @@ def _capture_eval() -> tuple[list[str], callable]:
 def _full_config() -> dict[str, object]:
     return {
         "_config_version": 2,
+        **DereverbSettings().to_mapping(),
         "enabled": True,
         "debug_logging": True,
         "show_ffmpeg_commands": False,

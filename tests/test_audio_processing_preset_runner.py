@@ -108,6 +108,7 @@ class FakeAdapters:
             render_audio=self.render_audio,
             render_converted_audio=self.render_converted_audio,
             render_size_reduced_audio=self.render_size_reduced_audio,
+            render_dereverb_audio=lambda *_args, **_kwargs: pytest.fail("Unexpected de-reverb render"),
             render_denoise_audio=self.render_denoise_audio,
             analyze_prosody=self.analyze_prosody,
             render_graph_svg=self.render_graph_svg,

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from . import audio_commands as _audio_commands
+from . import audio_dereverb as _audio_dereverb
 from . import audio_external as _audio_external
 from . import audio_noise_reduction as _audio_noise_reduction
 from . import audio_output_policy as _audio_output_policy
@@ -62,6 +63,7 @@ render_audio_region_deleted = _render_portal.render_audio_region_deleted
 render_audio_region_kept = _render_portal.render_audio_region_kept
 render_converted_audio = _render_portal.render_converted_audio
 render_size_reduced_audio = _render_portal.render_size_reduced_audio
+render_dereverb_audio = _audio_dereverb.render_dereverb_audio
 render_dpdfnet_audio = _render_portal.render_dpdfnet_audio
 render_noise_reduced_audio = _render_portal.render_noise_reduced_audio
 render_pitch_hum_audio = _render_portal.render_pitch_hum_audio

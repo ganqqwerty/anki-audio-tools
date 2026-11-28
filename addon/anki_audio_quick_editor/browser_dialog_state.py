@@ -71,6 +71,7 @@ def build_batch_initial_state(
             "pause_silero_min_silence_seconds": config.pause_silero_min_silence_seconds,
             "pause_silero_min_speech_seconds": config.pause_silero_min_speech_seconds,
             "pause_silero_preprocess_denoise": config.pause_silero_preprocess_denoise,
+            **config.dereverb.to_mapping(),
             "denoise_algorithm": config.denoise_algorithm,
             "dpdfnet_attn_limit_db": config.dpdfnet_attn_limit_db,
             "output_format": config.output_format,
@@ -113,6 +114,7 @@ def request_from_batch_start_payload(
             pause_min_silence_seconds=params.get("pause_min_silence_seconds"),
             pause_min_speech_seconds=params.get("pause_min_speech_seconds"),
             pause_preprocess_denoise=params.get("pause_preprocess_denoise"),
+            dereverb=params,
             denoise_algorithm=params.get("denoise_algorithm"),
             dpdfnet_attn_limit_db=params.get("dpdfnet_attn_limit_db"),
             target_format=params.get("target_format"),
@@ -218,6 +220,8 @@ def _parameter_kind(operation: str) -> str:
         return "volume"
     if operation == OP_REMOVE_PAUSES:
         return "pause"
+    if operation == "dereverb":
+        return "dereverb"
     if operation == OP_DENOISE:
         return "denoise"
     if operation == OP_CONVERT:
@@ -238,6 +242,8 @@ def _parameter_name(operation: str) -> str:
         return "volume_step_db"
     if operation == OP_REMOVE_PAUSES:
         return "pause_aggressiveness"
+    if operation == "dereverb":
+        return "dereverb_algorithm"
     if operation == OP_DENOISE:
         return "denoise_algorithm"
     if operation == OP_CONVERT:

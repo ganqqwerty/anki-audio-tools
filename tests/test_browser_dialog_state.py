@@ -44,6 +44,8 @@ def test_build_batch_initial_state_contains_operations_fields_defaults_and_i18n(
     assert state["surface"] == "operations"
     assert state["field_groups"] == [{"notetype_name": "Basic", "fields": ["Audio", "Image"]}]
     assert state["defaults"] == {
+        "dereverb_algorithm": "nara_wpe", "dereverb_mix": .5, "dereverb_taps": 10,
+        "dereverb_delay": 3, "dereverb_iterations": 3, "dereverb_cathar_strength": 1.0,
         "speed_step": 2.0,
         "volume_step_db": 6.0,
         "pause_aggressiveness": "aggressive",

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dereverbValues } from "../lib/dereverb-parameters.js";
   import { onMount } from "svelte";
 
   import SplitButtonPrimary from "./SplitButtonPrimary.svelte";
@@ -66,6 +67,7 @@
   let pauseMinSilenceSeconds = $state(0.3);
   let pauseMinSpeechSeconds = $state(0.1);
   let pausePreprocessDenoise = $state(true);
+  let dereverb = $state(dereverbValues());
   let denoiseAlgorithm = $state<DenoiseAlgorithm>("standard");
   let dpdfnetAttnLimitDb = $state(12);
   let outputFormat = $state<OutputFormatValue>("mp3");
@@ -97,6 +99,7 @@
 
   const currentPrimaryTitle = $derived(primaryTitle(button, outputFormat, denoiseAlgorithm, sizeReductionMode));
   const currentValue = $derived(currentValueLabel(button, groupSlug, {
+    dereverb,
     denoiseAlgorithm,
     dpdfnetAttnLimitDb,
     graphConnectShortDropoutsMs,
@@ -119,6 +122,7 @@
   }));
 
   const {
+    applyDereverb,
     syncFromState,
     applyVolumeStep,
     applySpeedStep,
@@ -146,6 +150,7 @@
   } = createSplitButtonStateHandlers(
     () => target.ord,
     {
+    setDereverb: (value) => { dereverb = value; },
     setVolumeStepDb: (value) => {
       volumeStepDb = value;
     },
@@ -304,6 +309,8 @@
     {showRunButton}
     {sourceFilename}
     targetOrd={targetOrd}
+    {dereverb}
+    {applyDereverb}
     {denoiseAlgorithm}
     {dpdfnetAttnLimitDb}
     {graphVoiceRange}

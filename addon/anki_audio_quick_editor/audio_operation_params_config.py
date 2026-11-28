@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 
+from .audio_dereverb_settings import DereverbSettings, dereverb_overrides
 from .audio_operation_params_types import AudioOperationParameters
 from .audio_pause_settings import (
     PauseDetectionPreset,
@@ -22,6 +23,9 @@ def effective_config_for_operation(
     parameters: AudioOperationParameters,
 ) -> AudioProcessingConfig:
     """Return the render config after applying operation-local parameters."""
+    if operation == "dereverb":
+        values = config.dereverb.to_mapping() | dereverb_overrides(asdict(parameters))
+        return replace(config, dereverb=DereverbSettings.from_mapping(values))
     if operation == "graph":
         return config
     if operation == "convert":

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import math
+import stat
 from collections.abc import Callable
 from pathlib import Path
 
@@ -27,6 +29,9 @@ def bundled_dereverb_tool(name: str) -> Path:
     path = ASSET_ROOT / platform / (name + suffix)
     if not path.is_file():
         raise AudioProcessingError(f"The bundled {name} de-reverb engine is missing. Reinstall the add-on.")
+    # Anki's ZIP extraction does not restore Unix executable permissions.
+    if platform.startswith("macos") and not path.stat().st_mode & stat.S_IXUSR:
+        path.chmod(path.stat().st_mode | stat.S_IXUSR)
     return path
 
 
@@ -103,7 +108,10 @@ def process_dereverb_wav(
         channel_path = work / "input.wav"
         write_pcm16(channel_path, [original], rate)
         enhanced = _process_channel(original, channel_path, work, settings, ffmpeg, observer)
-        # Resampling can round by one sample; never change the note's timing.
+        tolerance = math.ceil(rate / 16000) + 1 if settings.algorithm == "localvqe" else 0
+        if abs(len(enhanced) - len(original)) > tolerance:
+            raise AudioProcessingError("De-reverb returned incomplete audio. The source was kept.")
+        # The 16 kHz round trip can round by a few source samples.
         enhanced = (enhanced + [0.0] * max(0, len(original) - len(enhanced)))[:len(original)]
         processed.append(blend_audio(original, enhanced, settings.mix))
     write_pcm16(output, processed, rate)
@@ -117,8 +125,12 @@ def _process_channel(
     if settings.mix == 0 or not original or max(map(abs, original)) < 1e-7:
         return list(original)
     _, rate = read_pcm16(source)
+    if len(original) < int(rate * 0.032):
+        return list(original)
     if settings.algorithm == "nara_wpe":
         return wpe_dereverb(original, rate, taps=settings.taps, delay=settings.delay, iterations=settings.iterations)
     if settings.algorithm == "localvqe":
         return _localvqe(source, work, rate, ffmpeg, observer)
-    return _cathar(source, work, settings.cathar_strength, ffmpeg, observer)
+    if settings.algorithm == "cathar":
+        return _cathar(source, work, settings.cathar_strength, ffmpeg, observer)
+    raise AudioProcessingError(f"Unknown de-reverb engine: {settings.algorithm}")

@@ -1,3 +1,4 @@
+import { DEFAULT_DEREVERB } from "../src/lib/dereverb-parameters.js";
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_EDITOR_BUTTON_MODES } from "../src/lib/editor-toolbar-buttons.js";
@@ -19,6 +20,7 @@ import {
 
 const config: Config = {
   _config_version: 2,
+    ...DEFAULT_DEREVERB,
   enabled: false,
   debug_logging: true,
   show_ffmpeg_commands: false,
