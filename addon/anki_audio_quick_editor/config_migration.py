@@ -23,6 +23,7 @@ from .editor_history_settings import normalize_editor_history_size
 CURRENT_CONFIG_VERSION = 3
 PAUSE_DETECTION_ALGORITHMS = frozenset({"silencedetect", "silero_vad"})
 V2_DEFAULT_VISIBLE_EDITOR_BUTTONS = ("aqe:delete-selection", "aqe:delete-rest")
+DEREVERB_COMMAND = "aqe:dereverb"
 
 
 def deep_merge(defaults: dict[str, Any], user: dict[str, Any]) -> dict[str, Any]:
@@ -57,11 +58,11 @@ def _append_dereverb_button_for_upgrade(
     if isinstance(previous_version, int) and previous_version >= 3:
         return False
     visible = merged.get("visible_editor_buttons")
-    if not isinstance(visible, list) or "aqe:dereverb" in visible:
+    if not isinstance(visible, list) or DEREVERB_COMMAND in visible:
         return False
-    if "aqe:dereverb" not in defaults.get("visible_editor_buttons", []):
+    if DEREVERB_COMMAND not in defaults.get("visible_editor_buttons", []):
         return False
-    visible.append("aqe:dereverb")
+    visible.append(DEREVERB_COMMAND)
     return True
 
 
