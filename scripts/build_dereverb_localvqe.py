@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import platform
 import shutil
 import subprocess
@@ -27,7 +28,10 @@ def build(target: str, compiler: str) -> Path:
         command += [f"-mmacosx-version-min={minimum}"]
     command += [str(SOURCE / f"{name}.c") for name in sources]
     command += ["-lm", "-o", str(output)]
-    subprocess.run(command, check=True)
+    environment = dict(os.environ)
+    if windows:
+        environment["PATH"] = str(Path(compiler).parent) + os.pathsep + environment.get("PATH", "")
+    subprocess.run(command, check=True, env=environment)
     output.chmod(0o755)
     subprocess.run([str(output), "--help"], check=True)
     return output
