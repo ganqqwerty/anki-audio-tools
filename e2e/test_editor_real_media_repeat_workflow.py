@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from e2e.editor_audio_generation_helpers import _generate_high_bitrate_mp3
 from e2e.audio_corpus import expects_aac
+from e2e.editor_audio_generation_helpers import _generate_high_bitrate_mp3
 from e2e.editor_graph_helpers import (
     _click_graph_and_wait,
     _graph_state_js,
@@ -113,7 +113,6 @@ def test_real_media_repeat_keeps_audio_playing_after_repeated_full_file_loops(
         parent.close()
 
 
-@pytest.mark.skipif(expects_aac(), reason="This runner must decode AAC in the format matrix")
 def test_real_m4a_reports_browser_audio_error_in_local_webview(
     anki_mw,
     ffmpeg_config,
@@ -125,6 +124,9 @@ def test_real_m4a_reports_browser_audio_error_in_local_webview(
         require_browser_audio_ready=False,
     )
     try:
+        if expects_aac():
+            _wait_for_real_audio_ready(editor)
+            return
         failed = wait_for_js_condition(
             editor.web,
             _graph_state_js(),

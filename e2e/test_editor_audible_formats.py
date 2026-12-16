@@ -3,12 +3,24 @@
 from pathlib import Path
 
 import pytest
+from tests.media_oracles import db_ratio, rms
 
 from e2e.audible_audio_capture import (
-    AUDIBLE_MANIFEST, AUDIBLE_SOURCE_NAME, analyze_audible_capture, enable_audible_worklet,
-    finish_audible_capture, install_audible_capture,
+    AUDIBLE_MANIFEST,
+    AUDIBLE_SOURCE_NAME,
+    analyze_audible_capture,
+    enable_audible_worklet,
+    finish_audible_capture,
+    install_audible_capture,
 )
-from e2e.audio_corpus import CODECS, build_reference, digest, expects_aac, record_result, verify_media
+from e2e.audio_corpus import (
+    CODECS,
+    build_reference,
+    digest,
+    expects_aac,
+    record_result,
+    verify_media,
+)
 from e2e.audio_gestures import click_command, plot_gesture
 from e2e.conftest import import_runtime_addon_module
 from e2e.editor_graph_helpers import _click_graph_and_wait, _graph_state_js
@@ -16,10 +28,13 @@ from e2e.editor_note_helpers import _open_editor, _sound_filename
 from e2e.helpers import wait_for_condition, wait_for_js_condition
 from e2e.test_editor_convert_workflow import _wait_for_generated_audio
 from e2e.test_editor_real_media_repeat_workflow import (
-    _install_real_audio_probe, _open_real_media_editor, _real_audio_probe_js, _stop_real_audio_playback,
-    _wait_for_real_audio_ready, _wait_for_real_html_playback,
+    _install_real_audio_probe,
+    _open_real_media_editor,
+    _real_audio_probe_js,
+    _stop_real_audio_playback,
+    _wait_for_real_audio_ready,
+    _wait_for_real_html_playback,
 )
-from tests.media_oracles import db_ratio, rms
 
 pytestmark = [pytest.mark.shared_desktop, pytest.mark.trusted_input]
 
@@ -59,8 +74,10 @@ def test_audible_format_edit_and_reopen(anki_mw, ffmpeg_config, tmp_path, ext):
             timeout=10,
         )
         row["readiness"] = state["htmlAudioReadinessState"]
+        row["reason"] = state["htmlAudioReadinessReason"]
         if CODECS[ext] == "aac" and not expects_aac():
-            assert row["readiness"] == "failed" and state["htmlAudioReadinessReason"] == "audio_error", state
+            assert row["readiness"] == "failed"
+            assert state["htmlAudioReadinessReason"] == "audio_error", state
         else:
             assert row["readiness"] == "ready", state
             plot_gesture(editor, 0.4)

@@ -4,15 +4,23 @@ import pytest
 from PyQt6.QtTest import QTest
 
 from e2e.audible_audio_capture import (
-    AUDIBLE_FIXTURE_DIR, AUDIBLE_MANIFEST, AUDIBLE_SOURCE_NAME, analyze_audible_capture,
-    enable_audible_worklet, finish_audible_capture, install_audible_capture,
+    AUDIBLE_FIXTURE_DIR,
+    AUDIBLE_MANIFEST,
+    AUDIBLE_SOURCE_NAME,
+    analyze_audible_capture,
+    enable_audible_worklet,
+    finish_audible_capture,
+    install_audible_capture,
 )
 from e2e.audio_corpus import record_result
 from e2e.audio_gestures import click_command, plot_gesture
 from e2e.helpers import wait_for_js_condition
 from e2e.test_editor_real_media_repeat_workflow import (
-    _install_real_audio_probe, _open_real_media_editor, _real_audio_probe_js,
-    _stop_real_audio_playback, _wait_for_real_html_playback,
+    _install_real_audio_probe,
+    _open_real_media_editor,
+    _real_audio_probe_js,
+    _stop_real_audio_playback,
+    _wait_for_real_html_playback,
 )
 
 pytestmark = [pytest.mark.shared_desktop, pytest.mark.trusted_input]
@@ -34,7 +42,7 @@ def _segment(start, duration, tolerance):
     }
 
 
-@pytest.mark.parametrize("ext,paused", [("wav", False), ("mp3", False), ("wav", True)])
+@pytest.mark.parametrize(("ext", "paused"), [("wav", False), ("mp3", False), ("wav", True)])
 def test_audible_pointer_seek_and_reverse(anki_mw, ffmpeg_config, ext, paused):
     enable_audible_worklet(anki_mw)
     _, _, _, editor, parent, _ = _open_real_media_editor(
@@ -74,6 +82,32 @@ def test_audible_pointer_seek_and_reverse(anki_mw, ffmpeg_config, ext, paused):
             "segments": verdict["segments"], "passed": verdict["pass"],
         })
         assert verdict["pass"], verdict
+    finally:
+        _stop_real_audio_playback(editor)
+        editor.set_note(None)
+        parent.close()
+
+
+def test_audible_rapid_seeks_and_release_outside_plot(anki_mw, ffmpeg_config):
+    enable_audible_worklet(anki_mw)
+    _, _, _, editor, parent, _ = _open_real_media_editor(
+        anki_mw, ffmpeg_config, AUDIBLE_FIXTURE_DIR / AUDIBLE_SOURCE_NAME,
+    )
+    try:
+        _install_real_audio_probe(editor)
+        install_audible_capture(editor, max_duration_ms=4000)
+        plot_gesture(editor, 0.75)
+        plot_gesture(editor, 0.35)
+        outside = plot_gesture(editor, 0.4, -0.02)
+        click_command(editor, "aqe:play")
+        _wait_at(editor, 600, 900)
+        _stop_real_audio_playback(editor)
+        capture = finish_audible_capture(editor)
+        verdict = analyze_audible_capture(
+            capture, contract=[_segment(0, 600, 180)], manifest_path=AUDIBLE_MANIFEST,
+            source_file_name=AUDIBLE_SOURCE_NAME, options={"maxLeadingSilenceMs": 1400},
+        )
+        assert verdict["pass"], (outside, verdict)
     finally:
         _stop_real_audio_playback(editor)
         editor.set_note(None)

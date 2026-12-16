@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import subprocess
 import wave
 from pathlib import Path
@@ -67,7 +68,12 @@ def _managed_ffmpeg() -> Path:
             return path
         raise FileNotFoundError(f"AQE_E2E_FFMPEG does not exist: {path}")
     runtime_root = ROOT / "addon" / "anki_audio_quick_editor" / "user_files" / "runtime"
-    candidates = sorted(runtime_root.glob("*/macos-arm64/ffmpeg"))
+    target, binary = {
+        ("Darwin", "arm64"): ("macos-arm64", "ffmpeg"),
+        ("Darwin", "x86_64"): ("macos-x86_64", "ffmpeg"),
+        ("Windows", "amd64"): ("windows-x86_64", "ffmpeg.exe"),
+    }[platform.system(), platform.machine().lower()]
+    candidates = sorted(runtime_root.glob(f"*/{target}/{binary}"))
     if len(candidates) != 1:
         raise FileNotFoundError(
             f"expected one managed ffmpeg under {runtime_root}, found {candidates!r}"

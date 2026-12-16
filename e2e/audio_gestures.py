@@ -8,7 +8,12 @@ from aqt.qt import QPoint, Qt
 from PyQt6.QtTest import QTest
 
 from e2e.editor_note_helpers import _button_selector
-from e2e.helpers import run_js, trusted_pointer_to_selector, wait_for_js, wait_for_js_condition
+from e2e.helpers import (
+    run_js,
+    trusted_pointer_to_selector,
+    wait_for_js,
+    wait_for_js_condition,
+)
 
 
 def click_visible(editor, selector: str) -> None:
@@ -84,7 +89,8 @@ def plot_gesture(editor, start: float, end: float | None = None, *, shift: bool 
     down = next(i for i, event in enumerate(events) if event["type"] == "pointerdown")
     events = events[down:]
     assert all(e["trusted"] and e["id"] == events[0]["id"] for e in events), events
-    assert events[0]["shift"] == shift and events[-1]["buttons"] == 0, events
+    assert events[0]["shift"] == shift
+    assert events[-1]["buttons"] == 0, events
     if end is not None:
         assert any(e["type"] == "pointermove" and e["buttons"] == 1 for e in events), events
         assert abs(events[-1]["x"] - left - width * end) <= 2, events

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import locale
 import os
 import platform
 import subprocess
@@ -11,11 +12,12 @@ from importlib.metadata import version
 from pathlib import Path
 
 from PyQt6.QtCore import qVersion
+from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWebEngineCore import qWebEngineVersion
+from tests.media_oracles import decode_mono_f32, probe_audio, window_rms
 
 from e2e.audible_audio_capture import AUDIBLE_FIXTURE_DIR, AUDIBLE_SOURCE_NAME, ROOT
 from e2e.conftest import import_runtime_addon_module
-from tests.media_oracles import decode_mono_f32, probe_audio, window_rms
 
 CODECS = {
     "wav": "pcm_s16le", "mp3": "mp3", "ogg": "vorbis", "oga": "vorbis",
@@ -51,7 +53,8 @@ def verify_media(path: Path, ffmpeg: Path, codec: str):
     """Reject wrong encoding and silent sections even if duration is plausible."""
     ffprobe = import_runtime_addon_module(".audio_processor").find_ffprobe(ffmpeg)
     info = probe_audio(ffprobe, path)
-    assert info.codec == codec and info.channels in (1, 2), info
+    assert info.codec == codec
+    assert info.channels in (1, 2), info
     samples = decode_mono_f32(ffmpeg, path)
     assert abs(len(samples) / 48000 - 10) < 0.15, info
     for start in (0.25, 4, 6, 9):
@@ -70,9 +73,12 @@ def record_result(name: str, data: dict) -> None:
     """Write per-test files to keep parallel shards independent."""
     root = ROOT / "e2e-artifacts" / "audio"
     root.mkdir(parents=True, exist_ok=True)
+    screen = QGuiApplication.primaryScreen()
     row = {
+        "locale": locale.getlocale(), "pixelRatio": screen.devicePixelRatio(), "refreshHz": screen.refreshRate(),
+        "aacExpected": expects_aac(), "run": os.environ.get("GITHUB_RUN_ID", "local"),
         "system": platform.system(), "arch": platform.machine(), "anki": version("aqt"),
-        "qt": qVersion(), "webengine": qWebEngineVersion(), "seed": os.environ.get("DEV_E2E_RANDOM_SEED"),
+        "qt": qVersion(), "webengine": qWebEngineVersion(), "seed": os.environ.get("DEV_E2E_RANDOM_SEED", "fixed"),
         "runtimeLock": digest(ROOT / "runtime_release.lock.json"), **data,
     }
     (root / f"{name}.json").write_text(json.dumps(row, indent=2), encoding="utf-8")

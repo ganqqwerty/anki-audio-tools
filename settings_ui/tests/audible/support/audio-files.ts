@@ -77,7 +77,9 @@ async function managedFfmpegPath(): Promise<string | null> {
   try {
     for (const entry of await readdir(runtimeRoot, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
-      const path = join(runtimeRoot, entry.name, "macos-arm64", "ffmpeg");
+      const windows = process.platform === "win32";
+      const target = windows ? "windows-x86_64" : process.arch === "arm64" ? "macos-arm64" : "macos-x86_64";
+      const path = join(runtimeRoot, entry.name, target, windows ? "ffmpeg.exe" : "ffmpeg");
       try {
         await access(path);
         return path;
