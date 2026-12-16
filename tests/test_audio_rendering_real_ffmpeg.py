@@ -26,9 +26,9 @@ INPUT_FORMAT_FIXTURES = (
     ("m4a", ("-c:a", "aac", "-f", "mp4")),
     ("oga", ("-ac", "2", "-c:a", "vorbis", "-strict", "-2", "-f", "ogg")),
     ("ogg", ("-ac", "2", "-c:a", "vorbis", "-strict", "-2", "-f", "ogg")),
-    ("opus", ("-ar", "48000", "-c:a", "opus", "-strict", "-2", "-f", "opus")),
+    ("opus", ("-ar", "48000", "-c:a", "libopus", "-f", "opus")),
     ("wav", ("-c:a", "pcm_s16le")),
-    ("webm", ("-ar", "48000", "-c:a", "opus", "-strict", "-2", "-f", "webm")),
+    ("webm", ("-ar", "48000", "-c:a", "libopus", "-f", "webm")),
 )
 
 

@@ -14,6 +14,7 @@ from e2e.audible_audio_capture import (
     finish_audible_capture,
     install_audible_capture,
 )
+from e2e.audio_corpus import expects_aac
 from e2e.editor_graph_helpers import _drag_cursor_to_ratio, _graph_state_js
 from e2e.editor_note_helpers import ADDON_NUMERIC_ID, _button_selector, _sound_filename
 from e2e.editor_region_loop_helpers import _normal_drag, _set_repeat, _shift_drag_region
@@ -195,6 +196,7 @@ def test_audible_selected_repeat_has_bounded_passes_gap_and_terminal_silence(
         parent.close()
 
 
+@pytest.mark.skipif(expects_aac(), reason="This runner must decode AAC in the format matrix")
 def test_audible_unsupported_m4a_recovery_converts_plays_and_preserves_history(
     anki_mw,
     ffmpeg_config,
