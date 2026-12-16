@@ -68,6 +68,8 @@ jobs:
           e2e/test_editor_undo_redo_workflow.py
           e2e/test_processing_format_regressions.py
           e2e/test_browser_batch_operations_workflow.py
+          e2e/test_browser_inline_editor.py
+          e2e/test_browser_inline_playback.py
           e2e/test_reviewer_audio_editor_workflow_answer_actions.py
       - name: Verify platform and completeness
         run: python scripts/check_audio_results.py

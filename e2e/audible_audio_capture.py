@@ -26,9 +26,11 @@ def enable_audible_worklet(anki_mw) -> None:
     anki_mw.addonManager.setWebExports("1000000002", r"test_support/.*\.js")
 
 
-def install_audible_capture(editor, *, ord_: int = 0, max_duration_ms: int = 1500) -> None:
+def install_audible_capture(
+    editor, *, ord_: int = 0, max_duration_ms: int = 1500, retain_old_sources: bool = False,
+) -> None:
     """Attach a bounded AudioWorklet capture before a trusted playback gesture."""
-    run_js(editor.web, _install_script(ord_, max_duration_ms))
+    run_js(editor.web, _install_script(ord_, max_duration_ms, retain_old_sources))
     wait_for_js_condition(
         editor.web,
         "window.__aqeAudibleCapture?.status() || null",
@@ -136,7 +138,7 @@ def save_audio_failure(capture: dict[str, Any], verdict: dict[str, Any]) -> None
     stem.with_suffix(".f32le").write_bytes(array.array("f", samples).tobytes())
 
 
-def _install_script(ord_: int, max_duration_ms: int) -> str:
+def _install_script(ord_: int, max_duration_ms: int, retain_old_sources: bool) -> str:
     return f"""
     (() => {{
       const audio = document.querySelector('[data-testid="aqe-audio-clock-{ord_}"]');
@@ -227,7 +229,10 @@ def _install_script(ord_: int, max_duration_ms: int) -> str:
           const attach = () => {{
             const current = document.querySelector('[data-testid="aqe-audio-clock-{ord_}"]');
             if (!current || current === controller.audio || controller.finished) return;
-            try {{ controller.source?.disconnect(); }} catch (_error) {{}}
+            // During card switches keep the old clock audible until the app stops it.
+            if (!{json.dumps(retain_old_sources)}) {{
+              try {{ controller.source?.disconnect(); }} catch (_error) {{}}
+            }}
             const source = context.createMediaElementSource(current);
             source.connect(node);
             source.connect(context.destination);
