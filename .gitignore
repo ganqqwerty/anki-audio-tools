@@ -56,3 +56,5 @@ node_modules
 docs/graphs/*.dot
 docs/architecture/.structurizr/
 docs/architecture/workspace.json
+
+/e2e-artifacts/audio/

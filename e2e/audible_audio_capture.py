@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import array
 import json
+import os
+import hashlib
 import subprocess
 import tempfile
 from pathlib import Path
@@ -13,7 +15,7 @@ from e2e.helpers import run_js, wait_for_js_condition
 
 ROOT = Path(__file__).resolve().parents[1]
 ANALYZER = ROOT / "settings_ui" / "tests" / "audible" / "analyze-capture.ts"
-VITE_NODE = ROOT / "settings_ui" / "node_modules" / ".bin" / "vite-node"
+VITE_NODE = ROOT / "settings_ui" / "node_modules" / "vite-node" / "vite-node.mjs"
 AUDIBLE_FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures" / "audio"
 AUDIBLE_SOURCE_NAME = "addressable-timecode.wav"
 AUDIBLE_MANIFEST = AUDIBLE_FIXTURE_DIR / "addressable-timecode.manifest.json"
@@ -56,6 +58,9 @@ def finish_audible_capture(editor) -> dict[str, Any]:
         lambda value: value is not None and value.get("finished") is True,
         timeout=8.0,
     )
+    if result["error"] or result["droppedFrames"] or result["missingInputFrames"]:
+        save_audio_failure(result, {"failure": "incomplete audio capture"})
+        raise AssertionError({k: v for k, v in result.items() if k != "samples"})
     if not result["samples"]:
         raise AssertionError(f"audible capture returned no PCM: {result!r}")
     return result
@@ -90,13 +95,32 @@ def analyze_audible_capture(
             encoding="utf-8",
         )
         completed = subprocess.run(
-            [str(VITE_NODE), str(ANALYZER), str(request_path)],
+            ["node", str(VITE_NODE), str(ANALYZER), str(request_path)],
             cwd=ROOT / "settings_ui",
             check=True,
             capture_output=True,
             text=True,
         )
-    return json.loads(completed.stdout)
+    verdict = json.loads(completed.stdout)
+    if not verdict["pass"]:
+        save_audio_failure(capture, verdict)
+    return verdict
+
+
+def save_audio_failure(capture: dict[str, Any], verdict: dict[str, Any]) -> None:
+    """Retain only bounded synthetic signals from the audio tests."""
+    target = ROOT / "e2e-artifacts" / "audio"
+    target.mkdir(parents=True, exist_ok=True)
+    test = os.environ.get("PYTEST_CURRENT_TEST", "audio")
+    stem = target / hashlib.sha256(test.encode()).hexdigest()[:16]
+    evidence = {
+        "test": test, "seed": os.environ.get("DEV_E2E_RANDOM_SEED"),
+        "capture": {k: v for k, v in capture.items() if k != "samples"},
+        "verdict": verdict,
+    }
+    stem.with_suffix(".json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
+    samples = capture["samples"][:capture["sampleRate"] * 10]
+    stem.with_suffix(".f32le").write_bytes(array.array("f", samples).tobytes())
 
 
 def _install_script(ord_: int, max_duration_ms: int) -> str:
@@ -107,10 +131,13 @@ def _install_script(ord_: int, max_duration_ms: int) -> str:
       const controller = {{
         chunks: [], context: null, error: null, finished: false, maxFrames: 0,
         audio: null, node: null, observer: null, ready: false, sampleRate: 0,
-        source: null, totalFrames: 0,
+        source: null, totalFrames: 0, firstFrame: null, backend: null,
+        droppedFrames: 0, missingInputFrames: 0, nextFrame: null, gaps: [],
         status() {{ return {{
           error: this.error, finished: this.finished, ready: this.ready,
           maxFrames: this.maxFrames, sampleRate: this.sampleRate, totalFrames: this.totalFrames,
+          backend: this.backend, firstFrame: this.firstFrame, droppedFrames: this.droppedFrames,
+          missingInputFrames: this.missingInputFrames, gaps: this.gaps,
           contextState: this.context?.state || 'unavailable',
         }}; }},
         finish() {{
@@ -126,7 +153,7 @@ def _install_script(ord_: int, max_duration_ms: int) -> str:
           }}
           const samples = new Array(this.totalFrames);
           let offset = 0;
-          for (const chunk of this.chunks) {{ samples.splice(offset, chunk.length, ...chunk); offset += chunk.length; }}
+          for (const chunk of this.chunks) {{ for (const sample of chunk) samples[offset++] = sample; }}
           return {{ ...this.status(), finished: true, samples }};
         }},
       }};
@@ -135,6 +162,8 @@ def _install_script(ord_: int, max_duration_ms: int) -> str:
         try {{
           const context = new AudioContext({{ latencyHint: 'interactive' }});
           controller.context = context;
+          const wasRunning = context.state === "running";
+          if (wasRunning) await context.suspend();
           controller.sampleRate = context.sampleRate;
           controller.maxFrames = Math.floor(context.sampleRate * {max_duration_ms} / 1000);
           let workletReady = false;
@@ -146,11 +175,19 @@ def _install_script(ord_: int, max_duration_ms: int) -> str:
           }} catch (_workletError) {{
             workletReady = false;
           }}
-          const accept = (input) => {{
+          controller.backend = workletReady ? "worklet" : "scriptProcessor";
+          const accept = (input, frame, channels) => {{
             if (controller.finished) return;
             const remaining = controller.maxFrames - controller.totalFrames;
             if (remaining <= 0) return;
+            controller.firstFrame ??= frame;
+            if (controller.nextFrame !== null && frame !== controller.nextFrame) {{
+              controller.gaps.push([controller.nextFrame, frame]);
+              controller.droppedFrames += Math.abs(frame - controller.nextFrame);
+            }}
+            controller.nextFrame = frame + input.length;
             const values = Array.from(input.slice(0, remaining));
+            if (!channels) controller.missingInputFrames += values.length;
             controller.chunks.push(values); controller.totalFrames += values.length;
           }};
           const node = workletReady
@@ -173,7 +210,7 @@ def _install_script(ord_: int, max_duration_ms: int) -> str:
           controller.observer = new MutationObserver(attach);
           controller.observer.observe(document.body, {{ childList: true, subtree: true }});
           if (workletReady) {{
-            node.port.onmessage = (event) => accept(new Float32Array(event.data));
+            node.port.onmessage = ({{ data }}) => accept(data.mono, data.frame, data.channels);
           }} else {{
             node.onaudioprocess = (event) => {{
               const buffer = event.inputBuffer;
@@ -182,12 +219,13 @@ def _install_script(ord_: int, max_duration_ms: int) -> str:
                 const values = buffer.getChannelData(channel);
                 for (let i = 0; i < values.length; i += 1) mono[i] += values[i] / buffer.numberOfChannels;
               }}
-              accept(mono);
+              accept(mono, Math.round(event.playbackTime * context.sampleRate), buffer.numberOfChannels);
             }};
           }}
           document.addEventListener('click', () => {{
             void context.resume();
           }}, {{ capture: true, once: true }});
+          if (wasRunning) await context.resume();
           controller.ready = true;
         }} catch (error) {{ controller.error = String(error?.stack || error); }}
       }})();

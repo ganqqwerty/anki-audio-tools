@@ -31,20 +31,21 @@ export function segmentSourcePositionTrace(
   );
   for (let index = 0; index < segments.length; index += 1) {
     const segment = segments[index];
-    if (!segment || segment.durationMs > options.transitionMaxMs) continue;
+    if (!segment) continue;
     const previous = segments[index - 1];
     const next = segments[index + 1];
-    const touchesContent = previous?.kind === "content" || next?.kind === "content";
-    if (segment.kind === "unknown" && touchesContent) segment.kind = "transition";
-    const contentNeighbor = previous?.kind === "content" ? previous : next;
-    const touchesSilence = previous?.kind === "silence" || next?.kind === "silence";
-    const bridgesContent = previous?.kind === "content" && next?.kind === "content";
-    const touchesTransition = previous?.kind === "transition" || next?.kind === "transition";
-    if (
-      segment.kind === "content" &&
-      (touchesSilence || bridgesContent || touchesTransition) &&
-      contentNeighbor?.kind === "content"
-    ) {
+    if (segment.kind === "unknown" && segment.durationMs <= options.transitionMaxMs &&
+        (previous?.kind === "content" || next?.kind === "content")) {
+      segment.kind = "transition";
+    }
+    if (segment.kind !== "content" || segment.overlap || segment.meanConfidence >= 0.5) continue;
+    // A correlation window straddling an onset can match a nearby position weakly.
+    const neighbor = next?.kind === "unknown" || next?.kind === "transition" ? segments[index + 2] : next;
+    const nearOnset = neighbor?.kind === "content" && neighbor.source === segment.source &&
+      neighbor.meanConfidence >= 0.8 && neighbor.captureStartMs - segment.captureStartMs <= options.analysisWindowMs &&
+      Math.abs((neighbor.sourceStartMs ?? Infinity) - (segment.sourceStartMs ?? Infinity)) <= options.analysisWindowMs;
+    if (nearOnset || (segment.durationMs <= options.transitionMaxMs &&
+        (previous?.kind === "content" || next?.kind === "content"))) {
       segment.kind = "transition";
     }
   }

@@ -1,15 +1,12 @@
 class AqeAudibleProbe extends AudioWorkletProcessor {
-  process(inputs) {
+  process(inputs, outputs) {
     const channels = inputs[0] || [];
-    const frames = channels[0]?.length || 0;
-    if (!frames) return true;
+    const frames = outputs[0][0].length;
     const mono = new Float32Array(frames);
-    for (let index = 0; index < frames; index += 1) {
-      let sum = 0;
-      for (const channel of channels) sum += channel[index] || 0;
-      mono[index] = channels.length ? sum / channels.length : 0;
+    for (const channel of channels) {
+      for (let i = 0; i < frames; i++) mono[i] += channel[i] / channels.length;
     }
-    this.port.postMessage(mono, [mono.buffer]);
+    this.port.postMessage({ frame: currentFrame, channels: channels.length, mono }, [mono.buffer]);
     return true;
   }
 }
