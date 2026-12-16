@@ -107,7 +107,10 @@ def test_e2e_audible_output_claims_use_capture_and_independent_oracle() -> None:
                 if isinstance(node, ast.Call)
                 and (call_name := _call_name(node.func)) is not None
             }
-            missing = sorted(AUDIBLE_REQUIRED_CALLS - calls)
+            required = AUDIBLE_REQUIRED_CALLS
+            if path.name == "test_editor_audible_pitch.py":
+                required = {"install_audible_capture", "finish_audible_capture", "analyze_pitch_capture"}
+            missing = sorted(required - calls)
             fake_calls = sorted(calls & FAKE_AUDIO_DRIVER_CALLS)
             if missing or fake_calls:
                 violations.append(

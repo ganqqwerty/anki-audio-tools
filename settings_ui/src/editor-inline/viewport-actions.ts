@@ -31,13 +31,14 @@ export function applyVisualizerTimeViewport(visualizer: VisualizerElement, viewp
 }
 
 export function redrawVisualizerForCurrentViewport(visualizer: VisualizerElement): void {
-  if (readFieldState(fieldOrd(visualizer)).graph.hasTrack) {
+  const state = readFieldState(fieldOrd(visualizer));
+  if (state.graph.hasTrack) {
     renderProsodyTracks(visualizer);
   }
   renderCurrentSelectionFromState(visualizer);
   renderCursor(
     visualizer,
-    readVisualizerCursorMs(visualizer),
+    state.playback.state === "playing" ? state.cursor.progressMs ?? state.cursor.ms : readVisualizerCursorMs(visualizer),
     readVisualizerDurationMs(visualizer),
   );
   visualizer.dispatchEvent(new CustomEvent("aqe-viewport-rendered", { bubbles: false }));
