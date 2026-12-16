@@ -408,3 +408,13 @@ def test_stale_field_addressed_analysis_request_is_ignored(tmp_path: Path, monke
     evals = [call.args[0] for call in editor.web.eval.call_args_list]
     assert any("window.__aqeSetBusy && window.__aqeSetBusy(0, false" in call for call in evals)
     assert any("window.__aqeSetVisualizerStatus && window.__aqeSetVisualizerStatus(0" in call for call in evals)
+
+
+def test_pending_graph_request_after_editor_close_does_not_touch_webview() -> None:
+    from anki_audio_quick_editor.editor_analysis import analyze_requested_field_async
+
+    deps = MagicMock()
+    deps.resolve_requested_field_media.return_value = None
+    analyze_requested_field_async(SimpleNamespace(web=None), {"ord": 0, "sourceFilename": "closed.wav"}, deps)
+    deps.resolve_requested_field_media.assert_not_called()
+    deps.finish_ignored_field_analysis.assert_not_called()

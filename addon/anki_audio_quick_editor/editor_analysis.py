@@ -83,6 +83,8 @@ def analyze_field_from_frontend(editor: Any, deps: AnalysisDeps) -> None:
 
 def analyze_requested_field_async(editor: Any, request: Any, deps: AnalysisDeps) -> None:
     """Analyze a specific frontend-requested field if it still matches the request."""
+    if getattr(editor, "web", None) is None:
+        return
     parsed = parse_graph_analysis_request(request)
     if parsed is None:
         return
