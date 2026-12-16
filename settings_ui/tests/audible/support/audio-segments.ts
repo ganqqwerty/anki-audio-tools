@@ -38,7 +38,18 @@ export function segmentSourcePositionTrace(
         (previous?.kind === "content" || next?.kind === "content")) {
       segment.kind = "transition";
     }
-    if (segment.kind !== "content" || segment.overlap || segment.meanConfidence >= 0.5) continue;
+    if (segment.kind !== "content" || segment.overlap) continue;
+    const atLoopJoin = previous?.kind === "content" && next?.kind === "content" &&
+      previous.source === segment.source && next.source === segment.source &&
+      previous.meanConfidence >= 0.8 && next.meanConfidence >= 0.8 &&
+      segment.durationMs <= options.traceIntervalMs && segment.meanConfidence < 0.8 &&
+      Math.abs((previous.sourceEndMs ?? 0) - (segment.sourceStartMs ?? Infinity)) <= 2 * options.analysisWindowMs &&
+      (next.sourceStartMs ?? Infinity) < (previous.sourceEndMs ?? 0);
+    if (atLoopJoin) {
+      segment.kind = "transition";
+      continue;
+    }
+    if (segment.meanConfidence >= 0.5) continue;
     // A correlation window straddling an onset can match a nearby position weakly.
     const neighbor = next?.kind === "unknown" || next?.kind === "transition" ? segments[index + 2] : next;
     const nearOnset = neighbor?.kind === "content" && neighbor.source === segment.source &&

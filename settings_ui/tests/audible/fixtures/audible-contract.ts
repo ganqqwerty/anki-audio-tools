@@ -72,6 +72,7 @@ export function evaluateAudibleContract(
     );
     const actual = analysis.segments[actualIndex];
     if (expectation.kind === "silence") {
+      if (expectation.minMs === 0 && actual?.kind !== "silence") return;
       compareSilence(expectation, actual, expectationIndex, actualIndex, failures);
     } else {
       compareContent(

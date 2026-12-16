@@ -72,6 +72,16 @@ describe("acoustic playback oracle", { timeout: 15_000 }, () => {
     });
   });
 
+  it("allows a zero-length gap only when the next pass starts correctly", () => {
+    const pass = slice(reference, 4000, 4500);
+    const analysis = analyzeAudioCapture({ capture: pcm(concatenate(pass, pass)), references: [reference] });
+    const segment = { kind: "segment" as const, source: SOURCE, startMs: 4000, endMs: 4500 };
+    const gap = { kind: "silence" as const, minMs: 0, maxMs: 90 };
+    expect(evaluateAudibleContract(analysis, [segment, gap, segment]).pass).toBe(true);
+    expect(evaluateAudibleContract(analysis, [segment, { ...gap, minMs: 50 }, segment]).pass).toBe(false);
+    expect(evaluateAudibleContract(analysis, [segment, gap, { ...segment, startMs: 3900 }]).pass).toBe(false);
+  });
+
   it("distinguishes an expected silent dropout from unknown energetic audio", () => {
     const capture = concatenate(
       slice(reference, 1_000, 1_300),

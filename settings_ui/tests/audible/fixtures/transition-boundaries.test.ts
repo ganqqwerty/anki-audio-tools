@@ -21,3 +21,17 @@ it("separates an ambiguous onset from a genuine 10 ms burst", () => {
   expect(segments(38, 0.95)).toEqual(["silence", "content", "transition", "content"]);
   expect(segments(7000, 0.36)).toEqual(["silence", "content", "transition", "content"]);
 });
+
+it("keeps an unrelated position or a confident burst at a loop boundary", () => {
+  const middle = (position: number, confidence: number) => {
+    const samples = trace(0, 1).map((sample, index) => ({
+      ...sample, classification: "content" as const,
+      sourceTimeMs: index === 9 ? position : index < 9 ? 4400 + index * 10 : 4000 + (index - 10) * 10,
+      confidence: index === 9 ? confidence : 0.99,
+    }));
+    return segmentSourcePositionTrace(samples, 180, resolveOptions({}))[1]?.kind;
+  };
+  expect(middle(4440, 0.6)).toBe("transition");
+  expect(middle(4440, 0.95)).toBe("content");
+  expect(middle(7000, 0.6)).toBe("content");
+});
