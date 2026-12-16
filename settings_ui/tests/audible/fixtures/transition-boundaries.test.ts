@@ -26,12 +26,27 @@ it("keeps an unrelated position or a confident burst at a loop boundary", () => 
   const middle = (position: number, confidence: number) => {
     const samples = trace(0, 1).map((sample, index) => ({
       ...sample, classification: "content" as const,
-      sourceTimeMs: index === 9 ? position : index < 9 ? 4400 + index * 10 : 4000 + (index - 10) * 10,
+      sourceTimeMs: index === 9 ? position : index < 9 ? 4420 + index * 10 : 4019 + (index - 10) * 10,
       confidence: index === 9 ? confidence : 0.99,
     }));
     return segmentSourcePositionTrace(samples, 180, resolveOptions({}))[1]?.kind;
   };
   expect(middle(4440, 0.6)).toBe("transition");
+  // Observed center positions at the join were 3984 and 4019 ms, 10 ms apart.
+  expect(middle(3984, 0.52)).toBe("transition");
+  expect(middle(3984, 0.95)).toBe("content");
   expect(middle(4440, 0.95)).toBe("content");
   expect(middle(7000, 0.6)).toBe("content");
+});
+
+it("requires overlap evidence in the same window instead of accumulating unrelated edges", () => {
+  const detects = (positions: number[]) => {
+    const samples = trace(0, 1).map((sample, i) => ({
+      ...sample, classification: "content" as const, sourceTimeMs: 4000 + i * 10,
+      overlap: positions.includes(i),
+    }));
+    return segmentSourcePositionTrace(samples, 180, resolveOptions({}))[0]?.overlap;
+  };
+  expect(detects([0, 1, 17])).toBe(false);
+  expect(detects([6, 7, 9])).toBe(true);
 });

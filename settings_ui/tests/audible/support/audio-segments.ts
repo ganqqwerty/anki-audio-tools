@@ -27,7 +27,7 @@ export function segmentSourcePositionTrace(
   }
   accumulators.push({ endIndex: trace.length, startIndex });
   const segments = accumulators.map(({ startIndex: start, endIndex: end }) =>
-    materializeSegment(trace, start, end, durationMs, options.traceIntervalMs),
+    materializeSegment(trace, start, end, durationMs, options),
   );
   for (let index = 0; index < segments.length; index += 1) {
     const segment = segments[index];
@@ -43,7 +43,8 @@ export function segmentSourcePositionTrace(
       previous.source === segment.source && next.source === segment.source &&
       previous.meanConfidence >= 0.8 && next.meanConfidence >= 0.8 &&
       segment.durationMs <= options.traceIntervalMs && segment.meanConfidence < 0.8 &&
-      Math.abs((previous.sourceEndMs ?? 0) - (segment.sourceStartMs ?? Infinity)) <= 2 * options.analysisWindowMs &&
+      (Math.abs((previous.sourceEndMs ?? 0) - (segment.sourceStartMs ?? Infinity)) <= 2 * options.analysisWindowMs ||
+       Math.abs((next.sourceStartMs ?? Infinity) - (segment.sourceEndMs ?? 0)) <= options.analysisWindowMs) &&
       (next.sourceStartMs ?? Infinity) < (previous.sourceEndMs ?? 0);
     if (atLoopJoin) {
       segment.kind = "transition";
@@ -127,9 +128,17 @@ function materializeSegment(
   startIndex: number,
   endIndex: number,
   durationMs: number,
-  intervalMs: number,
+  options: ResolvedOracleOptions,
 ): AudioSegment {
+  const intervalMs = options.traceIntervalMs;
   const samples = trace.slice(startIndex, endIndex);
+  // A clean cut can produce a secondary match at either edge of a pass.
+  // Require three detections within one analysis window, never across distant cuts.
+  const overlaps = samples.filter(sample => sample.overlap);
+  const overlap = overlaps.some((sample, i) => {
+    const third = overlaps[i + 2];
+    return third && third.captureTimeMs - sample.captureTimeMs < options.analysisWindowMs;
+  });
   const first = samples[0];
   const last = samples.at(-1);
   if (!first || !last) throw new Error("Cannot materialize an empty audio segment.");
@@ -148,7 +157,7 @@ function materializeSegment(
     meanConfidence: mean(samples.map((sample) => sample.confidence)),
     meanRms: mean(samples.map((sample) => sample.rms)),
     meanSecondaryConfidence: mean(samples.map((sample) => sample.secondaryConfidence)),
-    overlap: samples.filter((sample) => sample.overlap).length >= 3,
+    overlap,
     source: first.source,
     sourceEndMs: sourceOffset === null ? null : sourceOffset + captureEndMs,
     sourceStartMs: sourceOffset === null ? null : sourceOffset + captureStartMs,

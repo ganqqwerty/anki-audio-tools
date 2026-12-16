@@ -179,6 +179,10 @@ describe("acoustic playback oracle", { timeout: 15_000 }, () => {
     }
     const overlap = analyzeAudioCapture({ capture: pcm(mixed), references: [reference] });
     expect(overlap.metrics.overlapFrameCount).toBeGreaterThan(0);
+    const mixedVerdict = evaluateAudibleContract(overlap, [
+      { kind: "segment", source: SOURCE, startMs: 3000, endMs: 3600 },
+    ]);
+    expect(mixedVerdict.pass).toBe(false);
     expect(overlap.trace.some((sample) => sample.secondaryConfidence > 0.7)).toBe(true);
 
     const clipped = scaledSlice(reference, 4_000, 4_300, 5, true);

@@ -31,6 +31,7 @@ jobs:
     runs-on: [self-hosted, "${{ matrix.os }}", "${{ matrix.arch }}", anki-25.09, audio-desktop]
     timeout-minutes: 45
     env:
+      DEV_IDLE_TIMEOUT_SECS: "900"
       PYTEST_ADDOPTS: --randomly-seed=241216
       DEV_E2E_RANDOM_SEED: "241216"
       AQE_AUDIO_TARGET: ${{ matrix.target }}
