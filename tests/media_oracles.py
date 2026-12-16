@@ -12,6 +12,7 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class AudioProbe:
+    container: str
     codec: str
     channels: int
     sample_rate: int
@@ -27,7 +28,7 @@ def probe_audio(ffprobe: Path, media_path: Path) -> AudioProbe:
             "-select_streams",
             "a:0",
             "-show_entries",
-            "stream=codec_name,channels,sample_rate:format=duration",
+            "stream=codec_name,channels,sample_rate:format=duration,format_name",
             "-of",
             "json",
             str(media_path),
@@ -41,6 +42,7 @@ def probe_audio(ffprobe: Path, media_path: Path) -> AudioProbe:
     payload = json.loads(result.stdout)
     stream = payload["streams"][0]
     return AudioProbe(
+        container=str(payload["format"]["format_name"]),
         codec=str(stream["codec_name"]),
         channels=int(stream["channels"]),
         sample_rate=int(stream["sample_rate"]),

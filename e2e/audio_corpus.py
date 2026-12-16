@@ -8,6 +8,7 @@ import locale
 import os
 import platform
 import subprocess
+from functools import cache
 from importlib.metadata import version
 from pathlib import Path
 
@@ -49,12 +50,26 @@ def build_reference(directory: Path, ffmpeg: Path, extension: str) -> Path:
     return path
 
 
-def verify_media(path: Path, ffmpeg: Path, codec: str):
+@cache
+def _tool_version(binary: Path) -> str:
+    result = subprocess.run([str(binary), "-version"], check=True, capture_output=True, timeout=10)
+    return result.stdout.decode("utf-8", errors="replace").splitlines()[0]
+
+
+def verify_media(path: Path, ffmpeg: Path, codec: str, *, report: dict | None = None):
     """Reject wrong encoding and silent sections even if duration is plausible."""
     ffprobe = import_runtime_addon_module(".audio_processor").find_ffprobe(ffmpeg)
     info = probe_audio(ffprobe, path)
     assert info.codec == codec
     assert info.channels in (1, 2), info
+    if report is not None:
+        extension = report["extension"]
+        expected = {"oga": "ogg", "opus": "ogg"}.get(extension, extension)
+        assert expected in info.container.split(","), info
+        assert info.channels == (2 if extension == "oga" else 1), info
+        assert info.sample_rate == 48000, info
+        report.update(container=info.container, channels=info.channels, inputRate=info.sample_rate,
+                      ffmpeg=_tool_version(ffmpeg), ffprobe=_tool_version(ffprobe))
     samples = decode_mono_f32(ffmpeg, path)
     assert abs(len(samples) / 48000 - 10) < 0.15, info
     for start in (0.25, 4, 6, 9):

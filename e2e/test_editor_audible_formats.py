@@ -60,8 +60,8 @@ def test_audible_format_edit_and_reopen(anki_mw, ffmpeg_config, tmp_path, ext):
     enable_audible_worklet(anki_mw)
     ffmpeg = Path(ffmpeg_config.ffmpeg_path)
     reference = build_reference(tmp_path, ffmpeg, ext)
-    before = verify_media(reference, ffmpeg, CODECS[ext])
     row = {"extension": ext, "codec": CODECS[ext], "hash": digest(reference), "passed": False}
+    before = verify_media(reference, ffmpeg, CODECS[ext], report=row)
     media, source, note, editor, parent, graph = _open_real_media_editor(
         anki_mw, ffmpeg_config, reference, config_overrides={"output_format": "mp3", "volume_step_db": 15},
         require_browser_audio_ready=False,

@@ -112,3 +112,43 @@ def test_audible_rapid_seeks_and_release_outside_plot(anki_mw, ffmpeg_config):
         _stop_real_audio_playback(editor)
         editor.set_note(None)
         parent.close()
+
+
+def test_audible_pause_and_resume_preserve_source_continuity(anki_mw, ffmpeg_config):
+    """Compare both sides of the pause in decoded source time."""
+    enable_audible_worklet(anki_mw)
+    _, _, _, editor, parent, _ = _open_real_media_editor(
+        anki_mw, ffmpeg_config, AUDIBLE_FIXTURE_DIR / AUDIBLE_SOURCE_NAME,
+    )
+    try:
+        _install_real_audio_probe(editor)
+        install_audible_capture(editor, max_duration_ms=4000)
+        click_command(editor, "aqe:play")
+        _wait_at(editor, 650, 900)
+        paused = click_command(editor, "aqe:play")
+        wait_for_js_condition(editor.web, _real_audio_probe_js(), lambda s: s and s["paused"], timeout=3)
+        QTest.qWait(400)
+        resumed = click_command(editor, "aqe:play")
+        position = round(paused["sourceMs"])
+        _wait_at(editor, position + 600, position + 900)
+        _stop_real_audio_playback(editor)
+        capture = finish_audible_capture(editor)
+        assert capture["totalFrames"] < capture["maxFrames"]
+        verdict = analyze_audible_capture(
+            capture, contract=[
+                _segment(0, position, 100),
+                {"kind": "silence", "minMs": 300, "maxMs": 800},
+                _segment(position, 600, 150),
+            ], manifest_path=AUDIBLE_MANIFEST, source_file_name=AUDIBLE_SOURCE_NAME,
+            options={"maxLeadingSilenceMs": 350, "maxTransitionMs": 40},
+        )
+        assert verdict["pass"], verdict
+        before, after = [s for s in verdict["segments"] if s["kind"] == "content"]
+        jump = after["sourceStartMs"] - before["sourceEndMs"]
+        record_result("resume", {"paused": paused, "resumed": resumed, "jumpMs": jump,
+                                 "passed": abs(jump) <= 70, "segments": verdict["segments"]})
+        assert abs(jump) <= 70, (jump, before, after)
+    finally:
+        _stop_real_audio_playback(editor)
+        editor.set_note(None)
+        parent.close()

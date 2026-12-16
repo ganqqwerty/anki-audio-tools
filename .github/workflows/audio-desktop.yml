@@ -1,0 +1,79 @@
+name: Anki desktop audio
+on:
+  workflow_dispatch:
+    inputs:
+      soak:
+        description: Run 100 passes per repeat mode
+        type: boolean
+        default: false
+  schedule:
+    - cron: "15 2 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  audio:
+    if: github.ref_name == github.event.repository.default_branch
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macos-arm64
+            os: macOS
+            arch: ARM64
+          - target: macos-x86_64
+            os: macOS
+            arch: X64
+          - target: windows-x86_64
+            os: Windows
+            arch: X64
+    runs-on: [self-hosted, "${{ matrix.os }}", "${{ matrix.arch }}", anki-25.09, audio-desktop]
+    timeout-minutes: 45
+    env:
+      PYTEST_ADDOPTS: --randomly-seed=241216
+      DEV_E2E_RANDOM_SEED: "241216"
+      AQE_AUDIO_TARGET: ${{ matrix.target }}
+      AQE_AUDIO_SOAK: ${{ (github.event_name == 'schedule' || inputs.soak) && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install UI tools
+        working-directory: settings_ui
+        run: npm ci --legacy-peer-deps
+      - name: Install the locked runtime
+        run: python scripts/dev.py runtime-install
+      - name: Check analyzer and lossless edits
+        run: python scripts/dev.py test tests/test_audio_landmarks.py
+      - name: Run the interactive editor suite
+        run: >-
+          python scripts/dev.py test-e2e
+          e2e/test_capture_continuity.py
+          e2e/test_audio_output_matrix.py
+          e2e/test_editor_real_media_repeat_workflow.py
+          e2e/test_editor_audible_formats.py
+          e2e/test_editor_audible_gestures.py
+          e2e/test_editor_audible_pitch.py
+          e2e/test_editor_audible_repeat_stress.py
+          e2e/test_editor_audible_playback_workflow.py
+          e2e/test_editor_audible_playback_interactions_workflow.py
+          e2e/test_editor_audible_learner_handoff_workflow.py
+          e2e/test_editor_real_media_transform_stress_workflow.py
+          e2e/test_editor_undo_redo_workflow.py
+          e2e/test_processing_format_regressions.py
+          e2e/test_browser_batch_operations_workflow.py
+          e2e/test_reviewer_audio_editor_workflow_answer_actions.py
+      - name: Verify platform and completeness
+        run: python scripts/check_audio_results.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-${{ matrix.target }}
+          path: e2e-artifacts/audio/
+          if-no-files-found: error
+          retention-days: 14
