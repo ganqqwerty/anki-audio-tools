@@ -6,6 +6,7 @@ import type {
 } from "../fixtures/audio-oracle-types.js";
 import {
   asFloat32,
+  normalizedCorrelation,
   percentile,
   resampleLinear,
   rms,
@@ -120,6 +121,28 @@ export function buildSourcePositionTrace(
       sourceTimeMs: ((best.startSample + pointOffset) / capture.sampleRate) * 1_000,
     };
   });
+  // A centered 40 ms window can straddle silence after a seek. Confirm the
+  // center interval directly before correcting one inconsistent position.
+  const hop = samplesForMs(capture.sampleRate, options.traceIntervalMs);
+  for (let i = 2; i < trace.length - 1; i++) {
+    const previous = trace[i - 1];
+    const point = trace[i];
+    const next = trace[i + 1];
+    if (trace[i - 2]?.classification !== "silence" || !previous || !point || !next ||
+        point.classification !== "content" || point.confidence >= 0.8 ||
+        next.confidence < 0.8 || next.sourceTimeMs === null || previous.sourceTimeMs === null ||
+        previous.source !== point.source || next.source !== point.source) continue;
+    const expected = next.sourceTimeMs - options.traceIntervalMs;
+    if (Math.abs(expected - previous.sourceTimeMs - options.traceIntervalMs) > 1) continue;
+    const ref = referenceSamples[references.findIndex(r => r.source === point.source)];
+    const start = i * hop - Math.floor(hop / 2);
+    const sourceStart = Math.round(expected * capture.sampleRate / 1000) - Math.floor(hop / 2);
+    if (!ref || sourceStart < 0 || sourceStart + hop > ref.length) continue;
+    const correlation = normalizedCorrelation(
+      captureSamples.subarray(start, start + hop), ref.subarray(sourceStart, sourceStart + hop),
+    );
+    if (correlation >= 0.999) point.sourceTimeMs = expected;
+  }
   stabilizeTransitionMatches(trace, options);
   return { captureSamples, options, referenceSamples, silenceThresholdRms, trace };
 }

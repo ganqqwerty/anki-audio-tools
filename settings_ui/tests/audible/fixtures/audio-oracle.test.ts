@@ -72,6 +72,18 @@ describe("acoustic playback oracle", { timeout: 15_000 }, () => {
     });
   });
 
+  it("checks a short ambiguous boundary against the actual samples after a reverse seek", () => {
+    // The first quantum starts 160 samples into a 10 ms trace interval.
+    const capture = concatenate(new Float32Array(4960), slice(reference, 1994, 2794));
+    const check = () => evaluateAudibleContract(
+      analyzeAudioCapture({ capture: pcm(capture), references: [reference], options: { minConfidence: 0.25 } }),
+      [{ kind: "segment", source: SOURCE, startMs: 2000, endMs: 2800 }],
+    );
+    expect(check().pass).toBe(true);
+    capture.set(slice(reference, 7000, 7080), 4960);
+    expect(check().pass).toBe(false);
+  });
+
   it("allows a zero-length gap only when the next pass starts correctly", () => {
     const pass = slice(reference, 4000, 4500);
     const analysis = analyzeAudioCapture({ capture: pcm(concatenate(pass, pass)), references: [reference] });
