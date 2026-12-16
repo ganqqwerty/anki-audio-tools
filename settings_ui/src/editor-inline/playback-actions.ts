@@ -33,6 +33,9 @@ export function setPlaybackButtonLabel(visualizer: VisualizerElement, label: str
 export function currentProgressMs(visualizer: VisualizerElement): number | null {
   const ord = fieldOrd(visualizer);
   const snapshot = readHtmlAudioTransportSnapshot(ord);
+  if (snapshot.session.kind === "playing" && snapshot.session.source.kind === "source") {
+    return Math.max(snapshot.activeMediaPositionMs, readFieldState(ord).cursor.progressMs ?? 0);
+  }
   if (snapshot.active || snapshot.session.kind === "paused") {
     return snapshot.session.kind !== "empty"
       && snapshot.session.kind !== "failed"

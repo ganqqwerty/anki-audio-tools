@@ -101,7 +101,7 @@ describe("editor inline html audio session controller", () => {
     expect(readDuration).not.toHaveBeenCalled();
   });
 
-  it("publishes interpolated transport position while media currentTime lags", async () => {
+  it("resumes from measured media time when the display clock runs ahead", async () => {
     const frames = mockAnimationFrames();
     let nowMs = 0;
     vi.spyOn(performance, "now").mockImplementation(() => nowMs);
@@ -127,11 +127,14 @@ describe("editor inline html audio session controller", () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    nowMs = 300;
+    audio.currentTime = 0.2;
+    nowMs = 800;
     frames.shift()?.(nowMs);
 
-    expect(audio.currentTime).toBe(0);
-    expect(readHtmlAudioTransportPosition(0)).toBe(300);
+    const cursorMs = readHtmlAudioTransportPosition(0);
+    dispatchHtmlAudioSessionEvent(0, { type: "PauseRequested", cursorMs });
+    dispatchHtmlAudioSessionEvent(0, { type: "ResumeRequested" });
+    expect(audio.currentTime).toBeCloseTo(0.2);
   });
 
   it("stores failed and stopped state when source playback is rejected", async () => {

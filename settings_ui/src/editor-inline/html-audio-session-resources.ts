@@ -102,18 +102,18 @@ export class HtmlAudioSessionResources {
       const field = state.source.kind === "source" ? readFieldState(ord) : null;
       const currentVisualizer = state.source.kind === "source" ? visualizerForOrd(ord) : null;
       const graphDurationMs = field?.graph.durationMs ?? state.durationMs;
+      const audioProgressMs = audioProgressMsForOrd(ord);
       const decision = htmlAudioProgressDecision({
-        audioProgressMs: audioProgressMsForOrd(ord),
+        audioProgressMs,
         clock,
         graphDurationMs,
         nowMs,
         state,
       });
+      this.dependencies.publishPosition(ord, audioProgressMs);
       if (decision.kind === "learner_progress") {
-        this.dependencies.publishPosition(ord, decision.progressMs);
         renderLearnerPlaybackCursor(ord, decision.learnerCursorMs);
       } else {
-        this.dependencies.publishPosition(ord, decision.progressMs);
         setCachedProgressMs(ord, decision.progressMs, currentVisualizer);
         if (currentVisualizer) {
           ensurePlaybackCursorVisible(currentVisualizer, decision.progressMs);

@@ -48,7 +48,11 @@ export class HtmlAudioSessionReader {
     const stored = this.dependencies.readStoredPosition(ord);
     if (state.kind === "starting" || state.kind === "playing") {
       const port = this.dependencies.audio.readSnapshot(ord);
-      if (port.present) return Math.max(port.currentTimeMs, stored ?? 0);
+      if (port.present) {
+        return state.kind === "starting"
+          ? Math.max(state.request.cursorMs, port.currentTimeMs)
+          : port.currentTimeMs;
+      }
     }
     if (stored !== undefined) return stored;
     if (state.kind === "paused") return state.pausedAtMs;
