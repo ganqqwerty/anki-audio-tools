@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import array
+import hashlib
 import json
 import os
-import hashlib
 import subprocess
 import tempfile
 from pathlib import Path
@@ -58,7 +58,7 @@ def finish_audible_capture(editor) -> dict[str, Any]:
         lambda value: value is not None and value.get("finished") is True,
         timeout=8.0,
     )
-    if result["error"] or result["droppedFrames"] or result["missingInputFrames"]:
+    if any(result[key] for key in ("error", "droppedFrames", "missingInputFrames", "sequenceErrors", "pendingStamp")):
         save_audio_failure(result, {"failure": "incomplete audio capture"})
         raise AssertionError({k: v for k, v in result.items() if k != "samples"})
     if not result["samples"]:
@@ -103,7 +103,8 @@ def analyze_audible_capture(
         )
     verdict = json.loads(completed.stdout)
     if not verdict["pass"]:
-        save_audio_failure(capture, verdict)
+        save_audio_failure(capture, {**verdict, "source": source_file_name, "contract": contract,
+                                     "manifestSha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest()})
     return verdict
 
 
@@ -113,13 +114,25 @@ def save_audio_failure(capture: dict[str, Any], verdict: dict[str, Any]) -> None
     target.mkdir(parents=True, exist_ok=True)
     test = os.environ.get("PYTEST_CURRENT_TEST", "audio")
     stem = target / hashlib.sha256(test.encode()).hexdigest()[:16]
+    rate = capture["sampleRate"]
+    segments = verdict.get("segments", [])
+    failure = next(iter(verdict.get("failures", [])), {})
+    index = failure.get("actualSegmentIndex")
+    if index is not None and 0 <= index < len(segments):
+        at = round(segments[index]["captureStartMs"] * rate / 1000)
+    elif capture.get("gaps"):
+        at = capture["gaps"][0][0] - capture["firstFrame"]
+    else:
+        at = len(capture["samples"]) if failure else 0
+    start = max(0, min(at - 3 * rate, len(capture["samples"]) - 10 * rate))
     evidence = {
-        "test": test, "seed": os.environ.get("DEV_E2E_RANDOM_SEED"),
+        "excerptStartFrame": start,
+        "test": test, "seed": os.environ.get("DEV_E2E_RANDOM_SEED", "fixed"),
         "capture": {k: v for k, v in capture.items() if k != "samples"},
         "verdict": verdict,
     }
     stem.with_suffix(".json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
-    samples = capture["samples"][:capture["sampleRate"] * 10]
+    samples = capture["samples"][start:start + rate * 10]
     stem.with_suffix(".f32le").write_bytes(array.array("f", samples).tobytes())
 
 
@@ -132,11 +145,13 @@ def _install_script(ord_: int, max_duration_ms: int) -> str:
         chunks: [], context: null, error: null, finished: false, maxFrames: 0,
         audio: null, node: null, observer: null, ready: false, sampleRate: 0,
         source: null, totalFrames: 0, firstFrame: null, backend: null,
+        nextSequence: 0, sequenceErrors: 0, repeatedStamps: [], pendingStamp: false,
         droppedFrames: 0, missingInputFrames: 0, nextFrame: null, gaps: [],
         status() {{ return {{
           error: this.error, finished: this.finished, ready: this.ready,
           maxFrames: this.maxFrames, sampleRate: this.sampleRate, totalFrames: this.totalFrames,
           backend: this.backend, firstFrame: this.firstFrame, droppedFrames: this.droppedFrames,
+          sequenceErrors: this.sequenceErrors, repeatedStamps: this.repeatedStamps, pendingStamp: this.pendingStamp,
           missingInputFrames: this.missingInputFrames, gaps: this.gaps,
           contextState: this.context?.state || 'unavailable',
         }}; }},
@@ -176,11 +191,24 @@ def _install_script(ord_: int, max_duration_ms: int) -> str:
             workletReady = false;
           }}
           controller.backend = workletReady ? "worklet" : "scriptProcessor";
-          const accept = (input, frame, channels) => {{
+          const accept = (input, frame, channels, sequence) => {{
             if (controller.finished) return;
             const remaining = controller.maxFrames - controller.totalFrames;
             if (remaining <= 0) return;
+            if (workletReady && sequence !== controller.nextSequence++) controller.sequenceErrors++;
             controller.firstFrame ??= frame;
+            // Qt can repeat a timestamp for one silent quantum. Require consecutive
+            // messages and an exact return to the sample clock on the next block.
+            const previous = controller.chunks.at(-1);
+            const silent = sample => sample === 0;
+            const repeated = workletReady && !controller.pendingStamp && !controller.sequenceErrors &&
+              frame === controller.nextFrame - input.length && previous?.every(silent) && input.every(silent);
+            if (controller.pendingStamp && input.some(sample => sample !== 0)) controller.sequenceErrors++;
+            controller.pendingStamp = Boolean(repeated);
+            if (repeated) {{
+              controller.repeatedStamps.push(frame);
+              frame = controller.nextFrame;
+            }}
             if (controller.nextFrame !== null && frame !== controller.nextFrame) {{
               controller.gaps.push([controller.nextFrame, frame]);
               controller.droppedFrames += Math.abs(frame - controller.nextFrame);
@@ -210,7 +238,7 @@ def _install_script(ord_: int, max_duration_ms: int) -> str:
           controller.observer = new MutationObserver(attach);
           controller.observer.observe(document.body, {{ childList: true, subtree: true }});
           if (workletReady) {{
-            node.port.onmessage = ({{ data }}) => accept(data.mono, data.frame, data.channels);
+            node.port.onmessage = ({{ data }}) => accept(data.mono, data.frame, data.channels, data.sequence);
           }} else {{
             node.onaudioprocess = (event) => {{
               const buffer = event.inputBuffer;

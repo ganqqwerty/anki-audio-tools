@@ -23,6 +23,16 @@ ADDON_DIR = PROJECT_ROOT / "addon" / "anki_audio_quick_editor"
 ADDON_NUMERIC_ID = "1000000002"
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _record_e2e_order_seed(pytestconfig):
+    """Carry pytest-randomly's resolved seed into audio test artifacts."""
+    seed = pytestconfig.getoption("randomly_seed", default=None)
+    with pytest.MonkeyPatch.context() as patcher:
+        if seed is not None:
+            patcher.setenv("DEV_E2E_RANDOM_SEED", str(seed))
+        yield
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
@@ -160,6 +170,9 @@ def qapp(anki_base):
             widget.deleteLater()
         app.sendPostedEvents()
         app.processEvents()
+        # Our test harness has no outer exec() loop to deliver deleteLater().
+        # Release pages while WebEngine and the Python wrappers are still live.
+        app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         app.quit()
 
 
