@@ -16,7 +16,7 @@ from e2e.helpers import (
 )
 
 
-def click_visible(editor, selector: str) -> None:
+def click_visible(editor, selector: str) -> dict:
     """Require a visible hit and a browser-trusted click on the requested control."""
     quoted = json.dumps(selector)
     run_js(editor.web, f"document.querySelector({quoted})?.scrollIntoView({{block:'center'}})")
@@ -28,17 +28,25 @@ def click_visible(editor, selector: str) -> None:
         const hit = document.elementFromPoint(rect.left + rect.width/2, rect.top + rect.height/2);
         if (!hit || !node.contains(hit)) return false;
         window.__aqeClicked = false;
-        node.addEventListener("click", e => window.__aqeClicked = e.isTrusted, {{capture:true, once:true}});
+        node.addEventListener("click", e => {{
+          const clock = document.querySelector('[data-testid="aqe-audio-clock-0"]');
+          window.__aqeClicked = {{
+            trusted: e.isTrusted, time: e.timeStamp, pass: window.__aqeRealAudioProbe?.playCalls,
+            paused: clock?.paused, sourceMs: clock?.currentTime * 1000
+          }};
+        }}, {{capture:true, once:true}});
         return true;
       }})()
     """, timeout=5)
     trusted_pointer_to_selector(editor.web, selector, click=True)
-    wait_for_js_condition(editor.web, "window.__aqeClicked", timeout=2)
+    click = wait_for_js_condition(editor.web, "window.__aqeClicked", timeout=2)
+    assert click["trusted"], click
+    return click
 
 
-def click_command(editor, command: str) -> None:
+def click_command(editor, command: str) -> dict:
     """Click a visible primary control."""
-    click_visible(editor, _button_selector(command))
+    return click_visible(editor, _button_selector(command))
 
 
 def plot_gesture(editor, start: float, end: float | None = None, *, shift: bool = False) -> list[dict]:
