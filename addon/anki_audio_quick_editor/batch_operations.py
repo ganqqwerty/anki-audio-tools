@@ -9,7 +9,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from .audio_operations import OP_GRAPH, OP_PRESET, is_transform_operation
+from .audio_operations import (
+    OP_GRAPH,
+    OP_NORMALIZE_VOLUME,
+    OP_PRESET,
+    is_transform_operation,
+)
 from .audio_processor import (
     render_audio,
     render_converted_audio,
@@ -21,6 +26,7 @@ from .audio_processor import (
     render_voice_only_audio,
 )
 from .audio_state import AudioProcessingConfig
+from .batch_normalization import normalize_note
 from .batch_operation_processing import (
     BatchOperationDeps,
     process_graph_operation,
@@ -41,6 +47,7 @@ from .media_paths import existing_media_file_path
 from .prosody_cache import analyze_prosody_cached
 from .sound_refs import (
     SoundReference,
+    find_sound_references,
     safe_media_basename,
     select_first_sound_reference,
 )
@@ -96,13 +103,17 @@ def unique_note_ids(note_ids: Sequence[int]) -> list[int]:
 def field_groups_for_notes(notes: Sequence[BatchNoteSnapshot]) -> tuple[FieldGroup, ...]:
     """Return field choices grouped by note type from selected note snapshots."""
     grouped: dict[str, list[str]] = {}
+    marked: dict[str, set[str]] = {}
     for note in notes:
+        audio = marked.setdefault(note.notetype_name, set())
         fields = grouped.setdefault(note.notetype_name, [])
         for field_name in note.fields:
+            if field_name not in audio and find_sound_references(note.fields[field_name]):
+                audio.add(field_name)
             if field_name not in fields:
                 fields.append(field_name)
     return tuple(
-        FieldGroup(notetype_name=name, fields=tuple(fields))
+        FieldGroup(name, tuple(fields), tuple(key for key in fields if key in marked[name]))
         for name, fields in sorted(grouped.items(), key=lambda item: item[0].casefold())
     )
 
@@ -150,6 +161,9 @@ def process_note_batch_operation(
     """Process one batch operation for ``note``."""
     operation_id = new_operation_id("batch-note")
     _record_batch_note_started(note, request, operation_id)
+    if request.operation == OP_NORMALIZE_VOLUME:
+        fields = request.field_selections.get(note.notetype_name, ())
+        return normalize_note(note, fields, media_dir, config, media_writer)
     source = _prepare_batch_audio_source(note, request, media_dir)
     if isinstance(source, BatchNoteResult):
         return source

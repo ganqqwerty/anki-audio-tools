@@ -45,7 +45,7 @@ export function audioExportStartRequest(form: AudioExportFormState): AudioExport
 }
 
 export function setAudioExportFieldSelected(
-  form: AudioExportFormState,
+  form: Pick<AudioExportFormState, "selectedFields">,
   notetypeName: string,
   field: string,
   selected: boolean,
@@ -62,7 +62,7 @@ export function setAudioExportFieldSelected(
   };
 }
 
-export function selectedFieldCount(form: AudioExportFormState): number {
+export function selectedFieldCount(form: Pick<AudioExportFormState, "selectedFields">): number {
   return Object.values(form.selectedFields).reduce((total, fields) => total + fields.size, 0);
 }
 
@@ -71,7 +71,7 @@ export function clampSilenceSeconds(value: number): number {
   return Math.min(10, Math.max(0, value));
 }
 
-function audioExportFieldSelections(form: AudioExportFormState): AudioExportFieldSelection[] {
+export function audioExportFieldSelections(form: Pick<AudioExportFormState, "selectedFields">): AudioExportFieldSelection[] {
   return Object.entries(form.selectedFields)
     .map(([notetypeName, fields]) => ({
       notetype_name: notetypeName,

@@ -2,6 +2,12 @@
 
 Anki desktop add-on for quickly editing audio references from the note editor. It is optimized for short sentence-mining clips: trim edges, adjust speed, shorten long pauses, and automatically apply each edit as a new MP3 while leaving original media untouched.
 
+## Match volume across cards
+
+Select cards in the Browser and choose **Cards → Run Audio Batch Operation... → Normalize volume**. All fields containing sound markers start checked. Use **Clear all** to pick just a few. Each checked field can contain several recordings.
+
+The add-on aims for −16 LUFS per clip. Peak and boost limits can leave some clips quieter. The add-on keeps the original files and updates the selected notes, including any sibling cards that share those fields. Use Anki’s Undo to restore the whole batch.
+
 ## Preview
 
 <p>

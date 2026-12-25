@@ -1,6 +1,6 @@
 [project]
 name = "anki-audio-quick-editor"
-version = "1.9.0rc4"
+version = "1.9.0rc5"
 requires-python = ">=3.13"
 license = "AGPL-3.0-or-later"
 dependencies = [
@@ -355,6 +355,7 @@ source_modules = [
     "anki_audio_quick_editor.audio_state",
     "anki_audio_quick_editor.audio_tools",
     "anki_audio_quick_editor.audio_types",
+    "anki_audio_quick_editor.batch_normalization",
     "anki_audio_quick_editor.batch_operation_processing",
     "anki_audio_quick_editor.batch_operation_types",
     "anki_audio_quick_editor.batch_operations",

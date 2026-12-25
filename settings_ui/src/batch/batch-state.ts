@@ -1,3 +1,4 @@
+import { audioExportFieldSelections, selectedFieldCount } from "./export-state.js";
 import {
   BatchOperationName,
   BatchParameterKind,
@@ -43,6 +44,7 @@ export type BatchBundleInitialState = BatchInitialState | AudioExportInitialStat
 export interface BatchFormState {
   dereverb: DereverbValues;
   operation: BatchOperationName;
+  selectedFields: Record<string, Set<string>>;
   sourceField: string;
   targetField: string;
   presetId: string;
@@ -138,6 +140,8 @@ export const FALLBACK_BATCH_INITIAL_STATE: BatchInitialState = {
       parameter_kind: BatchParameterKind.Volume,
       parameter_name: BatchParameterName.VolumeStepDB,
     },
+    { operation: BatchOperationName.NormalizeVolume, label: "Normalize volume", requires_target_field: false,
+      parameter_kind: BatchParameterKind.None, parameter_name: BatchParameterName.None },
   ],
   field_groups: [],
   processing_presets: [],
@@ -178,6 +182,7 @@ export function initialFormState(state: BatchInitialState): BatchFormState {
   return {
     dereverb: dereverbValues(state.defaults),
     operation: firstOperation,
+    selectedFields: Object.fromEntries((state.normalization_fields ?? []).map(group => [group.notetype_name, new Set(group.fields)])),
     sourceField: firstField,
     targetField: firstField,
     presetId: firstPreset,
@@ -232,6 +237,7 @@ export function canStartBatch(
   operation: BatchOperationOption | undefined,
   preset: BatchProcessingPresetOption | undefined = undefined,
 ): boolean {
+  if (operation?.operation === BatchOperationName.NormalizeVolume) return selectedFieldCount(form) > 0;
   if (operation === undefined || form.sourceField.length === 0) return false;
   if (operation.parameter_kind === BatchParameterKind.Preset) {
     if (preset === undefined || form.presetId.length === 0) return false;
@@ -248,6 +254,9 @@ export function batchStartRequest(
   operation: BatchOperationOption | undefined,
   preset: BatchProcessingPresetOption | undefined = undefined,
 ): BatchStartRequest {
+  if (form.operation === BatchOperationName.NormalizeVolume) {
+    return { operation: form.operation, source_field: "", parameters: {}, field_selections: audioExportFieldSelections(form) };
+  }
   const request: BatchStartRequest = {
     operation: form.operation,
     source_field: form.sourceField,

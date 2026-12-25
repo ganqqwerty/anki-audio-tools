@@ -94,6 +94,8 @@ Current shared batch/editor operations:
 | Volume | `aqe:volume-down`, `aqe:volume-up` with `volumeStepDb` | `volume_down`, `volume_up` with `volume_step_db` |
 | Graph | `aqe:analyze` with graph settings | `graph` appends an SVG to a target field |
 
+Browser-only **Normalize volume** (`normalize_volume`) applies a measured gain to every supported sound marker in the checked fields. It has no editor command. Manual volume buttons keep their existing step and first-marker behavior.
+
 Editor-only behavior:
 
 - `aqe:pitch-hum`, `aqe:delete-selection`, `aqe:delete-rest`, `aqe:undo`, and `aqe:redo` are editor-only today.

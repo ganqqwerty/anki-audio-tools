@@ -18,6 +18,7 @@ OP_SLOWER = "slower"
 OP_FASTER = "faster"
 OP_VOLUME_DOWN = "volume_down"
 OP_VOLUME_UP = "volume_up"
+OP_NORMALIZE_VOLUME = "normalize_volume"
 OP_PRESET = "preset"
 
 TRANSFORM_OPERATIONS = (
@@ -32,7 +33,7 @@ TRANSFORM_OPERATIONS = (
     OP_VOLUME_UP,
 )
 
-BATCH_OPERATIONS = (OP_GRAPH,) + TRANSFORM_OPERATIONS
+BATCH_OPERATIONS = (OP_GRAPH,) + TRANSFORM_OPERATIONS + (OP_NORMALIZE_VOLUME,)
 
 OPERATION_LABELS: dict[str, str] = {
     OP_GRAPH: "Graph",
@@ -45,6 +46,7 @@ OPERATION_LABELS: dict[str, str] = {
     OP_FASTER: "Faster",
     OP_VOLUME_DOWN: "Volume -",
     OP_VOLUME_UP: "Volume +",
+    OP_NORMALIZE_VOLUME: "Normalize volume",
     OP_PRESET: "Preset",
 }
 
@@ -59,6 +61,7 @@ OPERATION_LABEL_KEYS: dict[str, str] = {
     OP_FASTER: "operation.faster",
     OP_VOLUME_DOWN: "operation.volume_down",
     OP_VOLUME_UP: "operation.volume_up",
+    OP_NORMALIZE_VOLUME: "audio_export.normalize_volume",
     OP_PRESET: "operation.preset",
 }
 

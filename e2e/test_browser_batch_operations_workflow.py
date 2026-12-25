@@ -263,3 +263,41 @@ def test_browser_batch_default_preset_changes_decoded_audio_semantics(
     source_rms = window_rms(decode_mono_f32(ffmpeg, source), start_s=0.05, end_s=0.15)
     generated_rms = window_rms(decode_mono_f32(ffmpeg, generated), start_s=0.05, end_s=0.15)
     assert db_ratio(source_rms, generated_rms) >= 10.0
+
+
+@pytest.mark.parametrize("subset", [False, True])
+def test_browser_normalize_all_markers_and_undo(anki_mw, ffmpeg_config, subset):
+    media = Path(anki_mw.col.media.dir())
+    ffmpeg, _ = _runtime_tools(ffmpeg_config)
+    quiet = media / "normalize_quiet.wav"
+    loud = media / "normalize_loud.wav"
+    generate_tone(ffmpeg_config, quiet, duration_s=1)
+    subprocess.run([str(ffmpeg), "-y", "-i", str(quiet), "-af", "volume=10dB", str(loud)],
+                   capture_output=True, check=True)
+    originals = [path.read_bytes() for path in (quiet, loud)]
+    note = _basic_audio_note(anki_mw, quiet.name)
+    note["Back"] = f"<b>[sound:{quiet.name}]</b> [sound:{loud.name}]"
+    anki_mw.col.update_note(note)
+    _configure_ffmpeg(anki_mw, ffmpeg_config)
+
+    def configure(dialog):
+        if subset:
+            click_selector(dialog._webview, '[data-testid="normalize-field"][value="Front"]')
+
+    with _completed_batch(anki_mw, note, "normalize_volume", configure):
+        saved = anki_mw.col.get_note(note.id)
+        assert (saved["Front"] == note["Front"]) == subset
+        refs = import_runtime_addon_module(".sound_refs").find_sound_references(saved["Back"])
+        assert len(refs) == 2
+        for ref in refs:
+            result = subprocess.run(
+                [str(ffmpeg), "-i", str(media / ref.filename), "-af", "ebur128",
+                 "-f", "null", "-"], check=True, capture_output=True, text=True,
+            )
+            measured = float(result.stderr.rsplit("I:", 1)[1].split()[0])
+            assert measured == pytest.approx(-16, abs=1)
+        assert [path.read_bytes() for path in (quiet, loud)] == originals
+        anki_mw.col.undo()
+        assert anki_mw.col.get_note(note.id).fields == note.fields
+        anki_mw.col.redo()
+        assert anki_mw.col.get_note(note.id).fields == saved.fields

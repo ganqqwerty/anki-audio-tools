@@ -57,6 +57,7 @@ class BatchOperationsDialog:
 
         self.browser = browser
         self.note_ids = note_ids
+        self.groups = groups
         self.processing_presets = processing_presets
         self._i18n = active_context()
         self._messages = dict(self._i18n["messages"])
@@ -183,7 +184,7 @@ class BatchOperationsDialog:
         if self._running:
             return
         try:
-            request = request_from_batch_start_payload(command.payload, self.processing_presets)
+            request = request_from_batch_start_payload(command.payload, self.processing_presets, self.groups)
         except (AssertionError, TypeError) as exc:
             message = self.tr("batch.failed", {"error": "Invalid batch request"})
             self.finish_with_error(

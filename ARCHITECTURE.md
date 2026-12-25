@@ -114,7 +114,7 @@ Rules:
 - Editor bridge strings such as `aqe:faster` are adapter concerns only and must map into shared operations through `editor_actions.py`.
 - Browser batch workflows and editor processing must share the same operation semantics for all transform operations.
 - Batch runs are single-operation only. Users compose multi-step workflows by running separate jobs sequentially.
-- Non-graph batch operations replace the first supported sound reference in the source field with a new generated audio file.
+- Single-field audio transforms replace the first supported sound reference. Browser normalization processes every supported marker in the checked fields.
 - `graph` remains special: it analyzes the selected source field and appends an SVG reference to a chosen target field.
 
 ## Pause Shortening Pipeline
@@ -149,11 +149,11 @@ Runtime installation is managed by `runtime_manager.py` and `runtime_manifest.py
 2. The Browser selection is deduplicated to note IDs before processing.
 3. `browser_dialog.py` hosts an `AnkiWebView` shell for the committed Browser batch Svelte bundle through `webview_shell.py`, while `browser_dialog_state.py` builds import-safe initial state and decodes generated contract payloads.
 4. Batch bridge commands use the shared `bridge:{ command, payload }` envelope decoded by `webview_bridge.py`.
-5. The Svelte app renders the operation selector plus source and target field controls from the union of selected-note fields, grouped by note type. Operation target and parameter behavior comes from Python-provided operation metadata, not frontend operation-name conditionals.
-6. Source field selection is always required. Target field selection is required only for operations whose metadata requires it.
+5. The Svelte app renders the operation selector plus source and target field controls from the union of selected-note fields, grouped by note type. Python also supplies the subset of fields containing sound markers for normalization.
+6. Normalization requires explicit field selections by note type. Other operations require one source field. Target field selection is required only for operations whose metadata requires it.
 7. Batch execution runs with `mw.taskman.run_in_background(..., uses_collection=True)` and posts progress/log updates back to the WebView on the main thread.
 8. `batch_operations.py` handles import-safe per-note decisions: missing required fields, empty source fields, and unsupported sound references are skips; missing media and analysis/render/write/update exceptions are failures.
-9. For transform operations, only the first supported `[sound:...]` reference in the source field is used. The transformed audio is written to Anki media and replaces that source-field reference in place.
+9. For normalization, `batch_normalization.py` measures clips with FFmpeg, renders constant gain, and stages all outputs before writing media. The existing multi-field conflict check guards one update per note. For single-field transforms, only the first supported `[sound:...]` reference in the source field is used. The transformed audio is written to Anki media and replaces that source-field reference in place.
 10. For `denoise`, batch parameters select the suppressor (`standard`, `rnnoise`, `dpdfnet`, or `voice_only`). DPDFNet also accepts the operation-local aggressiveness value that maps to `--attn-limit-db`.
 11. For `graph`, the generated SVG is written to Anki media and appended to the chosen target field as an `<img>` reference.
 12. `prosody_cache.py` shares cached analysis between editor and batch paths, while `prosody_svg.py` renders deterministic UTF-8 SVG media using the current pitch/intensity style.

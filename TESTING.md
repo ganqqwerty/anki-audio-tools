@@ -289,7 +289,7 @@ The Svelte UI is covered in `settings_ui/tests/`. Real Browser selection,
 dialog, decoded output, race, and close cleanup paths live in
 `e2e/test_browser_batch_workflow.py` and
 `e2e/test_browser_batch_race_workflow.py`. Decoded semantic coverage for
-convert, speed, volume, denoise, pause removal, size reduction, graph, and
+convert, speed, volume, multi-field loudness normalization, denoise, pause removal, size reduction, graph, and
 preset workflows lives in `e2e/test_browser_batch_operations_workflow.py`;
 multi-note partial failure, missing media, multi-field isolation, and
 barrier-driven cancellation remain in `e2e/test_browser_batch_workflow.py`.

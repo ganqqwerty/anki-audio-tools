@@ -5,6 +5,15 @@ from __future__ import annotations
 from .contract_schema import Layer, ModuleContract, SideEffect, contract
 
 AUDIO_BATCH_CONTRACTS: dict[str, ModuleContract] = {
+    "batch_normalization": contract(
+        "batch_normalization",
+        layer=Layer.IMPORT_SAFE_CORE,
+        allowed_addon_deps=(
+            "audio_commands", "audio_processor", "audio_state", "batch_operation_types", "error_codes",
+            "errors", "media_paths", "sound_refs",
+        ),
+        allowed_side_effects=(SideEffect.TEMP_FILESYSTEM_CLEANUP,),
+    ),
     "batch_operations": contract(
         "batch_operations",
         layer=Layer.IMPORT_SAFE_CORE,
@@ -12,6 +21,7 @@ AUDIO_BATCH_CONTRACTS: dict[str, ModuleContract] = {
             "audio_operations",
             "audio_processor",
             "audio_state",
+            "batch_normalization",
             "batch_operation_processing",
             "batch_operation_types",
             "batch_operations_helpers",

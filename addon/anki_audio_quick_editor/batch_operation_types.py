@@ -5,7 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .audio_operation_params import AudioOperationParameters
-from .audio_operations import OP_PRESET, requires_target_field, validate_operation
+from .audio_operations import (
+    OP_NORMALIZE_VOLUME,
+    OP_PRESET,
+    requires_target_field,
+    validate_operation,
+)
 from .audio_processing_presets import AudioProcessingPreset
 
 
@@ -21,6 +26,7 @@ class BatchRunRequest:
     audio_target_field: str | None = None
     graph_target_field: str | None = None
     preset: AudioProcessingPreset | None = None
+    field_selections: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         operation = _validated_batch_operation(self.operation)
@@ -35,6 +41,10 @@ def _validated_batch_operation(operation: str) -> str:
 
 
 def _validate_batch_request(request: BatchRunRequest) -> None:
+    if request.operation == OP_NORMALIZE_VOLUME:
+        if not request.field_selections or not all(request.field_selections.values()):
+            raise ValueError("Choose at least one audio field.")
+        return
     if not request.source_field:
         raise ValueError("Choose a source field before starting.")
     if request.operation == OP_PRESET:
@@ -70,6 +80,7 @@ class FieldGroup:
 
     notetype_name: str
     fields: tuple[str, ...]
+    sound_fields: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

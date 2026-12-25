@@ -11,7 +11,7 @@ from .audio_operation_params import (
     RawSizeReductionParameters,
     parameters_from_raw,
 )
-from .audio_operations import BATCH_OPERATIONS, OP_GRAPH, is_transform_operation
+from .audio_operations import OP_GRAPH, is_transform_operation
 from .audio_processing_presets import AudioProcessingPreset, preset_by_id
 from .errors import UnsupportedAudioError
 from .sound_refs import select_first_sound_reference
@@ -295,7 +295,7 @@ def _validate_preset_target(
 
 def _operation(value: Any) -> str:
     operation = _required_text(value, "Trigger operation")
-    if operation not in BATCH_OPERATIONS:
+    if operation != OP_GRAPH and not is_transform_operation(operation):
         raise ValueError(f"Unsupported trigger operation: {operation}")
     return operation
 

@@ -13,16 +13,17 @@ from e2e.editor_note_helpers import (
     ADDON_NUMERIC_ID,
     _basic_audio_note,
     _button_selector,
-    _click_and_wait_for_new_file,
     _configure_ffmpeg,
     _open_editor,
     _sound_filename,
+    _wait_for_generated_mp3,
 )
 from e2e.helpers import (
     click_selector,
     generate_tone,
     run_js,
     wait_for_condition,
+    wait_for_js_condition,
     wait_for_selector,
 )
 from e2e.test_browser_batch_operations_workflow import (
@@ -57,7 +58,15 @@ def test_editor_dereverb_preserves_source_and_supports_undo_redo(anki_mw, ffmpeg
     try:
         click_selector(editor.web, _split_menu_selector("aqe:dereverb"), timeout=10)
         _choose_engine(editor.web, "aqe-split-0-dereverb-engine", engine)
-        generated = _click_and_wait_for_new_file(editor, note, media_dir, "aqe:dereverb", source.name)
+        wait_for_js_condition(editor.web, """(() => {
+          const menu = document.querySelector('[data-testid="aqe-split-0-dereverb-popover"]');
+          if (!menu) return false;
+          const rect = menu.getBoundingClientRect();
+          return rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight
+            && rect.left >= 0 && rect.right <= innerWidth && menu.scrollWidth <= menu.clientWidth;
+        })()""", timeout=10)
+        click_selector(editor.web, '[data-testid="aqe-split-0-dereverb-run"]', timeout=10)
+        generated = _wait_for_generated_mp3(note, media_dir, source.name)
         assert hashlib.sha256(source.read_bytes()).digest() == before
         assert (media_dir / generated).stat().st_size > 100
         assert anki_mw.addonManager.getConfig(ADDON_NUMERIC_ID)["dereverb_algorithm"] == "nara_wpe"

@@ -138,7 +138,7 @@ def run_batch(
             {
                 "total": len(note_ids),
                 "operation": repr(request.operation),
-                "source": repr(request.source_field),
+                "source": repr(request.field_selections or request.source_field),
                 "target": repr(request.target_field),
                 "parameters": _format_parameters(request),
             },

@@ -151,6 +151,7 @@
       return;
     }
     status = t("batch.starting", { operation: selected?.label ?? form.operation });
+    logger.info("Starting batch operation", { operation: form.operation });
     batchStart(batchStartRequest(form, selected, preset));
   }
 

@@ -11,6 +11,7 @@ from .audio_operations import (
     OP_DENOISE,
     OP_FASTER,
     OP_GRAPH,
+    OP_NORMALIZE_VOLUME,
     OP_PRESET,
     OP_REDUCE_SIZE,
     OP_REMOVE_PAUSES,
@@ -45,6 +46,10 @@ def build_batch_initial_state(
         "surface": "operations",
         "note_count": note_count,
         "operations": operations,
+        "normalization_fields": [
+            {"notetype_name": group.notetype_name, "fields": list(group.sound_fields)}
+            for group in groups if group.sound_fields
+        ],
         "field_groups": [
             {"notetype_name": group.notetype_name, "fields": list(group.fields)}
             for group in groups
@@ -89,9 +94,12 @@ def build_batch_initial_state(
 def request_from_batch_start_payload(
     raw_payload: object,
     processing_presets: tuple[AudioProcessingPreset, ...] = (),
+    groups: tuple[FieldGroup, ...] = (),
 ) -> BatchRunRequest:
     """Decode and validate one frontend batch start request."""
     payload = BatchStartRequest.from_dict(raw_payload).to_dict()
+    if payload["operation"] == OP_NORMALIZE_VOLUME:
+        return _normalization_request(payload.get("field_selections") or [], groups)
     params = payload.get("parameters") or {}
     return BatchRunRequest(
         operation=str(payload.get("operation") or ""),
@@ -126,6 +134,19 @@ def request_from_batch_start_payload(
             ),
         ),
     )
+
+
+def _normalization_request(
+    selections: list[dict[str, Any]], groups: tuple[FieldGroup, ...],
+) -> BatchRunRequest:
+    allowed = {group.notetype_name: set(group.sound_fields) for group in groups}
+    selected: dict[str, tuple[str, ...]] = {}
+    for group in selections:
+        name, fields = group["notetype_name"], tuple(group["fields"])
+        if name in selected or len(set(fields)) != len(fields) or not set(fields) <= allowed.get(name, set()):
+            raise ValueError("Invalid audio field selection.")
+        selected[name] = fields
+    return BatchRunRequest(OP_NORMALIZE_VOLUME, "", field_selections=selected)
 
 
 def batch_progress_payload(
