@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   htmlAudioBoundaryMsForRequest,
   htmlAudioProgressDecision,
-  htmlAudioProgressMs,
-  type HtmlAudioProgressClock,
 } from "../src/editor-inline/html-audio-session-progress.js";
 import type { HtmlAudioSessionState, HtmlAudioStartRequest } from "../src/editor-inline/html-audio-session-types.js";
 
@@ -29,17 +27,14 @@ const request: HtmlAudioStartRequest = {
   source: "user",
 };
 
-const clock: HtmlAudioProgressClock = {
-  cursorMs: 200,
-  endMs: 1000,
-  startedAtMs: 5000,
-};
-
 describe("html audio session progress", () => {
-  it("uses the farthest measured progress and clamps to the clock end", () => {
-    expect(htmlAudioProgressMs(clock, 5300, 250)).toBe(500);
-    expect(htmlAudioProgressMs(clock, 5100, 650)).toBe(650);
-    expect(htmlAudioProgressMs(clock, 8000, 400)).toBe(1000);
+  it("holds the cursor at the seek target until media catches up", () => {
+    const state = playingSourceState();
+    for (const [audioProgressMs, progressMs] of [[0, 200], [200, 200], [250, 250], [250, 250], [650, 650]] as const) {
+      expect(htmlAudioProgressDecision({
+        audioProgressMs, cursorMs: 200, endMs: 1000, graphDurationMs: 1000, state,
+      })).toEqual({ kind: "source_progress", progressMs });
+    }
   });
 
   it("keeps transport boundaries at the immutable pass end", () => {
@@ -52,9 +47,9 @@ describe("html audio session progress", () => {
     const state = playingSourceState();
     const decision = htmlAudioProgressDecision({
       audioProgressMs: 400,
-      clock,
+      cursorMs: 0,
+      endMs: 1000,
       graphDurationMs: 1000,
-      nowMs: 5200,
       state,
     });
 
@@ -64,29 +59,13 @@ describe("html audio session progress", () => {
     });
   });
 
-  it("does not complete a pass from wall time while media currentTime is stalled", () => {
-    const state = playingSourceState();
-    const decision = htmlAudioProgressDecision({
-      audioProgressMs: 400,
-      clock,
-      graphDurationMs: 1000,
-      nowMs: 8000,
-      state,
-    });
-
-    expect(decision).toEqual({
-      kind: "source_progress",
-      progressMs: 1000,
-    });
-  });
-
   it("returns a transport-only boundary event when source progress reaches the end", () => {
     const state = playingSourceState();
     const decision = htmlAudioProgressDecision({
-      audioProgressMs: 1000,
-      clock,
+      audioProgressMs: 1100,
+      cursorMs: 0,
+      endMs: 1000,
       graphDurationMs: 1000,
-      nowMs: 5200,
       state,
     });
 
@@ -113,9 +92,9 @@ describe("html audio session progress", () => {
 
     expect(htmlAudioProgressDecision({
       audioProgressMs: 300,
-      clock: { cursorMs: 0, endMs: 700, startedAtMs: 5000 },
+      cursorMs: 0,
+      endMs: 700,
       graphDurationMs: 700,
-      nowMs: 5250,
       state,
     })).toEqual({
       kind: "learner_progress",

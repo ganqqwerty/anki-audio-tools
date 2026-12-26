@@ -130,7 +130,11 @@ afterEach(() => {
 
     now = 1350;
     frames.shift()?.(now);
+    expect(window.__aqeGraphStateForTest?.(0)?.progressMs).toBe(750);
 
+    audio.currentTime = 0.85;
+    now = 1450;
+    frames.shift()?.(now);
     expect(window.__aqeGraphStateForTest?.(0)).toMatchObject({
       cursorMs: 750,
       progressMs: 850,

@@ -1,10 +1,7 @@
 import { visualizerForOrd } from "./dom-selectors.js";
 import { readFieldState, setCachedProgressMs } from "./field-state-store.js";
 import { audioProgressMsForOrd } from "./html-audio-session-audio-element.js";
-import {
-  htmlAudioProgressDecision,
-  type HtmlAudioProgressClock,
-} from "./html-audio-session-progress.js";
+import { htmlAudioProgressDecision } from "./html-audio-session-progress.js";
 import { renderLearnerPlaybackCursor } from "./html-audio-session-learner-projection.js";
 import type {
   HtmlAudioSessionEvent,
@@ -40,7 +37,6 @@ interface HtmlAudioSessionResourceDependencies {
 /** Owns every frame and timer allocated by the compatibility transport. */
 export class HtmlAudioSessionResources {
   private readonly progressFrames = new Map<number, number | null>();
-  private readonly progressClocks = new Map<number, HtmlAudioProgressClock>();
   private readonly progressFrameIdentities = new Map<number, TransportAttemptIdentity>();
   private readonly metadataTimers = new Map<number, number>();
 
@@ -75,7 +71,6 @@ export class HtmlAudioSessionResources {
       this.progressFrameIdentities.set(ord, attemptIdentity);
       return;
     }
-    this.progressClocks.set(ord, { cursorMs, endMs, startedAtMs: performance.now() });
     this.progressFrameIdentities.set(ord, attemptIdentity);
     const tick = (): void => {
       if (
@@ -97,17 +92,15 @@ export class HtmlAudioSessionResources {
         this.clearProgressFrame(ord);
         return;
       }
-      const clock = this.progressClocks.get(ord);
-      if (!clock) return;
       const field = state.source.kind === "source" ? readFieldState(ord) : null;
       const currentVisualizer = state.source.kind === "source" ? visualizerForOrd(ord) : null;
       const graphDurationMs = field?.graph.durationMs ?? state.durationMs;
       const audioProgressMs = audioProgressMsForOrd(ord);
       const decision = htmlAudioProgressDecision({
         audioProgressMs,
-        clock,
+        cursorMs,
+        endMs,
         graphDurationMs,
-        nowMs,
         state,
       });
       this.dependencies.publishPosition(ord, audioProgressMs);
@@ -135,7 +128,6 @@ export class HtmlAudioSessionResources {
       window.cancelAnimationFrame(frame);
     }
     this.progressFrames.delete(ord);
-    this.progressClocks.delete(ord);
     this.progressFrameIdentities.delete(ord);
   }
 

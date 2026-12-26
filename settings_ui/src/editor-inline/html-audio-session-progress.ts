@@ -1,19 +1,13 @@
 import type { HtmlAudioSessionEvent, HtmlAudioSessionState, HtmlAudioStartRequest } from "./html-audio-session-types.js";
 
-export interface HtmlAudioProgressClock {
-  cursorMs: number;
-  endMs: number;
-  startedAtMs: number;
-}
-
 type ActiveHtmlAudioSessionState = Extract<HtmlAudioSessionState, { kind: "starting" | "playing" }>;
 type BoundaryReachedEvent = Extract<HtmlAudioSessionEvent, { type: "BoundaryReached" }>;
 
 export interface HtmlAudioProgressDecisionInput {
   audioProgressMs: number;
-  clock: HtmlAudioProgressClock;
+  cursorMs: number;
+  endMs: number;
   graphDurationMs: number;
-  nowMs: number;
   state: ActiveHtmlAudioSessionState;
 }
 
@@ -23,7 +17,8 @@ export type HtmlAudioProgressDecision =
   | { kind: "boundary"; progressMs: number; event: BoundaryReachedEvent };
 
 export function htmlAudioProgressDecision(input: HtmlAudioProgressDecisionInput): HtmlAudioProgressDecision {
-  const progressMs = htmlAudioProgressMs(input.clock, input.nowMs, input.audioProgressMs);
+  // Media time can stop during startup or buffering while animation frames continue.
+  const progressMs = Math.min(input.endMs, Math.max(input.cursorMs, input.audioProgressMs));
   if (input.state.source.kind === "learner_recording") {
     return {
       kind: "learner_progress",
@@ -34,7 +29,7 @@ export function htmlAudioProgressDecision(input: HtmlAudioProgressDecisionInput)
   if (input.audioProgressMs < htmlAudioBoundaryMsForRequest(
     input.state.request,
     input.graphDurationMs,
-    input.clock.endMs,
+    input.endMs,
   )) {
     return { kind: "source_progress", progressMs };
   }
@@ -43,18 +38,9 @@ export function htmlAudioProgressDecision(input: HtmlAudioProgressDecisionInput)
     progressMs,
     event: boundaryReachedEvent(
       input.state.request,
-      input.clock.endMs,
+      input.endMs,
     ),
   };
-}
-
-export function htmlAudioProgressMs(
-  clock: HtmlAudioProgressClock,
-  nowMs: number,
-  audioProgressMs: number,
-): number {
-  const elapsedProgressMs = Math.round(clock.cursorMs + Math.max(0, nowMs - clock.startedAtMs));
-  return Math.min(Math.max(audioProgressMs, elapsedProgressMs), clock.endMs);
 }
 
 export function htmlAudioBoundaryMsForRequest(
