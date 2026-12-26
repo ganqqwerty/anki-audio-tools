@@ -193,6 +193,17 @@ def test_worker_finds_only_rx_and_keeps_channels_in_order(tmp_path, monkeypatch,
 
 
 @pytest.mark.allow_managed_runtime
+def test_declick_rejects_short_read_before_replacing_output(tmp_path):
+    fixture = Path(__file__).parent / "fixtures" / "audio" / "qubodup-wet-clicks.wav"
+    source, target = tmp_path / "damaged.wav", tmp_path / "output.wav"
+    source.write_bytes(fixture.read_bytes()[:-1001])
+    target.write_bytes(b"previous output")
+    with pytest.raises(AudioProcessingError):
+        render.render_declick_audio(source, AudioProcessingConfig(), target)
+    assert target.read_bytes() == b"previous output"
+
+
+@pytest.mark.allow_managed_runtime
 @pytest.mark.parametrize("format_name", ["wav", "flac"])
 def test_real_render_uses_source_rate_and_requested_format(tmp_path, format_name):
     import wave

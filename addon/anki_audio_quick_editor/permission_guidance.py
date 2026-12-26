@@ -84,6 +84,11 @@ def external_tool_error_message(message: str, *, tool_name: str = "external tool
     rendered = message.strip()
     if not rendered:
         return rendered
+    # FFmpeg's corrupt input diagnostic refers to the media, not the executable.
+    if "corrupt input packet" in rendered.lower():
+        return "FFmpeg found damaged audio. Check that the source file is complete, then try again."
+    if "output file is empty, nothing was encoded" in rendered.lower():
+        return "The edit produced no audio. Check the source file and try a longer clip."
     guidance = _external_tool_guidance(rendered, tool_name=tool_name)
     if not guidance or guidance in rendered:
         return rendered

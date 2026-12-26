@@ -1,4 +1,30 @@
+import type { TransportAttemptIdentity, TransportSourceIdentity } from "./transport-public-types.js";
 import type { PlaybackRecoveryProposal } from "./playback-recovery-types.js";
+
+export interface HtmlAudioElementOperations {
+  clearAudioSource: (ord: number) => void;
+  configureAudioSource: (
+    ord: number,
+    sourceFilename: string,
+    identity: TransportSourceIdentity,
+  ) => void;
+  dispose: (ord: number) => void;
+  pauseAudio: (ord: number) => void;
+  playAudio: (ord: number, identity: TransportAttemptIdentity) => void;
+  previewPosition: (ord: number, cursorMs: number, durationMs: number) => boolean;
+  readSnapshot: (ord: number) => HtmlAudioPortSnapshot;
+  reloadAudioSource: (ord: number, identity: TransportAttemptIdentity) => void;
+  seekAudio: (ord: number, cursorMs: number, identity: TransportAttemptIdentity) => void;
+}
+
+export interface HtmlAudioPortSnapshot {
+  currentTimeMs: number;
+  hasSource: boolean;
+  paused: boolean;
+  present: boolean;
+  readyState: number | null;
+  sourceUrl: string;
+}
 
 export type HtmlAudioSource =
   | { kind: "source"; sourceFilename: string }
@@ -12,6 +38,7 @@ export function htmlAudioSourceBindingKey(source: HtmlAudioSource): string {
 
 export type HtmlAudioFailureReason =
   | "audio_error"
+  | "audio_play_blocked"
   | "audio_play_rejected"
   | "metadata_timeout"
   | "audio_seek_failed";
@@ -85,7 +112,7 @@ export type HtmlAudioSessionEvent =
   | { type: "MetadataTimeout" }
   | { type: "StartRequested"; request: HtmlAudioStartRequest }
   | { type: "PlayResolved"; nowMs: number; sourceFilename: string }
-  | { type: "PlayRejected"; reason: "audio_play_rejected"; sourceFilename: string }
+  | { type: "PlayRejected"; reason: "audio_play_rejected" | "audio_play_blocked"; sourceFilename: string }
   | { type: "SeekFailed"; reason: "audio_seek_failed"; cursorMs: number }
   | { type: "PauseRequested"; cursorMs: number }
   | { type: "ResumeRequested" }

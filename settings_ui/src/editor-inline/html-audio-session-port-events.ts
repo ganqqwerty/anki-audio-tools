@@ -76,12 +76,12 @@ export function createHtmlAudioPortEventHandlers(
       }
       dependencies.dispatchSourceFact(ord, identity, { durationMs, type: "MetadataLoaded" });
     },
-    onPlayRejected(ord, identity) {
+    onPlayRejected(ord, identity, errorName) {
       if (!dependencies.acceptsAttempt(ord, identity)) return;
       const state = dependencies.readState(ord);
       if (state.kind === "empty" || state.kind === "failed") return;
       dependencies.dispatchAttemptFact(ord, identity, {
-        reason: "audio_play_rejected",
+        reason: errorName === "NotAllowedError" ? "audio_play_blocked" : "audio_play_rejected",
         sourceFilename: state.source.sourceFilename,
         type: "PlayRejected",
       });

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from e2e.audio_gestures import click_command, click_visible
 from e2e.browser_workflow_helpers import select_batch_value
 from e2e.conftest import import_runtime_addon_module
 from e2e.editor_note_helpers import (
@@ -67,6 +68,7 @@ def _check_repair(path: Path, tone: array, channels: int = 1) -> None:
         assert max(abs(x - y) for x, y in zip(samples[1::2], tone, strict=True)) < 240
 
 
+@pytest.mark.trusted_input
 @pytest.mark.parametrize("engine", ENGINES)
 def test_editor_declick_repairs_tick_and_undo_restores_original(anki_mw, ffmpeg_config, engine):
     source = Path(anki_mw.col.media.dir()) / f"editor_declick_{engine}.wav"
@@ -87,16 +89,16 @@ def test_editor_declick_repairs_tick_and_undo_restores_original(anki_mw, ffmpeg_
         })()""", timeout=10)
         if engine == "speech":
             click_selector(editor.web, '[data-testid="aqe-split-0-declick-preset-strong"]', timeout=10)
-        click_selector(editor.web, '[data-testid="aqe-split-0-declick-run"]', timeout=10)
+        click_visible(editor, '[data-testid="aqe-split-0-declick-run"]')
         generated = _wait_for_generated_mp3(note, source.parent, source.name)
         _check_repair(source.parent / generated, tone)
         assert source.read_bytes() == before
         config = anki_mw.addonManager.getConfig(ADDON_NUMERIC_ID)
         assert config["declick_algorithm"] == "speech"
         assert config["declick_sensitivity"] == 50
-        click_selector(editor.web, _button_selector("aqe:undo"), timeout=10)
+        click_command(editor, "aqe:undo")
         wait_for_condition(lambda: _sound_filename(note.fields[0]) == source.name, timeout=10)
-        click_selector(editor.web, _button_selector("aqe:redo"), timeout=10)
+        click_command(editor, "aqe:redo")
         wait_for_condition(lambda: _sound_filename(note.fields[0]) == generated, timeout=10)
         click_selector(editor.web, _split_menu_selector("aqe:declick"), timeout=10)
         click_selector(editor.web, '[data-testid="aqe-split-0-declick-save-default"]', timeout=10)
@@ -111,6 +113,7 @@ def test_editor_declick_repairs_tick_and_undo_restores_original(anki_mw, ffmpeg_
         parent.close()
 
 
+@pytest.mark.trusted_input
 def test_default_editor_declick_reduces_two_wet_clicks_in_real_speech(anki_mw, ffmpeg_config):
     fixture = Path(__file__).parents[1] / "tests/fixtures/audio/qubodup-wet-clicks.wav"
     source = Path(anki_mw.col.media.dir()) / fixture.name
@@ -119,7 +122,7 @@ def test_default_editor_declick_reduces_two_wet_clicks_in_real_speech(anki_mw, f
     _configure_ffmpeg(anki_mw, ffmpeg_config)
     editor, parent = _open_editor(anki_mw, note)
     try:
-        click_selector(editor.web, _button_selector("aqe:declick"), timeout=10)
+        click_command(editor, "aqe:declick")
         generated = _wait_for_generated_mp3(note, source.parent, source.name)
         with wave.open(str(source), "rb") as original, wave.open(str(source.parent / generated), "rb") as edited:
             assert original.getframerate() == edited.getframerate() == 48000

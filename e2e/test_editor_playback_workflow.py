@@ -5,6 +5,9 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
+import pytest
+
+from e2e.audio_gestures import click_command
 from e2e.editor_graph_helpers import (
     _click_graph_and_wait,
     _drag_cursor_to_ratio,
@@ -184,6 +187,39 @@ def test_play_from_zero_uses_original_file_without_segment(anki_mw, ffmpeg_confi
         parent.close()
 
 
+def _play_wav_without_graph(editor, filename: str) -> None:
+    wait_for_js_condition(
+        editor.web,
+        _graph_state_js(),
+        lambda state: state is not None
+        and state["hidden"] and not state["hasTrack"]
+        and state["playButtonLabel"] == "Play"
+        and state["sourceFilename"] == filename
+        and state["htmlAudioReadinessState"] == "ready"
+        and state["durationMs"] == 1000,
+        timeout=5.0,
+    )
+    click_command(editor, "aqe:play")
+    wait_for_js_condition(
+        editor.web,
+        _graph_state_js(),
+        lambda state: state is not None
+        and state["hidden"] and not state["audioPlaybackTestDriver"]
+        and state["playbackState"] == "playing" and state["playbackEngine"] == "html"
+        and state["progressClockMode"] == "audio" and state["playButtonLabel"] == "Pause",
+        timeout=5.0,
+    )
+    wait_for_js_condition(
+        editor.web,
+        _graph_state_js(),
+        lambda state: state is not None
+        and state["playbackState"] == "stopped"
+        and state["playButtonLabel"] == "Play",
+        timeout=5.0,
+    )
+
+
+@pytest.mark.trusted_input
 def test_play_without_graph_shown_uses_html_pause_button_until_playback_ends(
     anki_mw,
     ffmpeg_config,
@@ -196,55 +232,15 @@ def test_play_without_graph_shown_uses_html_pause_button_until_playback_ends(
 
     editor, parent = _open_editor(anki_mw, note)
     try:
-        wait_for_js_condition(
-            editor.web,
-            _graph_state_js(),
-            lambda state: state is not None
-            and state["hidden"] is True
-            and state["hasTrack"] is False
-            and state["playButtonLabel"] == "Play",
-            timeout=5.0,
-        )
-        _install_html_audio_test_driver(editor)
-        run_js(
-            editor.web,
-            "window.__aqeSetFieldStateForTest?.(0, { graph: { durationMs: 1000 }, playback: { endMs: 1000 } })",
-        )
-        wait_for_js_condition(
-            editor.web,
-            _graph_state_js(),
-            lambda state: state is not None
-            and state["hidden"] is True
-            and state["durationMs"] == 1000,
-            timeout=10.0,
-        )
         with _record_fake_playback(media_dir, {source.name: 1000}, max_attempt_count=0) as playback:
-            click_selector(editor.web, _button_selector("aqe:play"), timeout=5.0)
-            playing = _wait_for_html_playback(
-                editor,
-                lambda state: state["hidden"] is True
-                and state["playButtonLabel"] == "Pause",
-            )
-            run_js(
-                editor.web,
-                "document.querySelector('[data-testid=\"aqe-audio-clock-0\"]')?.dispatchEvent(new Event('ended'))",
-            )
-            wait_for_js_condition(
-                editor.web,
-                _graph_state_js(),
-                lambda state: state is not None
-                and state["playbackState"] == "stopped"
-                and state["playButtonLabel"] == "Play",
-                timeout=5.0,
-            )
-
+            _play_wav_without_graph(editor, source.name)
         _assert_no_playback_leaks(playback, expected_attempt_count=0)
-        assert playing["playbackEngine"] == "html"
     finally:
         editor.set_note(None)
         parent.close()
 
 
+@pytest.mark.trusted_input
 def test_play_after_field_changes_to_missing_media_shows_error(anki_mw, ffmpeg_config) -> None:
     media_dir = Path(anki_mw.col.media.dir())
     source = media_dir / "editor_missing_media_playback_source.wav"
@@ -257,42 +253,8 @@ def test_play_after_field_changes_to_missing_media_shows_error(anki_mw, ffmpeg_c
 
     editor, parent = _open_editor(anki_mw, note)
     try:
-        wait_for_js_condition(
-            editor.web,
-            _graph_state_js(),
-            lambda state: state is not None and state["playButtonLabel"] == "Play",
-            timeout=5.0,
-        )
-        _install_html_audio_test_driver(editor)
-        run_js(
-            editor.web,
-            "window.__aqeSetFieldStateForTest?.(0, { graph: { durationMs: 1000 }, playback: { endMs: 1000 } })",
-        )
-        wait_for_js_condition(
-            editor.web,
-            _graph_state_js(),
-            lambda state: state is not None
-            and state["durationMs"] == 1000,
-            timeout=10.0,
-        )
         with _record_fake_playback(media_dir, {source.name: 1000}, max_attempt_count=0) as playback:
-            click_selector(editor.web, _button_selector("aqe:play"), timeout=5.0)
-            _wait_for_html_playback(
-                editor,
-                lambda state: state["playButtonLabel"] == "Pause",
-            )
-            run_js(
-                editor.web,
-                "document.querySelector('[data-testid=\"aqe-audio-clock-0\"]')?.dispatchEvent(new Event('ended'))",
-            )
-            wait_for_js_condition(
-                editor.web,
-                _graph_state_js(),
-                lambda state: state is not None
-                and state["playbackState"] == "stopped"
-                and state["playButtonLabel"] == "Play",
-                timeout=5.0,
-            )
+            _play_wav_without_graph(editor, source.name)
             note.fields[0] = missing_field
             editor.set_note(note, hide=False, focusTo=0)
             wait_for_js_condition(
@@ -309,7 +271,7 @@ def test_play_after_field_changes_to_missing_media_shows_error(anki_mw, ffmpeg_c
                 message="Editor note did not update to the missing media reference",
             )
 
-            click_selector(editor.web, _button_selector("aqe:play"), timeout=5.0)
+            click_command(editor, "aqe:play")
             status = _wait_for_status(
                 editor,
                 lambda value: value is not None

@@ -5,10 +5,9 @@ import { stableStatusState } from "./editor-control-state.js";
 import {
   failPendingEditorIntentForOrd,
 } from "./editor-intent-controller.js";
-import type { HtmlAudioElementOperations } from "./html-audio-session-audio-element.js";
 import { completePlayback, publishPlaybackState } from "./html-audio-session-field-projection.js";
 import type { HtmlAudioSessionResources } from "./html-audio-session-resources.js";
-import type { HtmlAudioSessionEffect, HtmlAudioSessionState, HtmlAudioStartRequest } from "./html-audio-session-types.js";
+import type { HtmlAudioElementOperations, HtmlAudioSessionEffect, HtmlAudioSessionState, HtmlAudioStartRequest } from "./html-audio-session-types.js";
 import { logger } from "./logger.js";
 import type { TransportAttemptIdentity, TransportFailureIdentity, TransportSourceIdentity } from "./transport/index.js";
 

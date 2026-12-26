@@ -18,6 +18,7 @@ from .ffmpeg_output_contracts import (
     validate_intermediate_ffmpeg_output,
 )
 
+FFMPEG_RENDER_CHECKS = _runtime.FFMPEG_RENDER_CHECKS
 FFMPEG_AUDIO_CODEC_ARG = "-codec:a"
 DEFAULT_MP3_CODEC_ARGS = (FFMPEG_AUDIO_CODEC_ARG, "libmp3lame", "-q:a", "4")
 WAV_MIME_TYPE = "audio/wav"
@@ -51,6 +52,7 @@ def build_convert_audio_command(
         "-i",
         str(source_path),
         "-vn",
+        *FFMPEG_RENDER_CHECKS,
         *resolved_codec_args,
         str(output_path),
     )
@@ -71,6 +73,7 @@ def build_size_reduction_audio_command(
         "-i",
         str(source_path),
         "-vn",
+        *FFMPEG_RENDER_CHECKS,
         *resolved_codec_args,
         str(output_path),
     )
@@ -139,6 +142,7 @@ def build_ffmpeg_command(
         "-vn",
         "-filter:a",
         filters,
+        *FFMPEG_RENDER_CHECKS,
         *resolved_codec_args,
         str(output_path),
     )
@@ -162,6 +166,7 @@ def build_wav_filter_command(
         "-vn",
         "-filter:a",
         filters,
+        *FFMPEG_RENDER_CHECKS,
         *resolved_codec_args,
         str(output_path),
     )
@@ -208,6 +213,7 @@ def build_filter_complex_render_command(
         str(filter_script_path),
         "-map",
         "[out]",
+        *FFMPEG_RENDER_CHECKS,
         *resolved_codec_args,
         str(output_path),
     )
@@ -233,6 +239,7 @@ def build_region_delete_command(
         filter_complex,
         "-map",
         "[out]",
+        *FFMPEG_RENDER_CHECKS,
         *resolved_codec_args,
         str(output_path),
     )

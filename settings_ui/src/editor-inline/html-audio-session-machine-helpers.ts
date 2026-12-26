@@ -13,6 +13,7 @@ export function failedTransition(
   mediaErrorCode: number | null = null,
   mediaResponseStatus: number | null = null,
 ): HtmlAudioSessionTransition {
+  const status = playbackFailureStatus(state, reason, mediaErrorCode, mediaResponseStatus);
   return {
     state: {
       kind: "failed",
@@ -22,16 +23,14 @@ export function failedTransition(
       reason,
       mediaErrorCode,
       mediaResponseStatus,
-      recovery: playbackRecoveryFor(state, reason, mediaErrorCode, mediaResponseStatus)
-        ? "available"
-        : "none",
+      recovery: status.recovery ? "available" : "none",
     },
     effects: [
       { type: "ClearProgressFrame" },
       { type: "ClearMetadataTimer" },
       { type: "PauseAudio" },
       { type: "PublishPlaybackState", status: "stopped", cursorMs },
-      ...playbackFailureStatusEffects(state, reason, mediaErrorCode, mediaResponseStatus),
+      status,
       {
         type: "LogPlaybackTelemetry",
         event: "playback.html_failed",
@@ -39,7 +38,7 @@ export function failedTransition(
           mediaErrorCode,
           mediaResponseStatus,
           reason,
-          recoveryOffered: playbackRecoveryFor(state, reason, mediaErrorCode, mediaResponseStatus) !== undefined,
+          recoveryOffered: status.recovery !== undefined,
           sourceFilename: state.source.sourceFilename,
           sourceKind: state.source.kind,
         },
@@ -84,71 +83,63 @@ export function sourceReconfigurationEffects(state: HtmlAudioSessionState): Html
   }
 }
 
-function playbackFailureStatusEffects(
+function playbackFailureStatus(
   state: Exclude<HtmlAudioSessionState, { kind: "empty" | "failed" }>,
   reason: HtmlAudioFailureReason,
   mediaErrorCode: number | null,
   mediaResponseStatus: number | null,
-): HtmlAudioSessionEffect[] {
+): Extract<HtmlAudioSessionEffect, { type: "ShowPlaybackStatus" | "ShowPostEditPlaybackWarning" }> {
   const request = pendingPlaybackRequest(state);
-  const recovery = playbackRecoveryFor(state, reason, mediaErrorCode, mediaResponseStatus);
-  const passiveFailure = request === null && (reason === "audio_error" || reason === "metadata_timeout")
+  const postEdit = request?.source === "post_edit";
+  const passive = request === null && (reason === "audio_error" || reason === "metadata_timeout")
     ? { preserveStableError: true }
     : {};
-  if (reason === "audio_error" && mediaResponseIsMissing(mediaResponseStatus)) {
-    return [{
+  if (reason === "audio_error" && (mediaResponseStatus === 404 || mediaResponseStatus === 410)) {
+    return {
+      type: "ShowPlaybackStatus",
       kind: "error",
-      ...passiveFailure,
+      ...passive,
       statusCode: "AQE-MEDIA-002",
       statusKey: "editor.status.referenced_audio_missing",
-      type: "ShowPlaybackStatus",
-    }];
+    };
   }
-  if (request?.source === "post_edit") {
-    return [{
-      ...(recovery ? { recovery, statusCode: "AQE-PLAYBACK-002" } : {}),
-      statusKey: recovery
-        ? "editor.status.browser_audio_format_unsupported_after_edit"
-        : "editor.status.browser_audio_unavailable",
-      type: "ShowPostEditPlaybackWarning",
-    }];
+  if (reason === "audio_play_blocked") {
+    return postEdit
+      ? { type: "ShowPostEditPlaybackWarning", statusKey: "editor.status.browser_autoplay_blocked" }
+      : { type: "ShowPlaybackStatus", statusKey: "editor.status.browser_playback_blocked" };
   }
-  if (state.source.kind === "source" && reason === "audio_error" && (mediaErrorCode === 3 || mediaErrorCode === 4)) {
-    return [{
-      kind: "error",
-      ...passiveFailure,
-      ...(recovery ? { recovery } : {}),
+  const mediaPresent = mediaResponseStatus !== null && mediaResponseStatus >= 200 && mediaResponseStatus < 300;
+  if (state.source.kind === "source" && reason === "audio_error" && mediaPresent
+    && (mediaErrorCode === 3 || mediaErrorCode === 4)) {
+    const formatError = {
       statusCode: "AQE-PLAYBACK-002",
-      statusKey: "editor.status.browser_audio_format_unsupported",
+      ...conversionFor(state.ord, state.source.sourceFilename),
+    };
+    if (postEdit) {
+      return {
+        type: "ShowPostEditPlaybackWarning",
+        statusKey: "editor.status.browser_audio_format_unsupported_after_edit",
+        ...formatError,
+      };
+    }
+    return {
       type: "ShowPlaybackStatus",
-    }];
+      kind: "error",
+      statusKey: "editor.status.browser_audio_format_unsupported",
+      ...passive,
+      ...formatError,
+    };
   }
-  return [{
-    ...passiveFailure,
-    statusKey: "editor.status.browser_audio_unavailable",
-    type: "ShowPlaybackStatus",
-  }];
-}
-
-function playbackRecoveryFor(
-  state: Exclude<HtmlAudioSessionState, { kind: "empty" | "failed" }>,
-  reason: HtmlAudioFailureReason,
-  mediaErrorCode: number | null,
-  mediaResponseStatus: number | null,
-) {
-  if (state.source.kind !== "source" || reason !== "audio_error") return undefined;
-  if (mediaResponseIsMissing(mediaResponseStatus)) return undefined;
-  if (mediaErrorCode !== 3 && mediaErrorCode !== 4) return undefined;
-  if (/\.mp3(?:[\s.]*)$/i.test(state.source.sourceFilename)) return undefined;
   return {
-    fieldOrd: state.ord,
-    kind: "convert_to_mp3" as const,
-    sourceFilename: state.source.sourceFilename,
+    type: postEdit ? "ShowPostEditPlaybackWarning" : "ShowPlaybackStatus",
+    statusKey: "editor.status.browser_audio_unavailable",
+    ...passive,
   };
 }
 
-function mediaResponseIsMissing(status: number | null): boolean {
-  return status === 404 || status === 410;
+function conversionFor(fieldOrd: number, sourceFilename: string) {
+  if (/\.mp3(?:[\s.]*)$/i.test(sourceFilename)) return {};
+  return { recovery: { fieldOrd, kind: "convert_to_mp3" as const, sourceFilename } };
 }
 
 export function exhaustive(value: never): never {

@@ -68,6 +68,19 @@ def test_permission_guidance_leaves_non_permission_windows_errors_unchanged(monk
     assert message_with_permission_guidance(message, OSError(28, message)) == message
 
 
+def test_external_tool_guidance_distinguishes_damaged_packets_from_a_broken_runtime() -> None:
+    message = external_tool_error_message(
+        "ffmpeg version 8\n[in#0/wav] corrupt input packet in stream 0", tool_name="ffmpeg",
+    )
+    assert "source file is complete" in message
+    assert "managed runtime" not in message
+
+
+def test_external_tool_guidance_for_empty_output() -> None:
+    message = external_tool_error_message("Output file is empty, nothing was encoded", tool_name="ffmpeg")
+    assert "edit produced no audio" in message
+
+
 def test_external_tool_guidance_describes_corrupt_executable_or_model() -> None:
     message = external_tool_error_message(
         "Failed to load model: invalid ONNX protobuf",

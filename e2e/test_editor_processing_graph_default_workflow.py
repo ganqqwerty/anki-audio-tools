@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
+from e2e.audio_gestures import click_command
 from e2e.editor_graph_helpers import (
+    _graph_state_js,
     _wait_for_visualizer_track,
 )
 from e2e.editor_note_helpers import (
-    _button_selector,
-    _click_and_wait_for_new_file,
     _configure_ffmpeg,
     _open_editor,
     _sound_filename,
@@ -21,10 +21,13 @@ from e2e.editor_note_helpers import (
 )
 from e2e.helpers import (
     generate_tone,
-    run_js,
     wait_for_condition,
+    wait_for_js,
     wait_for_js_condition,
 )
+from e2e.test_editor_convert_workflow import _wait_for_generated_audio
+
+pytestmark = pytest.mark.trusted_input
 
 
 def _split_popover_state_js(command: str, ord_: int = 0) -> str:
@@ -61,36 +64,16 @@ def _split_popover_state_js(command: str, ord_: int = 0) -> str:
     """
 
 
-def _click_latest_enabled_button_js(command: str, ord_: int = 0) -> str:
-    return _latest_enabled_button_js(command, ord_, click=True)
-
-
-def _latest_enabled_button_js(command: str, ord_: int = 0, *, click: bool = False) -> str:
-    selector = _button_selector(command, ord_)
-    click_statement = "node.click();" if click else ""
-    return f"""
-    (() => {{
-      const nodes = Array.from(document.querySelectorAll({selector!r}));
-      const node = nodes.reverse().find((candidate) => (
-        candidate instanceof HTMLButtonElement &&
-        candidate.disabled !== true &&
-        candidate.getAttribute("aria-disabled") !== "true"
-      ));
-      if (!node) return false;
-      {click_statement}
-      return true;
-    }})()
-    """
-
-
-def _click_latest_enabled_button_once(editor, command: str, ord_: int = 0) -> None:
+def _assert_wav_ready_without_warning(editor, filename: str) -> None:
     wait_for_js_condition(
         editor.web,
-        _latest_enabled_button_js(command, ord_),
-        lambda value: value is True,
+        _graph_state_js(),
+        lambda state: state is not None
+        and state["sourceFilename"] == filename
+        and state["htmlAudioReadinessState"] == "ready",
         timeout=5.0,
     )
-    run_js(editor.web, _click_latest_enabled_button_js(command, ord_))
+    assert wait_for_js(editor.web, """document.querySelector('[data-testid="aqe-playback-warning-0"]')?.hidden""")
 
 
 def _expected_processing_status(command: str) -> str:
@@ -139,13 +122,9 @@ def test_multi_field_processing_undo_redo_survives_graph_default_auto_analysis(
             ord_=2,
             timeout=10.0,
         )
-        generated_name = _click_and_wait_for_new_file(
-            editor,
-            note,
-            media_dir,
-            command,
-            sources[0].name,
-        )
+        click_command(editor, command)
+        generated_name = _wait_for_generated_audio(note, media_dir, sources[0].name, suffix=".wav", timeout=30.0)
+        assert "__aqe_" in generated_name
         _wait_for_status_flow(
             editor,
             lambda status: status["text"] == _expected_processing_status(command),
@@ -164,7 +143,8 @@ def test_multi_field_processing_undo_redo_survives_graph_default_auto_analysis(
             timeout=5.0,
         )
 
-        _click_latest_enabled_button_once(editor, "aqe:undo")
+        _assert_wav_ready_without_warning(editor, generated_name)
+        click_command(editor, "aqe:undo")
         wait_for_condition(
             lambda: _sound_filename(note.fields[0]) == sources[0].name,
             timeout=5.0,
@@ -187,7 +167,8 @@ def test_multi_field_processing_undo_redo_survives_graph_default_auto_analysis(
             and status["statusOwner"] == "edit",
             timeout=5.0,
         )
-        _click_latest_enabled_button_once(editor, "aqe:redo")
+        _assert_wav_ready_without_warning(editor, sources[0].name)
+        click_command(editor, "aqe:redo")
         wait_for_condition(
             lambda: _sound_filename(note.fields[0]) == generated_name,
             timeout=5.0,
@@ -205,6 +186,7 @@ def test_multi_field_processing_undo_redo_survives_graph_default_auto_analysis(
             timeout=5.0,
         )
 
+        _assert_wav_ready_without_warning(editor, generated_name)
         assert _sound_filename(note.fields[1]) == sources[1].name
         assert _sound_filename(note.fields[2]) == sources[2].name
     finally:

@@ -17,19 +17,25 @@ interface AcceptedEditorIntent {
 class EditorIntentController {
   private consumedDeliveryId: string | null = null;
 
-  accept(candidate: AcceptedEditorIntent): boolean {
+  pendingForOrd(ord: number) {
     const pending = editorRuntimeConfig().pendingEditorIntent;
+    if (pending?.target.fieldOrd !== ord || pending.deliveryId === this.consumedDeliveryId) return null;
+    return pending.expiresAtEpochMs > Date.now() ? pending : null;
+  }
+
+  accept(candidate: AcceptedEditorIntent): boolean {
+    const pending = this.pendingForOrd(candidate.ord);
+    if (!pending) return false;
     if (!pendingEditorIntentMatches(pending, candidate)) {
       logger.debug("editor.intent_stale", { deliveryId: candidate.deliveryId, ord: candidate.ord });
       return false;
     }
-    if (this.consumedDeliveryId === candidate.deliveryId) return false;
+    this.consumedDeliveryId = candidate.deliveryId;
     const visualizer = visualizerForOrd(candidate.ord);
     if (!visualizer) {
       sendReceipt(candidate.deliveryId, candidate.editorSessionId, Outcome.Failed);
       return false;
     }
-    this.consumedDeliveryId = candidate.deliveryId;
     startEditorPlaybackPractice(visualizer, candidate.request);
     sendReceipt(candidate.deliveryId, candidate.editorSessionId, Outcome.AutoplayAccepted);
     logger.info("editor.intent_autoplay_accepted", {
@@ -41,11 +47,8 @@ class EditorIntentController {
   }
 
   failForOrd(ord: number): void {
-    const pending = editorRuntimeConfig().pendingEditorIntent;
-    if (
-      pending?.target.fieldOrd !== ord
-      || this.consumedDeliveryId === pending.deliveryId
-    ) return;
+    const pending = this.pendingForOrd(ord);
+    if (!pending) return;
     this.consumedDeliveryId = pending.deliveryId;
     sendReceipt(pending.deliveryId, pending.target.editorSessionId, Outcome.Failed);
   }
@@ -71,6 +74,10 @@ export function acceptPendingEditorIntent(candidate: AcceptedEditorIntent): bool
   return controller().accept(candidate);
 }
 
+export function pendingEditorIntentForOrd(ord: number) {
+  return controller().pendingForOrd(ord);
+}
+
 export function failPendingEditorIntentForOrd(ord: number): void {
   controller().failForOrd(ord);
 }
@@ -86,10 +93,8 @@ function pendingEditorIntentMatches(
 ): boolean {
   return Boolean(
     pending?.schemaVersion === 1
-    && pending.expiresAtEpochMs > Date.now()
     && pending.deliveryId === candidate.deliveryId
     && pending.target.editorSessionId === candidate.editorSessionId
-    && pending.target.fieldOrd === candidate.ord
     && pending.target.sourceFilename === candidate.sourceFilename
   );
 }

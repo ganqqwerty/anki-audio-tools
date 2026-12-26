@@ -12,6 +12,7 @@ import {
 import { setRepeatEnabledForOrd } from "../src/editor-inline/actions-playback.js";
 import { readFieldState } from "../src/editor-inline/field-state-store.js";
 import { readEditorPracticeSnapshot } from "../src/editor-inline/editor-practice-controller.js";
+import { logger } from "../src/editor-inline/logger.js";
 import { disposeEditorRuntime, initializeEditorRuntime, scan } from "../src/editor-inline/runtime.js";
 import {
   commandLog,
@@ -67,11 +68,50 @@ describe("pending editor intent delivery", () => {
     const audio = prepareHtmlAudio(0);
 
     notifyPostEditPlaybackReady(0, "clip one.mp3");
-    notifyPostEditPlaybackReady(0, "clip one.mp3");
     await Promise.resolve();
 
+    setRepeatEnabledForOrd(0, true);
+    notifyPostEditPlaybackReady(0, "clip one.mp3");
+    expect(readFieldState(0).playback.repeat).toBe(true);
     expect(audio.play).toHaveBeenCalledTimes(1);
     expect(receipts()).toHaveLength(1);
+  });
+
+  it("reports a media read error before autoplay only once across scans", () => {
+    initializeEditorRuntime({ audioFieldIndices: [0], pendingEditorIntent: intent("read-failed") });
+    scan(window.__AQE_EDITOR_CONFIG__!);
+    window.__aqeSetVisualizer?.(0, track, 0);
+    const audio = document.querySelector<HTMLAudioElement>('[data-testid="aqe-audio-clock-0"]')!;
+    audio.play = vi.fn();
+    const warn = vi.spyOn(logger, "warn");
+    Object.defineProperty(audio, "error", { configurable: true, value: { code: 2 } });
+    audio.dispatchEvent(new Event("error"));
+    notifyPostEditPlaybackReady(0, "clip one.mp3");
+    notifyPostEditPlaybackReady(0, "clip one.mp3");
+    expect(audio.play).not.toHaveBeenCalled();
+    expect(receipts().map(({ payload }) => payload.outcome)).toEqual(["failed"]);
+    expect(warn.mock.calls.filter(([message]) => message === "post-edit playback failed before start")).toHaveLength(1);
+  });
+
+  it("does not report an accepted delivery as a readiness failure on later scans", async () => {
+    initializeEditorRuntime({ audioFieldIndices: [0], pendingEditorIntent: intent("blocked") });
+    scan(window.__AQE_EDITOR_CONFIG__!);
+    window.__aqeSetVisualizer?.(0, track, 0);
+    const audio = document.querySelector<HTMLAudioElement>('[data-testid="aqe-audio-clock-0"]')!;
+    Object.defineProperty(audio, "duration", { configurable: true, value: 1 });
+    audio.play = vi.fn().mockRejectedValue(new DOMException("Denied", "NotAllowedError"));
+    audio.dispatchEvent(new Event("loadedmetadata"));
+    notifyPostEditPlaybackReady(0, "clip one.mp3");
+    await Promise.resolve();
+    await Promise.resolve();
+    const warn = vi.spyOn(logger, "warn");
+    notifyPostEditPlaybackReady(0, "clip one.mp3");
+    expect(warn).not.toHaveBeenCalled();
+    expect(receipts().map(({ payload }) => payload.outcome)).toEqual(["autoplay_accepted"]);
+    expect(audio.play).toHaveBeenCalledOnce();
+    expect(document.querySelector(".aqe-playback-warning")).toHaveTextContent(
+      "Automatic playback was blocked. Click Play to listen.",
+    );
   });
 
   it("rejects expired and source-mismatched deliveries without effects", async () => {

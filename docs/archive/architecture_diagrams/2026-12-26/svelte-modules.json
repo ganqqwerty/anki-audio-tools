@@ -1558,6 +1558,7 @@
     "imports": {
       "internal": [
         "src/editor-inline/dom-selectors.js",
+        "src/editor-inline/html-audio-session-types.js",
         "src/editor-inline/logger.js",
         "src/editor-inline/transport/index.js"
       ],
@@ -1616,7 +1617,6 @@
         "src/editor-inline/control-status-renderer.js",
         "src/editor-inline/editor-control-state.js",
         "src/editor-inline/editor-intent-controller.js",
-        "src/editor-inline/html-audio-session-audio-element.js",
         "src/editor-inline/html-audio-session-field-projection.js",
         "src/editor-inline/html-audio-session-resources.js",
         "src/editor-inline/html-audio-session-types.js",
@@ -1797,7 +1797,6 @@
     "summary": "html-audio-session-reader",
     "imports": {
       "internal": [
-        "src/editor-inline/html-audio-session-audio-element.js",
         "src/editor-inline/html-audio-session-types.js",
         "src/editor-inline/transport/index.js"
       ],
@@ -1858,7 +1857,8 @@
     "summary": "html-audio-session-types",
     "imports": {
       "internal": [
-        "src/editor-inline/playback-recovery-types.js"
+        "src/editor-inline/playback-recovery-types.js",
+        "src/editor-inline/transport-public-types.js"
       ],
       "external": []
     }

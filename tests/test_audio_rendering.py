@@ -251,6 +251,7 @@ def test_render_audio_uses_expected_ffmpeg_invocation(monkeypatch, tmp_path: Pat
         "-vn",
         "-filter:a",
         "atrim=start=0.100:end=0.900",
+        "-xerror", "-abort_on", "empty_output",
         "-codec:a",
         "libmp3lame",
         "-q:a",

@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 
+from anki_audio_quick_editor.audio_commands import build_ffmpeg_command
+from anki_audio_quick_editor.audio_external import run_external_command
 from anki_audio_quick_editor.audio_processor import (
     format_ffmpeg_command,
     make_output_filename,
@@ -59,6 +61,18 @@ def _generate_input_format(path: Path, *, output_args: tuple[str, ...]) -> None:
         *output_args,
         str(path),
     )
+
+
+@pytest.mark.allow_managed_runtime
+def test_ffmpeg_render_fails_when_filter_returns_no_audio(tmp_path: Path) -> None:
+    ffmpeg, _ = _ffmpeg_paths()
+    source = tmp_path / "source.wav"
+    _generate_tone(source)
+    command = build_ffmpeg_command(
+        ffmpeg, source, "atrim=start=2", tmp_path / "empty.wav", ("-codec:a", "pcm_s16le"),
+    )
+    result = run_external_command(command, "Could not start FFmpeg.")
+    assert result.returncode != 0
 
 
 @pytest.mark.allow_managed_runtime

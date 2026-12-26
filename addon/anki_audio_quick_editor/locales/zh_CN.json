@@ -394,6 +394,8 @@
   "editor.action.convert_to_mp3": "转换为 MP3",
   "editor.status.browser_audio_format_unsupported": "Audio Quick Editor 无法播放此音频格式。",
   "editor.status.browser_audio_format_unsupported_after_edit": "Audio Quick Editor 无法播放编辑后的音频格式。",
+  "editor.status.browser_autoplay_blocked": "自动播放已被阻止。请点击“播放”收听。",
+  "editor.status.browser_playback_blocked": "播放已被阻止。请点击“播放”重试。",
   "editor.status.browser_audio_unavailable": "浏览器音频不可用。",
   "editor.status.playback_recovery_stale": "转换前音频已更改。请重新播放，然后转换当前文件。",
   "editor.status.selected_repeat_browser_audio": "选定区域的重复播放需要浏览器音频。",

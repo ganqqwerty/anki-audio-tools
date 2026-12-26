@@ -394,6 +394,8 @@
   "editor.action.convert_to_mp3": "Преобразовать в MP3",
   "editor.status.browser_audio_format_unsupported": "Этот аудиоформат нельзя воспроизвести в Audio Quick Editor.",
   "editor.status.browser_audio_format_unsupported_after_edit": "Формат отредактированного аудио нельзя воспроизвести в Audio Quick Editor.",
+  "editor.status.browser_autoplay_blocked": "Автовоспроизведение заблокировано. Чтобы прослушать запись, нажмите «Играть».",
+  "editor.status.browser_playback_blocked": "Воспроизведение заблокировано. Нажмите «Играть» ещё раз.",
   "editor.status.browser_audio_unavailable": "Браузерное аудио недоступно.",
   "editor.status.playback_recovery_stale": "Аудио изменилось до преобразования. Воспроизведите его снова, затем преобразуйте текущий файл.",
   "editor.status.selected_repeat_browser_audio": "Для повтора выбранной области нужно браузерное аудио.",

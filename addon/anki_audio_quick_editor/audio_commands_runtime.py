@@ -10,6 +10,8 @@ from .ffmpeg_output_contracts import (
     validate_intermediate_ffmpeg_output,
 )
 
+# FFmpeg can otherwise report success after skipping damaged packets or encoding no frames.
+FFMPEG_RENDER_CHECKS = ("-xerror", "-abort_on", "empty_output")
 FFMPEG_AUDIO_CODEC_ARG = "-codec:a"
 DEFAULT_MP3_CODEC_ARGS = (FFMPEG_AUDIO_CODEC_ARG, "libmp3lame", "-q:a", "4")
 # The bundled RNNoise 0.2 CLI emits a two-frame delay at 48 kHz.
@@ -34,6 +36,7 @@ def build_deep_filter_prepare_command(
         "1",
         "-ar",
         "48000",
+        *FFMPEG_RENDER_CHECKS,
         *codec_args,
         str(output_wav_path),
     )
@@ -57,6 +60,7 @@ def build_silero_vad_prepare_command(
         "1",
         "-ar",
         "16000",
+        *FFMPEG_RENDER_CHECKS,
         *codec_args,
         str(output_wav_path),
     )
@@ -123,6 +127,7 @@ def build_rnnoise_prepare_command(
         "48000",
         "-f",
         "s16le",
+        *FFMPEG_RENDER_CHECKS,
         *codec_args,
         str(output_raw_path),
     )
@@ -187,6 +192,7 @@ def build_rnnoise_encode_command(
         "-vn",
         "-af",
         f"atrim=start_sample={_RNNOISE_DELAY_SAMPLES},asetpts=PTS-STARTPTS",
+        *FFMPEG_RENDER_CHECKS,
         *resolved_codec_args,
         str(output_path),
     )
@@ -214,6 +220,7 @@ def build_spleeter_prepare_command(
         "2",
         "-ar",
         "44100",
+        *FFMPEG_RENDER_CHECKS,
         *codec_args,
         str(output_wav_path),
     )
@@ -265,6 +272,7 @@ def build_audio_encode_command(
         "-i",
         str(source_path),
         "-vn",
+        *FFMPEG_RENDER_CHECKS,
         *resolved_codec_args,
         str(output_path),
     )

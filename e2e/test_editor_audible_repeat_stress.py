@@ -126,7 +126,9 @@ def test_audible_volume_edit_during_gap_repeats_only_new_audio(anki_mw, ffmpeg_c
     try:
         _set_repeat(editor, True)
         _install_real_audio_probe(editor)
-        install_audible_capture(editor, max_duration_ms=13000)
+        # Keep observing the old element across the edit. The editor must stop it,
+        # and the probe must stay connected while the new element takes over.
+        install_audible_capture(editor, max_duration_ms=13000, retain_old_sources=True)
         click_command(editor, "aqe:play")
         _at_pass(editor, 3, gap=True)
         edited = click_command(editor, "aqe:volume-down")

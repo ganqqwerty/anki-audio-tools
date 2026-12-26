@@ -394,6 +394,8 @@
   "editor.action.convert_to_mp3": "MP3 に変換",
   "editor.status.browser_audio_format_unsupported": "この音声形式は Audio Quick Editor で再生できません。",
   "editor.status.browser_audio_format_unsupported_after_edit": "編集後の音声形式は Audio Quick Editor で再生できません。",
+  "editor.status.browser_autoplay_blocked": "自動再生がブロックされました。「再生」をクリックしてください。",
+  "editor.status.browser_playback_blocked": "再生がブロックされました。もう一度「再生」をクリックしてください。",
   "editor.status.browser_audio_unavailable": "ブラウザー音声を利用できません。",
   "editor.status.playback_recovery_stale": "変換前に音声が変更されました。もう一度再生してから、現在のファイルを変換してください。",
   "editor.status.selected_repeat_browser_audio": "選択範囲のリピート再生にはブラウザー音声が必要です。",

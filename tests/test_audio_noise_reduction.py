@@ -113,7 +113,7 @@ def test_render_noise_reduced_audio_runs_prepare_deep_filter_and_encode(
         on_command=commands.append,
     )
 
-    assert calls[0][:10] == [
+    assert calls[0][:13] == [
         FFMPEG,
         "-y",
         "-i",
@@ -123,6 +123,7 @@ def test_render_noise_reduced_audio_runs_prepare_deep_filter_and_encode(
         "1",
         "-ar",
         "48000",
+        "-xerror", "-abort_on", "empty_output",
         "-codec:a",
     ]
     assert calls[1][0:3] == [DEEP_FILTER, "-D", "--pf"]

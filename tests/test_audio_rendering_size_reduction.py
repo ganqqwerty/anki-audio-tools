@@ -56,6 +56,7 @@ def test_render_size_reduced_audio_uses_expected_ffmpeg_invocation(
         "-i",
         str(source),
         "-vn",
+        "-xerror", "-abort_on", "empty_output",
         "-codec:a",
         "libmp3lame",
         "-b:a",

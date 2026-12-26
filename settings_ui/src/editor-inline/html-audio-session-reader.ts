@@ -1,8 +1,8 @@
 import type {
   HtmlAudioElementOperations,
   HtmlAudioPortSnapshot,
-} from "./html-audio-session-audio-element.js";
-import type { HtmlAudioSessionState } from "./html-audio-session-types.js";
+  HtmlAudioSessionState,
+} from "./html-audio-session-types.js";
 import {
   transportLifecycleIsActive,
   type TransportAttemptIdentity,

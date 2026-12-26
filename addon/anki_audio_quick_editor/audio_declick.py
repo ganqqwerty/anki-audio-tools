@@ -8,7 +8,7 @@ import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
-from .audio_commands import build_audio_encode_command
+from .audio_commands import FFMPEG_RENDER_CHECKS, build_audio_encode_command
 from .audio_declick_dsp import process_declick
 from .audio_declick_settings import DeclickSettings
 from .audio_external import (
@@ -128,7 +128,7 @@ def render_declick_audio(
     with tempfile.TemporaryDirectory(prefix="aqe_declick_") as work:
         decoded, processed = Path(work) / "decoded.f32le", Path(work) / "processed.f32le"
         _run_ffmpeg((
-            str(ffmpeg), "-nostdin", "-v", "error", "-i", str(source_path),
+            str(ffmpeg), "-nostdin", "-v", "error", *FFMPEG_RENDER_CHECKS, "-i", str(source_path),
             "-map", "0:a:0", "-c:a", "pcm_f32le", "-f", "f32le", str(decoded),
         ), on_command)
         try:

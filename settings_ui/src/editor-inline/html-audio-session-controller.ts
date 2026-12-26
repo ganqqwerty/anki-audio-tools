@@ -1,8 +1,5 @@
 import { clearPlaybackWarning } from "./control-status-renderer.js";
-import {
-  createHtmlAudioElementOperations,
-  type HtmlAudioPortSnapshot,
-} from "./html-audio-session-audio-element.js";
+import { createHtmlAudioElementOperations } from "./html-audio-session-audio-element.js";
 import {
   initialHtmlAudioSessionState,
   transitionHtmlAudioSession,
@@ -31,7 +28,7 @@ import {
   type TransportInvariantRecovery,
 } from "./html-audio-session-invariants.js";
 import { logger } from "./logger.js";
-import { htmlAudioSessionPosition, htmlAudioSourceBindingKey } from "./html-audio-session-types.js";
+import { htmlAudioSessionPosition, htmlAudioSourceBindingKey, type HtmlAudioPortSnapshot } from "./html-audio-session-types.js";
 import {
   TransportIdentityRegistry,
   type TransportAttemptIdentity,

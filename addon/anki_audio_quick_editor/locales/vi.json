@@ -394,6 +394,8 @@
   "editor.action.convert_to_mp3": "Chuyển đổi sang MP3",
   "editor.status.browser_audio_format_unsupported": "Định dạng âm thanh này không thể phát trong Audio Quick Editor.",
   "editor.status.browser_audio_format_unsupported_after_edit": "Định dạng âm thanh đã chỉnh sửa không thể phát trong Audio Quick Editor.",
+  "editor.status.browser_autoplay_blocked": "Tính năng tự động phát đã bị chặn. Nhấn Phát để nghe.",
+  "editor.status.browser_playback_blocked": "Trình duyệt đã chặn phát âm thanh. Nhấn Phát để thử lại.",
   "editor.status.browser_audio_unavailable": "Âm thanh trình duyệt không khả dụng.",
   "editor.status.playback_recovery_stale": "Âm thanh đã thay đổi trước khi chuyển đổi. Hãy phát lại rồi chuyển đổi tệp hiện tại.",
   "editor.status.selected_repeat_browser_audio": "Phát lặp vùng đã chọn cần âm thanh trình duyệt.",

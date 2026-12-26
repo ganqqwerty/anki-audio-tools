@@ -130,6 +130,7 @@ def test_build_convert_audio_command_uses_format_codec_args(
         "-i",
         str(tmp_path / "source.wav"),
         "-vn",
+        "-xerror", "-abort_on", "empty_output",
         *codec_args,
         str(tmp_path / f"converted.{target_format}"),
     )
@@ -149,6 +150,7 @@ def test_build_size_reduction_audio_command_uses_source_aware_codec_args(tmp_pat
         "-i",
         str(tmp_path / "source.mp3"),
         "-vn",
+        "-xerror", "-abort_on", "empty_output",
         "-codec:a",
         "libmp3lame",
         "-b:a",
@@ -275,6 +277,7 @@ def test_build_wav_filter_command_uses_explicit_pcm_codec_args(tmp_path: Path) -
         "-vn",
         "-filter:a",
         "anull",
+        "-xerror", "-abort_on", "empty_output",
         "-codec:a",
         "pcm_s24le",
         str(tmp_path / "working.wav"),

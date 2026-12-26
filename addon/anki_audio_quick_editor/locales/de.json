@@ -407,6 +407,8 @@
   "editor.action.convert_to_mp3": "In MP3 konvertieren",
   "editor.status.browser_audio_format_unsupported": "Dieses Audioformat kann im Audio Quick Editor nicht abgespielt werden.",
   "editor.status.browser_audio_format_unsupported_after_edit": "Das bearbeitete Audioformat kann im Audio Quick Editor nicht abgespielt werden.",
+  "editor.status.browser_autoplay_blocked": "Die automatische Wiedergabe wurde blockiert. Klicke auf „Abspielen“, um das Audio zu hören.",
+  "editor.status.browser_playback_blocked": "Die Wiedergabe wurde blockiert. Klicke erneut auf „Abspielen“.",
   "editor.status.browser_audio_unavailable": "Browser-Audio ist nicht verfügbar.",
   "editor.status.playback_recovery_stale": "Das Audio wurde vor der Konvertierung geändert. Spielen Sie es erneut ab und konvertieren Sie dann die aktuelle Datei.",
   "editor.status.selected_repeat_browser_audio": "Ausgewählte Wiederholungswiedergabe benötigt Browser-Audio.",

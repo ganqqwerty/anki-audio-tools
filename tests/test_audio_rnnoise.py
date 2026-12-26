@@ -100,6 +100,7 @@ def test_render_rnnoise_audio_only_encodes_complete_output(
         "48000",
         "-f",
         "s16le",
+        "-xerror", "-abort_on", "empty_output",
         "-codec:a",
         "pcm_s16le",
         calls[0][-1],

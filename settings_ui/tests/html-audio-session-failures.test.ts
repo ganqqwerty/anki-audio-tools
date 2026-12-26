@@ -119,6 +119,25 @@ describe("html audio session failures", () => {
     expect(JSON.stringify(transition.effects)).not.toContain("convert_to_mp3");
   });
 
+  it.each([null, 403, 503])("does not diagnose a codec from a failed route probe (%s)", (status) => {
+    const transition = audioErrorTransition("clip.wav", 4, "user", status);
+    expect(transition.effects).toContainEqual({
+      statusKey: "editor.status.browser_audio_unavailable",
+      type: "ShowPlaybackStatus",
+    });
+    expect(transition.state).toMatchObject({ recovery: "none", mediaResponseStatus: status });
+  });
+
+  it("still names a decoding failure after editing an MP3 without offering conversion", () => {
+    const transition = audioErrorTransition("clip.mp3", 3, "post_edit");
+    expect(transition.effects).toContainEqual({
+      statusCode: "AQE-PLAYBACK-002",
+      statusKey: "editor.status.browser_audio_format_unsupported_after_edit",
+      type: "ShowPostEditPlaybackWarning",
+    });
+    expect(transition.state).toMatchObject({ recovery: "none" });
+  });
+
   it("keeps post-edit success separate from an actionable playback warning", () => {
     const transition = audioErrorTransition("edited.m4a", 4, "post_edit");
 

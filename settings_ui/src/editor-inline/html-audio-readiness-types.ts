@@ -6,6 +6,7 @@ export type HtmlAudioReadinessReason =
   | "audio_load_failed"
   | "audio_metadata_loading"
   | "audio_pause_failed"
+  | "audio_play_blocked"
   | "audio_play_rejected"
   | "audio_ready"
   | "audio_seek_failed"

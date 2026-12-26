@@ -110,6 +110,7 @@ def test_render_voice_only_audio_runs_prepare_spleeter_and_encode(
         "2",
         "-ar",
         "44100",
+        "-xerror", "-abort_on", "empty_output",
         "-codec:a",
         "pcm_s16le",
         calls[0][-1],

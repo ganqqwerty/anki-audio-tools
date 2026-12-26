@@ -1,4 +1,5 @@
 import { visualizerForOrd } from "./dom-selectors.js";
+import type { HtmlAudioElementOperations, HtmlAudioPortSnapshot } from "./html-audio-session-types.js";
 import { logger } from "./logger.js";
 import type {
   TransportAttemptIdentity,
@@ -9,6 +10,7 @@ interface AudioRegistration {
   readonly audio: HTMLAudioElement;
   attemptIdentity: TransportAttemptIdentity | null;
   readonly sourceIdentity: TransportSourceIdentity;
+  probingFor?: TransportSourceIdentity;
 }
 
 interface InstalledAudioHandlers {
@@ -29,34 +31,9 @@ export interface HtmlAudioPortCallbacks {
   ) => void;
   onEnded: (ord: number, identity: TransportAttemptIdentity, cursorMs: number) => void;
   onMetadataLoaded: (ord: number, identity: TransportSourceIdentity, durationMs: number) => void;
-  onPlayRejected: (ord: number, identity: TransportAttemptIdentity) => void;
+  onPlayRejected: (ord: number, identity: TransportAttemptIdentity, errorName?: string) => void;
   onPlayResolved: (ord: number, identity: TransportAttemptIdentity, nowMs: number) => void;
   onSeekFailed: (ord: number, identity: TransportAttemptIdentity, cursorMs: number) => void;
-}
-
-export interface HtmlAudioElementOperations {
-  clearAudioSource: (ord: number) => void;
-  configureAudioSource: (
-    ord: number,
-    sourceFilename: string,
-    identity: TransportSourceIdentity,
-  ) => void;
-  dispose: (ord: number) => void;
-  pauseAudio: (ord: number) => void;
-  playAudio: (ord: number, identity: TransportAttemptIdentity) => void;
-  previewPosition: (ord: number, cursorMs: number, durationMs: number) => boolean;
-  readSnapshot: (ord: number) => HtmlAudioPortSnapshot;
-  reloadAudioSource: (ord: number, identity: TransportAttemptIdentity) => void;
-  seekAudio: (ord: number, cursorMs: number, identity: TransportAttemptIdentity) => void;
-}
-
-export interface HtmlAudioPortSnapshot {
-  currentTimeMs: number;
-  hasSource: boolean;
-  paused: boolean;
-  present: boolean;
-  readyState: number | null;
-  sourceUrl: string;
 }
 
 const registrations = new Map<number, AudioRegistration>();
@@ -165,18 +142,28 @@ function playAudio(
   }
   ensureAttemptRegistration(ord, audio, identity, callbacks);
   logger.debug("html_audio_port.play_requested", {
-    attemptId: identity.attemptId,
+    ...identity,
     currentTimeMs: audioCurrentTimeMs(audio),
-    fieldInstanceId: identity.fieldInstanceId,
     ord,
     readyState: audio.readyState,
-    runtimeId: identity.runtimeId,
-    sourceInstanceId: identity.sourceInstanceId,
     src: audio.getAttribute("src") || "",
   });
-  Promise.resolve(audio.play())
-    .then(() => callbacks.onPlayResolved(ord, identity, Date.now()))
-    .catch(() => callbacks.onPlayRejected(ord, identity));
+  Promise.resolve(audio.play()).then(
+    () => callbacks.onPlayResolved(ord, identity, Date.now()),
+    (error: unknown) => {
+      const errorName = error instanceof Error || error instanceof DOMException ? error.name : "unknown";
+      logger.debug("html_audio_port.play_rejected", {
+        ...identity, ord, errorName, readyState: audio.readyState,
+        mediaErrorCode: audio.error?.code ?? null,
+        hasBeenActive: navigator.userActivation?.hasBeenActive,
+      });
+      if (callbacks.currentAttemptIdentity(ord) !== identity) return;
+      // An error event and play() rejection can arrive in either order.
+      // Keep the media error and its route probe authoritative for this attempt.
+      if (audio.error) reportMediaError(ord, audio, callbacks);
+      else callbacks.onPlayRejected(ord, identity, errorName);
+    },
+  );
 }
 
 function ensureAttemptRegistration(
@@ -258,22 +245,7 @@ function installStableAudioHandlers(
     if (!registration || !attemptIdentity) return;
     callbacks.onEnded(ord, attemptIdentity, audioBoundaryDurationMs(audio));
   };
-  const error = (): void => {
-    const registration = currentRegistration(ord, audio);
-    if (!registration) return;
-    const identity = registration.attemptIdentity ?? registration.sourceIdentity;
-    const mediaErrorCode = audio.error?.code ?? null;
-    const failedSrc = audio.getAttribute("src") || "";
-    const report = (mediaResponseStatus: number | null): void => {
-      if (audio.getAttribute("src") !== failedSrc) return;
-      callbacks.onAudioError(ord, identity, audioCurrentTimeMs(audio), mediaErrorCode, mediaResponseStatus);
-    };
-    if (mediaErrorCode === 3 || mediaErrorCode === 4) {
-      void mediaResponseStatusFor(failedSrc).then(report);
-    } else {
-      report(null);
-    }
-  };
+  const error = (): void => reportMediaError(ord, audio, callbacks);
   const handlers = { audio, ended, error, loadedmetadata };
   audio.addEventListener("loadedmetadata", loadedmetadata);
   audio.addEventListener("ended", ended);
@@ -329,10 +301,29 @@ function currentRegistration(ord: number, audio: HTMLAudioElement): AudioRegistr
   return registration?.audio === audio ? registration : null;
 }
 
+function reportMediaError(ord: number, audio: HTMLAudioElement, callbacks: HtmlAudioPortCallbacks): void {
+  const registration = currentRegistration(ord, audio);
+  if (!registration) return;
+  const identity = registration.attemptIdentity ?? registration.sourceIdentity;
+  if (registration.probingFor === identity) return;
+  const mediaErrorCode = audio.error?.code ?? null;
+  const failedSrc = audio.getAttribute("src") || "";
+  const report = (mediaResponseStatus: number | null): void => {
+    if (currentRegistration(ord, audio) !== registration || audio.getAttribute("src") !== failedSrc) return;
+    callbacks.onAudioError(ord, identity, audioCurrentTimeMs(audio), mediaErrorCode, mediaResponseStatus);
+  };
+  if (mediaErrorCode === 3 || mediaErrorCode === 4) {
+    registration.probingFor = identity;
+    void mediaResponseStatusFor(failedSrc).then(report);
+  } else {
+    report(null);
+  }
+}
+
 async function mediaResponseStatusFor(src: string): Promise<number | null> {
   if (!src) return null;
   try {
-    const response = await fetch(src, { cache: "no-store", method: "HEAD" });
+    const response = await fetch(src, { cache: "no-store", method: "HEAD", signal: AbortSignal.timeout(2000) });
     return response.status;
   } catch {
     return null;

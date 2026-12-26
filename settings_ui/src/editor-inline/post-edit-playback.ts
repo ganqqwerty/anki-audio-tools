@@ -23,6 +23,7 @@ import { htmlAudioReadinessFor } from "./audio-readiness.js";
 import {
   acceptPendingEditorIntent,
   failPendingEditorIntentForOrd,
+  pendingEditorIntentForOrd,
 } from "./editor-intent-controller.js";
 
 class PostEditPlaybackRuntime {
@@ -63,8 +64,8 @@ export function rememberPostEditPlaybackIntent(
 }
 
 export function postEditPlaybackIntentForOrd(ord: number): PostEditPlaybackIntent | null {
-  const pending = editorRuntimeConfig().pendingEditorIntent;
-  if (pending?.target.fieldOrd !== ord) return null;
+  const pending = pendingEditorIntentForOrd(ord);
+  if (!pending) return null;
   return {
     repeat: pending.autoplay.kind === AutoplayKind.Repeat,
     repeatPauseSeconds: normalizedRepeatPauseSeconds(pending.autoplay.repeatPauseMs / 1000),
@@ -72,8 +73,8 @@ export function postEditPlaybackIntentForOrd(ord: number): PostEditPlaybackInten
 }
 
 export function notifyPostEditPlaybackReady(ord: number, sourceFilename: string): void {
-  const pending = editorRuntimeConfig().pendingEditorIntent;
-  if (pending?.target.fieldOrd !== ord) return;
+  const pending = pendingEditorIntentForOrd(ord);
+  if (!pending) return;
   if (pending.target.sourceFilename !== sourceFilename) {
     logger.warn("post-edit playback ready deferred: source mismatch", postEditPlaybackDiagnosticContext(ord, sourceFilename));
     return;
@@ -99,11 +100,12 @@ export function notifyPostEditPlaybackReady(ord: number, sourceFilename: string)
   }
   if (readiness.failed) {
     failPendingEditorIntentForOrd(ord);
-    logger.warn("post-edit playback ready rejected: browser audio unavailable", {
+    logger.warn("post-edit playback failed before start", {
       ...postEditPlaybackDiagnosticContext(ord, sourceFilename),
       htmlAudioReadinessReason: readiness.reason,
       htmlAudioReadinessState: readiness.state,
     });
+    return;
   }
   if (readiness.ready) {
     acceptReadyPostEditIntent(ord, sourceFilename);

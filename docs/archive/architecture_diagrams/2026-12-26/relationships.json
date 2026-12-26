@@ -9667,6 +9667,12 @@
   },
   {
     "source": "src/editor-inline/html-audio-session-audio-element.ts",
+    "target": "src/editor-inline/html-audio-session-types.js",
+    "type": "svelte_import",
+    "source_category": "logic"
+  },
+  {
+    "source": "src/editor-inline/html-audio-session-audio-element.ts",
     "target": "src/editor-inline/logger.js",
     "type": "svelte_import",
     "source_category": "logic"
@@ -9812,12 +9818,6 @@
   {
     "source": "src/editor-inline/html-audio-session-effect-executor.ts",
     "target": "src/editor-inline/editor-intent-controller.js",
-    "type": "svelte_import",
-    "source_category": "logic"
-  },
-  {
-    "source": "src/editor-inline/html-audio-session-effect-executor.ts",
-    "target": "src/editor-inline/html-audio-session-audio-element.js",
     "type": "svelte_import",
     "source_category": "logic"
   },
@@ -10111,12 +10111,6 @@
   },
   {
     "source": "src/editor-inline/html-audio-session-reader.ts",
-    "target": "src/editor-inline/html-audio-session-audio-element.js",
-    "type": "svelte_import",
-    "source_category": "logic"
-  },
-  {
-    "source": "src/editor-inline/html-audio-session-reader.ts",
     "target": "src/editor-inline/html-audio-session-types.js",
     "type": "svelte_import",
     "source_category": "logic"
@@ -10214,6 +10208,12 @@
   {
     "source": "src/editor-inline/html-audio-session-types.ts",
     "target": "src/editor-inline/playback-recovery-types.js",
+    "type": "svelte_import",
+    "source_category": "types"
+  },
+  {
+    "source": "src/editor-inline/html-audio-session-types.ts",
+    "target": "src/editor-inline/transport-public-types.js",
     "type": "svelte_import",
     "source_category": "types"
   },

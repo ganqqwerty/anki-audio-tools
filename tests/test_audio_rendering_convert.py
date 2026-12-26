@@ -59,6 +59,7 @@ def test_render_converted_audio_uses_expected_ffmpeg_invocation(monkeypatch, tmp
         "-i",
         str(tmp_path / "source.wav"),
         "-vn",
+        "-xerror", "-abort_on", "empty_output",
         "-codec:a",
         "flac",
         "-compression_level",

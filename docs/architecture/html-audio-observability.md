@@ -14,6 +14,44 @@ The session state is the behavioral source of truth. Browser audio element
 state, graph state, field state, and runtime DOM state are observations or UI
 projections unless they are converted into explicit session events.
 
+### Diagnose a playback warning
+
+Match `playback.html_failed` to the current field, filename and playback attempt.
+For a rejected Play request, also check `html_audio_port.play_rejected` for
+`errorName`, `hasBeenActive`, `readyState` and `mediaErrorCode`.
+
+| Evidence | What it means | What to check |
+| --- | --- | --- |
+| `audio_play_blocked`, `NotAllowedError`, no media error | The WebView denied playback. A scripted click may lack user activation. | Keep the edit result visible and prompt the user to click Play. A real first click should work for a normal PCM WAV. Investigate repeated blocks after a trusted click. |
+| `AbortError` just after Pause, Stop or a source change | The browser cancelled a pending Play request. | The cancelled attempt should have no further effect. A warning from that old attempt is a bug. |
+| Media error 3 or 4 and HTTP 404 or 410 | Anki could not serve the file. | Check the field, media folder and sync. A missing file immediately after a successful write needs investigation. |
+| Media error 3 or 4 and HTTP 2xx | The route exists but the WebView could not decode the audio. | Check the codec and decode the entire file. A WAV extension alone cannot tell you the codec or prove that the data is complete. |
+| `metadata_timeout`, seek failure, network error, failed probe or other rejection | The cause is still unclear. The generic “Browser audio is unavailable” message applies here. | Check the event order, source identity, media route and I/O. Treat reproducible failures on a valid local PCM WAV as bugs. |
+
+The editor waits for the render to finish and for Anki to write the bytes before
+changing the sound reference. A successful metadata read only proves that the
+browser read enough to report a duration. FFmpeg render commands use `-xerror`
+and `-abort_on empty_output` to reject reported decode errors and empty results
+before publication. These checks cannot detect a source that already ends early
+with a valid header and complete frames.
+
+To check a suspect file, run the following command on the original and then on
+the generated file. It decodes the first audio stream without writing a new file.
+
+```sh
+ffmpeg -v error -xerror -err_detect explode -i "clip.wav" -map 0:a:0 -abort_on empty_output -f null -
+```
+
+If only the generated file fails, keep both files and the render log. If both
+pass, check whether the WebView supports the codec and whether Anki served
+the same file that you tested.
+
+Use `e2e/test_editor_audible_wav_autoplay.py` for a real first edit and for a
+scripted edit followed by a trusted Play click. Each edit may request autoplay
+once. Later scans must leave the warning and the user's repeat choice alone.
+Use `e2e/test_editor_truncated_wav_workflow.py` to check that a failed edit
+preserves the note and source file.
+
 ### Decode failures and explicit recovery
 
 Anki Reviewer playback and Audio Quick Editor playback do not establish the
@@ -26,11 +64,11 @@ The audio element's native `MediaError.code` and media-route response status
 must survive into the HTML audio session event and failure telemetry. Chromium
 uses code `4` both for an unsupported codec and for a missing media route, so
 code alone is not a sufficient classifier. On code `3` or `4`, the audio clock
-probes the same source with `HEAD`: `404`/`410` remains `AQE-MEDIA-002`, while a
-present canonical non-MP3 source produces `AQE-PLAYBACK-002` and a typed
-**Convert to MP3** recovery action. The probe runs only after failure; normal
-playback makes no extra request. Aborted, network, and unknown errors remain
-generic browser-audio failures.
+probes the same source with `HEAD` once per failed attempt. A concurrent
+`play()` rejection must preserve the probe result. HTTP `404` and `410` produce
+`AQE-MEDIA-002`. A `2xx` response for the current note audio produces
+`AQE-PLAYBACK-002`. The editor offers **Convert to MP3** only for non-MP3
+sources in this case. Normal playback makes no extra request.
 
 Recovery is explicit and non-destructive. Until the user clicks the action,
 the note reference, media files, graph, history, and sync-visible state do not

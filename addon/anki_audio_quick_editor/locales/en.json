@@ -467,6 +467,8 @@
   "editor.action.convert_to_mp3": "Convert to MP3",
   "editor.status.browser_audio_format_unsupported": "This audio format cannot be played in Audio Quick Editor.",
   "editor.status.browser_audio_format_unsupported_after_edit": "The edited audio format cannot be played in Audio Quick Editor.",
+  "editor.status.browser_autoplay_blocked": "Automatic playback was blocked. Click Play to listen.",
+  "editor.status.browser_playback_blocked": "Playback was blocked. Click Play to try again.",
   "editor.status.browser_audio_unavailable": "Browser audio is unavailable.",
   "editor.status.playback_recovery_stale": "The audio changed before conversion. Try playing it again, then convert the current file.",
   "editor.status.selected_repeat_browser_audio": "Selected repeat playback needs browser audio.",
