@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from .audio_declick_settings import declick_overrides
 from .audio_dereverb_settings import dereverb_overrides
 from .audio_formats import validate_target_format
 from .audio_operation_params_types import (
@@ -51,6 +52,7 @@ def parameters_from_raw(
     pause_min_silence_seconds: Any = None,
     pause_min_speech_seconds: Any = None,
     pause_preprocess_denoise: Any = None,
+    declick: object = None,
     dereverb: Any = None,
     denoise_algorithm: Any = None,
     dpdfnet_attn_limit_db: Any = None,
@@ -59,9 +61,9 @@ def parameters_from_raw(
 ) -> AudioOperationParameters:
     """Normalize raw UI values into clamped operation parameters."""
     size_reduction = size_reduction or RawSizeReductionParameters()
-    dereverb_values = dereverb_overrides(dereverb)
+    effects = dereverb_overrides(dereverb) | declick_overrides(declick)
     return AudioOperationParameters(
-        **dereverb_values,  # type: ignore[arg-type]
+        **effects,  # type: ignore[arg-type]
         volume_step_db=_clamp_float(
             _float_or_none(volume_step_db),
             MIN_VOLUME_STEP_DB,

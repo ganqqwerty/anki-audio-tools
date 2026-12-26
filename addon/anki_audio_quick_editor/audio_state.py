@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from .audio_declick_settings import DeclickSettings
 from .audio_dereverb_settings import DereverbSettings
 from .audio_formats import DEFAULT_OUTPUT_FORMAT, normalize_output_format
 from .audio_pause_settings import (
@@ -69,6 +70,7 @@ class AudioProcessingConfig:
     ffmpeg_path: str = field(default_factory=default_ffmpeg_path)
     deep_filter_post_filter: bool = True
     dpdfnet_attn_limit_db: float = DEFAULT_DPDFNET_ATTENUATION_LIMIT_DB
+    declick: DeclickSettings = field(default_factory=DeclickSettings)
     dereverb: DereverbSettings = field(default_factory=DereverbSettings)
     denoise_algorithm: str = "standard"
     pitch_hum_mode: str = "direct"
@@ -188,6 +190,7 @@ class AudioProcessingConfig:
             dpdfnet_attn_limit_db=normalize_dpdfnet_attn_limit_db(
                 config.get("dpdfnet_attn_limit_db", cls.dpdfnet_attn_limit_db)
             ),
+            declick=DeclickSettings.from_mapping(config),
             dereverb=DereverbSettings.from_mapping(config),
             denoise_algorithm=str(config.get("denoise_algorithm", cls.denoise_algorithm)),
             pitch_hum_mode=str(config.get("pitch_hum_mode", cls.pitch_hum_mode)),

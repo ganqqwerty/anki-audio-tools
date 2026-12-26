@@ -216,3 +216,10 @@ def test_first_supported_sound_filename_returns_first_supported_reference() -> N
 def test_trigger_rules_reject_browser_only_normalization() -> None:
     with pytest.raises(ValueError, match="Unsupported trigger operation"):
         trigger_rules_from_raw([_operation_rule(operation="normalize_volume")])
+
+
+def test_new_declick_parameters_leave_existing_trigger_fingerprints_unchanged() -> None:
+    presets = _preset()
+    operation, recipe = trigger_rules_from_raw([_operation_rule(), _preset_rule()], presets=presets)
+    assert "declick_" not in action_fingerprint(operation, presets)
+    assert "declick_" not in action_fingerprint(recipe, presets)

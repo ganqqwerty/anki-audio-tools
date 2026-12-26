@@ -61,6 +61,7 @@ def _editor_fields() -> list[tuple[str, str, list[str]]]:
             [
                 "aqe:convert",
                 "aqe:reduce-size",
+                "aqe:declick",
                 "aqe:pitch-hum",
                 "aqe:share",
                 "aqe:delete-selection",
@@ -111,6 +112,7 @@ def _editor_py_bridge() -> str:
     lines.append("")
     lines.append("    aqe_denoise_standard --> non_proc")
     lines.append("    aqe_convert --> payload_handler")
+    lines.append("    aqe_declick --> payload_handler")
     return "\n".join(lines)
 
 

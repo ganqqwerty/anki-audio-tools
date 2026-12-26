@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, replace
 
+from .audio_declick_settings import DeclickSettings, declick_overrides
 from .audio_dereverb_settings import DereverbSettings, dereverb_overrides
 from .audio_operation_params_types import AudioOperationParameters
 from .audio_pause_settings import (
@@ -23,6 +24,9 @@ def effective_config_for_operation(
     parameters: AudioOperationParameters,
 ) -> AudioProcessingConfig:
     """Return the render config after applying operation-local parameters."""
+    if operation == "declick":
+        values = config.declick.to_mapping() | declick_overrides(asdict(parameters))
+        return replace(config, declick=DeclickSettings.from_mapping(values))
     if operation == "dereverb":
         values = config.dereverb.to_mapping() | dereverb_overrides(asdict(parameters))
         return replace(config, dereverb=DereverbSettings.from_mapping(values))

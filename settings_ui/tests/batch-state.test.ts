@@ -1,4 +1,5 @@
 import { dereverbValues } from "../src/lib/dereverb-parameters.js";
+import { declickValues } from "../src/lib/declick-parameters.js";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -21,6 +22,7 @@ import type { BatchFormState } from "../src/batch/batch-state.js";
 function form(overrides: Partial<BatchFormState> = {}): BatchFormState {
   return {
     dereverb: dereverbValues(),
+    declick: declickValues(),
     operation: BatchOperationName.Graph,
     selectedFields: {},
     sourceField: "Audio",

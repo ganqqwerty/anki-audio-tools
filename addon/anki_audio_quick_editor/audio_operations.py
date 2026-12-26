@@ -12,6 +12,7 @@ OP_GRAPH = "graph"
 OP_CONVERT = "convert"
 OP_REDUCE_SIZE = "reduce_size"
 OP_DEREVERB = "dereverb"
+OP_DECLICK = "declick"
 OP_DENOISE = "denoise"
 OP_REMOVE_PAUSES = "remove_pauses"
 OP_SLOWER = "slower"
@@ -26,6 +27,7 @@ TRANSFORM_OPERATIONS = (
     OP_REDUCE_SIZE,
     OP_DENOISE,
     OP_DEREVERB,
+    OP_DECLICK,
     OP_REMOVE_PAUSES,
     OP_SLOWER,
     OP_FASTER,
@@ -42,6 +44,7 @@ OPERATION_LABELS: dict[str, str] = {
     OP_REDUCE_SIZE: "Smaller",
     OP_DENOISE: "Denoise",
     OP_DEREVERB: "De-reverb",
+    OP_DECLICK: "Mouth De-click",
     OP_REMOVE_PAUSES: "Shorten Pauses",
     OP_SLOWER: "Slower",
     OP_FASTER: "Faster",
@@ -57,6 +60,7 @@ OPERATION_LABEL_KEYS: dict[str, str] = {
     OP_REDUCE_SIZE: "operation.reduce_size",
     OP_DENOISE: "operation.denoise",
     OP_DEREVERB: "operation.dereverb",
+    OP_DECLICK: "operation.declick",
     OP_REMOVE_PAUSES: "operation.remove_pauses",
     OP_SLOWER: "operation.slower",
     OP_FASTER: "operation.faster",

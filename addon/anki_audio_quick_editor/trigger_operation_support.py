@@ -7,6 +7,7 @@ import html
 from .audio_processor import (
     render_audio,
     render_converted_audio,
+    render_declick_audio,
     render_dereverb_audio,
     render_size_reduced_audio,
 )
@@ -26,6 +27,7 @@ def trigger_operation_deps() -> BatchOperationDeps:
         analyze_prosody_cached=analyze_prosody_cached,
         render_audio=render_audio,
         render_converted_audio=render_converted_audio,
+        render_declick_audio=render_declick_audio,
         render_dereverb_audio=render_dereverb_audio,
         render_size_reduced_audio=render_size_reduced_audio,
         render_batch_denoise=render_batch_denoise,

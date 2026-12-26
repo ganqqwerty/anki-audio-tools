@@ -57,7 +57,9 @@ EDITOR_INTEGRATION_CONTRACTS: dict[str, ModuleContract] = {
     "editor_webview_injection": contract(
         "editor_webview_injection",
         layer=Layer.UI_ADAPTER,
-        allowed_addon_deps=("audio_dereverb_settings",
+        allowed_addon_deps=(
+            "audio_declick_settings",
+            "audio_dereverb_settings",
             "audio_processing_presets",
             "editor_callbacks",
             "editor_history_settings",

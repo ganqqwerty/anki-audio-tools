@@ -84,3 +84,9 @@ The original weights and this adaptation use [CC BY-SA 4.0](https://creativecomm
 Rostrum exported the multilingual checkpoint, kept the speech head, and represented
 complex values as real and imaginary pairs. Audio Quick Editor uses that graph unchanged.
 The [reference implementation](https://github.com/kwatcharasupat/bandit-v2) uses Apache 2.0.
+
+## Mouth De-click
+
+The built-in filters adapt Anti-Chavk Open, Airwindows DeCrackle by Chris Johnson and Paradigm E Declicker. See [their MIT notices](../declick-LICENSE.txt).
+
+The optional host uses [Pedalboard 0.9.26 from Spotify](https://github.com/spotify/pedalboard/tree/v0.9.26). The bundled wheels contain its GPLv3 license. Audio Quick Editor does not distribute iZotope software or licenses.

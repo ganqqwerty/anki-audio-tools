@@ -38,11 +38,13 @@ import type {
 } from "$lib/types.js";
 
 import { dereverbValues, type DereverbValues } from "../lib/dereverb-parameters.js";
+import { declickValues, type DeclickValues } from "../lib/declick-parameters.js";
 
 export type BatchBundleInitialState = BatchInitialState | AudioExportInitialState;
 
 export interface BatchFormState {
   dereverb: DereverbValues;
+  declick: DeclickValues;
   operation: BatchOperationName;
   selectedFields: Record<string, Set<string>>;
   sourceField: string;
@@ -77,6 +79,8 @@ export const FALLBACK_BATCH_INITIAL_STATE: BatchInitialState = {
   operations: [
     { operation: BatchOperationName.Dereverb, label: "De-reverb", requires_target_field: false,
       parameter_kind: BatchParameterKind.Dereverb, parameter_name: BatchParameterName.DereverbAlgorithm },
+    { operation: BatchOperationName.Declick, label: "Mouth De-click", requires_target_field: false,
+      parameter_kind: BatchParameterKind.Declick, parameter_name: BatchParameterName.DeclickAlgorithm },
     {
       operation: BatchOperationName.Graph,
       label: "Graph",
@@ -181,6 +185,7 @@ export function initialFormState(state: BatchInitialState): BatchFormState {
   const firstPreset = state.processing_presets[0]?.id ?? "";
   return {
     dereverb: dereverbValues(state.defaults),
+    declick: declickValues(state.defaults),
     operation: firstOperation,
     selectedFields: Object.fromEntries((state.normalization_fields ?? []).map(group => [group.notetype_name, new Set(group.fields)])),
     sourceField: firstField,
@@ -285,6 +290,7 @@ export function batchStartRequest(
     request.parameters.pause_preprocess_denoise = pauseParams.preprocessDenoise;
   }
   if (operation?.parameter_kind === BatchParameterKind.Dereverb) request.parameters = dereverbValues(form.dereverb);
+  if (operation?.parameter_kind === BatchParameterKind.Declick) request.parameters = declickValues(form.declick);
   if (operation?.parameter_name === BatchParameterName.DenoiseAlgorithm) {
     request.parameters.denoise_algorithm = form.denoiseAlgorithm;
     if (form.denoiseAlgorithm === DenoiseAlgorithm.Dpdfnet) {

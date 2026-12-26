@@ -441,13 +441,13 @@
       }
     },
     "BatchOperationName": {
-      "enum": ["graph", "convert", "reduce_size", "denoise", "dereverb", "remove_pauses", "slower", "faster", "volume_down", "volume_up", "normalize_volume", "preset"]
+      "enum": ["graph", "convert", "reduce_size", "denoise", "dereverb", "declick", "remove_pauses", "slower", "faster", "volume_down", "volume_up", "normalize_volume", "preset"]
     },
     "BatchParameterKind": {
-      "enum": ["none", "speed", "volume", "pause", "denoise", "format", "size_reduction", "preset", "dereverb"]
+      "enum": ["none", "speed", "volume", "pause", "denoise", "format", "size_reduction", "preset", "dereverb", "declick"]
     },
     "BatchParameterName": {
-      "enum": ["none", "speed_step", "volume_step_db", "pause_aggressiveness", "denoise_algorithm", "target_format", "size_reduction_mode", "preset_id", "dereverb_algorithm"]
+      "enum": ["none", "speed_step", "volume_step_db", "pause_aggressiveness", "denoise_algorithm", "target_format", "size_reduction_mode", "preset_id", "dereverb_algorithm", "declick_algorithm"]
     },
     "BatchPauseAggressiveness": {
       "enum": ["gentle", "normal", "aggressive"]
@@ -519,7 +519,11 @@
         "dereverb_taps": {"type": "integer", "minimum": 2, "maximum": 30},
         "dereverb_delay": {"type": "integer", "minimum": 1, "maximum": 10},
         "dereverb_iterations": {"type": "integer", "minimum": 1, "maximum": 10},
-        "dereverb_cathar_strength": {"type": "number", "minimum": 0, "maximum": 5}
+        "dereverb_cathar_strength": {"type": "number", "minimum": 0, "maximum": 5},
+        "declick_algorithm": {"type": "string", "enum": ["speech", "decrackle", "declicker", "izotope"]},
+        "declick_sensitivity": {"type": "integer", "minimum": 0, "maximum": 100},
+        "declick_strength": {"type": "integer", "minimum": 0, "maximum": 100},
+        "declick_max_click_ms": {"type": "number", "minimum": 0.1, "maximum": 5}
       }
     },
     "BatchOperationOption": {
@@ -606,7 +610,11 @@
         "dereverb_taps": {"type": "integer", "minimum": 2, "maximum": 30},
         "dereverb_delay": {"type": "integer", "minimum": 1, "maximum": 10},
         "dereverb_iterations": {"type": "integer", "minimum": 1, "maximum": 10},
-        "dereverb_cathar_strength": {"type": "number", "minimum": 0, "maximum": 5}
+        "dereverb_cathar_strength": {"type": "number", "minimum": 0, "maximum": 5},
+        "declick_algorithm": {"type": "string", "enum": ["speech", "decrackle", "declicker", "izotope"]},
+        "declick_sensitivity": {"type": "integer", "minimum": 0, "maximum": 100},
+        "declick_strength": {"type": "integer", "minimum": 0, "maximum": 100},
+        "declick_max_click_ms": {"type": "number", "minimum": 0.1, "maximum": 5}
       }
     },
     "BatchInitialState": {

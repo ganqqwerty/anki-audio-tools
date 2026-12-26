@@ -13,6 +13,7 @@ import {
   type TriggerSettingsMetadata,
 } from "$lib/types.js";
 import { dereverbValues } from "$lib/dereverb-parameters.js";
+import { declickValues } from "$lib/declick-parameters.js";
 import { pauseDetectionAlgorithmOrDefault } from "$lib/audio-operation-parameters.js";
 
 export const TRIGGER_OPERATIONS = [
@@ -21,6 +22,7 @@ export const TRIGGER_OPERATIONS = [
   AudioTriggerRuleOperation.ReduceSize,
   AudioTriggerRuleOperation.Denoise,
   AudioTriggerRuleOperation.Dereverb,
+  AudioTriggerRuleOperation.Declick,
   AudioTriggerRuleOperation.RemovePauses,
   AudioTriggerRuleOperation.Slower,
   AudioTriggerRuleOperation.Faster,
@@ -97,6 +99,7 @@ export function parametersForTriggerOperation(
     };
   }
   if (operation === AudioTriggerRuleOperation.Dereverb) return dereverbValues({ ...dereverbValues(config), ...current });
+  if (operation === AudioTriggerRuleOperation.Declick) return declickValues({ ...declickValues(config), ...current });
   if (operation === AudioTriggerRuleOperation.Denoise) {
     return {
       denoise_algorithm: current.denoise_algorithm ?? config.denoise_algorithm,

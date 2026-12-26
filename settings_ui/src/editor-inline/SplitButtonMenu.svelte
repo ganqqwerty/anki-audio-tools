@@ -1,6 +1,5 @@
 <script lang="ts">
-  import DereverbSplitOptions from "./DereverbSplitOptions.svelte";
-  import type { DereverbValues } from "../lib/dereverb-parameters.js";
+  import EffectSplitOptions, { type EffectOptions } from "./EffectSplitOptions.svelte";
   import { Popover } from "bits-ui";
   import { t } from "../lib/i18n.js";
 
@@ -41,8 +40,7 @@
     showRunButton,
     sourceFilename = null,
     targetOrd,
-    dereverb,
-    applyDereverb,
+    effects,
     denoiseAlgorithm,
     dpdfnetAttnLimitDb,
     graphVoiceRange,
@@ -112,8 +110,7 @@
     showRunButton: boolean;
     sourceFilename?: string | null;
     targetOrd: number;
-    dereverb: DereverbValues;
-    applyDereverb: (values: DereverbValues) => void;
+    effects: EffectOptions;
     denoiseAlgorithm: DenoiseAlgorithm;
     dpdfnetAttnLimitDb: number;
     graphVoiceRange: GraphVoiceRange;
@@ -231,8 +228,8 @@
           voiceLock={graphVoiceLock}
           voiceRange={graphVoiceRange}
         />
-      {:else if button.command === "aqe:dereverb"}
-        <DereverbSplitOptions values={dereverb} onChange={applyDereverb} {targetOrd}
+      {:else if button.command === "aqe:dereverb" || button.command === "aqe:declick"}
+        <EffectSplitOptions {button} {effects} {targetOrd} slug={menuSlug}
           onSaveDefault={applySaveDefault} saved={defaultSaved} onRun={onPrimaryClick} {showRunButton} />
       {:else if button.command === "aqe:record-voice"}
         <RecordingSplitOptions

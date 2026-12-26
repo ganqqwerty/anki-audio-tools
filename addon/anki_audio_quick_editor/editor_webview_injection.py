@@ -6,6 +6,7 @@ import logging
 from typing import Any
 
 from . import editor_persistent_undo
+from .audio_declick_settings import DeclickSettings
 from .audio_dereverb_settings import DereverbSettings
 from .audio_processing_presets import presets_from_raw
 from .editor_history_settings import (
@@ -114,6 +115,7 @@ def editor_injection_script(editor: Any, note: Any) -> str:
             "pauseSileroPreprocessDenoise": bool(
                 config.get("pause_silero_preprocess_denoise", False)
             ),
+            "declick": DeclickSettings.from_mapping(config).to_mapping(),
             "dereverb": DereverbSettings.from_mapping(config).to_mapping(),
             "denoiseAlgorithm": str(config.get("denoise_algorithm", "standard")),
             "pitchHumMode": str(config.get("pitch_hum_mode", "direct")),

@@ -7,6 +7,7 @@ Current wheel set:
 
 - `praat-parselmouth==0.4.7`
 - `numpy==2.4.6`
+- `pedalboard==0.9.26` for the optional RX plug-in host
 
 Wheels are grouped by the add-on's supported platform keys:
 

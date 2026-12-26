@@ -4,13 +4,13 @@ This document is the shared behavior contract for inline editor buttons that mod
 
 Ground truth for this document is the current toolbar registry in `settings_ui/src/lib/editor-toolbar-buttons.ts`, the settings-facing button registry in `settings_ui/src/lib/settings-toolbar-buttons.ts`, editor dispatch in `settings_ui/src/editor-inline/` and `addon/anki_audio_quick_editor/editor_*.py`, shared operation definitions in `audio_operations.py`, and the editor e2e tests under `e2e/`.
 
-Available editor button commands are not the same as default-visible commands. The default config currently shows Play, Graph, Folder, Share, Reduce Size, Shorten Pauses, Denoise, Slower, Faster, Delete Region, Delete the rest, Undo, Redo, and Settings. Convert, Pitch Hum, Volume -, Volume +, and the Record / Play yours panel are available panel surfaces but are hidden by the default `visible_editor_buttons` list unless the user enables them.
+Available editor button commands are not the same as default-visible commands. The default config currently shows Play, Graph, Folder, Share, Reduce Size, Shorten Pauses, Denoise, De-reverb, Mouth De-click, Slower, Faster, Delete Region, Delete the rest, Undo, Redo, and Settings. Convert, Pitch Hum, Volume -, Volume +, and the Record / Play yours panel are available panel surfaces but are hidden by the default `visible_editor_buttons` list unless the user enables them.
 
 ## Current Command Inventory
 
 | Category | Commands | Contract status |
 |----------|----------|-----------------|
-| Generated-file modification commands | `aqe:convert`, `aqe:remove-pauses`, `aqe:denoise-standard`, `aqe:rnnoise`, `aqe:dpdfnet`, `aqe:voice-only`, `aqe:dialogue`, `aqe:pitch-hum`, `aqe:slower`, `aqe:faster`, `aqe:volume-down`, `aqe:volume-up`, `aqe:delete-selection`, `aqe:delete-rest` | Covered by this document, except explicit no-op cases such as same-format Convert. |
+| Generated-file modification commands | `aqe:convert`, `aqe:remove-pauses`, `aqe:denoise-standard`, `aqe:rnnoise`, `aqe:dpdfnet`, `aqe:voice-only`, `aqe:dialogue`, `aqe:dereverb`, `aqe:declick`, `aqe:pitch-hum`, `aqe:slower`, `aqe:faster`, `aqe:volume-down`, `aqe:volume-up`, `aqe:delete-selection`, `aqe:delete-rest` | Covered by this document, except explicit no-op cases such as same-format Convert. |
 | Generated-file history commands | `aqe:undo`, `aqe:redo` | Covered by this document where they restore/select generated media instead of rendering a new file. |
 | Non-mutating split buttons | `aqe:play`, `aqe:analyze`, `aqe:record-voice`, `aqe:share` | Not covered by the modification contract; see "Buttons Outside Or Diverging From This Contract". |
 | Non-mutating plain buttons | `aqe:play-recording`, `aqe:share-recording`, `aqe:show-recording-file`, `aqe:show-file`, `aqe:settings` | Not covered by the modification contract. |
@@ -36,7 +36,7 @@ Current split-button shapes:
 
 | Shape | Commands |
 |-------|----------|
-| Individual split buttons | `aqe:play`, `aqe:analyze`, `aqe:share`, `aqe:convert`, `aqe:remove-pauses`, `aqe:denoise-standard`, `aqe:pitch-hum` |
+| Individual split buttons | `aqe:play`, `aqe:analyze`, `aqe:share`, `aqe:convert`, `aqe:remove-pauses`, `aqe:denoise-standard`, `aqe:dereverb`, `aqe:declick`, `aqe:pitch-hum` |
 | Grouped split buttons | `aqe:record-voice`, `aqe:play-recording`, `aqe:share-recording`, and `aqe:show-recording-file` render as the Record / Play yours panel with one visibility setting and Record-owned quick settings; `aqe:slower` + `aqe:faster` share one Speed quick-settings menu; `aqe:volume-down` + `aqe:volume-up` share one Volume quick-settings menu. |
 | Plain modification buttons | `aqe:delete-selection`, `aqe:delete-rest` |
 | History split buttons | `aqe:undo`, `aqe:redo` |
@@ -71,6 +71,7 @@ Current split-button defaults include:
 | Shorten Pauses detector | `pause_detection_algorithm` |
 | Shorten Pauses Silencedetect params | `pause_silencedetect_threshold_db`, `pause_silencedetect_min_silence_seconds`, `pause_silencedetect_min_speech_seconds`, `pause_silencedetect_preprocess_denoise` |
 | Shorten Pauses Silero params | `pause_silero_threshold`, `pause_silero_min_silence_seconds`, `pause_silero_min_speech_seconds`, `pause_silero_preprocess_denoise` |
+| Mouth De-click | `declick_algorithm`, `declick_sensitivity`, `declick_strength`, `declick_max_click_ms` |
 | Denoise algorithm | `denoise_algorithm` |
 | DPDFNet aggressiveness | `dpdfnet_attn_limit_db` |
 | Convert output format | `output_format` |
@@ -88,6 +89,7 @@ Current shared batch/editor operations:
 | Shared operation | Editor command surface | Batch operation |
 |------------------|------------------------|-----------------|
 | Convert | `aqe:convert` with `targetFormat` | `convert` with `target_format` |
+| Mouth De-click | `aqe:declick` with field-local `declick` values | `declick` with the same four keys in `parameters` |
 | Denoise | Denoise split menu dispatching `aqe:denoise-standard`, `aqe:rnnoise`, `aqe:dpdfnet`, `aqe:voice-only` or `aqe:dialogue` | `denoise` with `denoise_algorithm` and optional `dpdfnet_attn_limit_db` |
 | Shorten Pauses | `aqe:remove-pauses` with `pauseAggressiveness`, `pauseDetectionAlgorithm`, `pauseThreshold`, `pauseMinSilenceSeconds`, `pauseMinSpeechSeconds`, and `pausePreprocessDenoise` | `remove_pauses` with `pause_aggressiveness`, `pause_detection_algorithm`, `pause_threshold`, `pause_min_silence_seconds`, `pause_min_speech_seconds`, and `pause_preprocess_denoise` |
 | Speed | `aqe:slower`, `aqe:faster` with `speedStep` | `slower`, `faster` with `speed_step` |

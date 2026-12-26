@@ -35,6 +35,7 @@ export const PROCESSING_COMMANDS = new Set<EditorCommand>([
   "aqe:reduce-size",
   "aqe:remove-pauses",
   "aqe:dereverb",
+  "aqe:declick",
   ...Object.values(DENOISE_COMMANDS),
   "aqe:pitch-hum",
   "aqe:preset",
@@ -59,6 +60,7 @@ export interface ProcessingMessageConfig {
 export function processingMessage(command: EditorCommand, payload?: EditorCommandPayload, config: ProcessingMessageConfig = {}): string {
   if (command === "aqe:denoise-standard") return `${t("editor.status.denoising_standard")}...`;
   if (command === "aqe:dereverb") return `${t("editor.status.dereverb")}...`;
+  if (command === "aqe:declick") return `${t("editor.status.declick")}...`;
   if (command === "aqe:rnnoise") return `${t("editor.status.denoising_rnnoise")}...`;
   if (command === "aqe:dpdfnet") return `${t("editor.status.denoising_dpdfnet")}...`;
   if (command === "aqe:voice-only") return `${t("editor.status.extracting_voice")}...`;

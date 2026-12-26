@@ -55,6 +55,7 @@ export {
   BatchPauseDetectionAlgorithm as PauseDetectionAlgorithm,
   DenoiseAlgorithm,
   DereverbAlgorithm,
+  DeclickAlgorithm,
   Direction,
   EditorButtonMode,
   GraphRecordingCondition,

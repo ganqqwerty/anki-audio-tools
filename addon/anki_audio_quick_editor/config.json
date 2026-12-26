@@ -1,6 +1,6 @@
 {
   "$schema": "./config.schema.json",
-  "_config_version": 4,
+  "_config_version": 5,
   "enabled": true,
   "debug_logging": true,
   "show_ffmpeg_commands": false,
@@ -28,6 +28,7 @@
     "aqe:remove-pauses",
     "aqe:denoise-standard",
     "aqe:dereverb",
+    "aqe:declick",
     "aqe:slower",
     "aqe:faster",
     "aqe:delete-selection",
@@ -53,6 +54,7 @@
     "aqe:remove-pauses": "text",
     "aqe:denoise-standard": "text",
     "aqe:dereverb": "text",
+    "aqe:declick": "text",
     "aqe:pitch-hum": "text",
     "aqe:slower": "icon",
     "aqe:faster": "icon",
@@ -143,5 +145,9 @@
   "dereverb_taps": 10,
   "dereverb_delay": 3,
   "dereverb_iterations": 3,
-  "dereverb_cathar_strength": 1.0
+  "dereverb_cathar_strength": 1.0,
+  "declick_algorithm": "speech",
+  "declick_sensitivity": 50,
+  "declick_strength": 100,
+  "declick_max_click_ms": 5
 }

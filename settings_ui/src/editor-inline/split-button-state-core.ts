@@ -1,4 +1,5 @@
 import { dereverbValues } from "../lib/dereverb-parameters.js";
+import { declickValues } from "../lib/declick-parameters.js";
 import { promoteDereverbDefaults, syncDereverbDefaults } from "./dereverb-split-state.js";
 import { promoteDefault, repairNumericDefault, syncUneditedDefault } from "./split-button-default-sync.js";
 import type { FieldSplitButtonState, SplitButtonDefaults } from "./types.js";
@@ -80,6 +81,7 @@ export function getSplitButtonState(ord: number): FieldSplitButtonState {
   const pauseDefaults = pauseDefaultValues(defaults);
   const defaultPitchHumMode = pitchHumModeOrDefault(defaults.pitchHumMode);
   const defaultDereverb = dereverbValues(defaults.dereverb);
+  const defaultDeclick = declickValues(defaults.declick);
   const defaultDenoiseAlgorithm = defaults.denoiseAlgorithm;
   const defaultDpdfnetAttnLimitDb = clampDpdfnetAttnLimitDb(defaults.dpdfnetAttnLimitDb);
   const defaultShareTarget = shareTargetOrDefault(defaults.shareTarget);
@@ -87,6 +89,7 @@ export function getSplitButtonState(ord: number): FieldSplitButtonState {
   const existing = states[ord];
   if (existing) {
     syncDereverbDefaults(existing, defaultDereverb);
+    syncUneditedDefault(existing, "declick", "defaultDeclick", defaultDeclick, "declickEdited");
     const runtimeState = existing as FieldSplitButtonState & FieldSplitButtonPauseType;
     repairNumericDefault(existing, "repeatPauseSeconds", "defaultRepeatPauseSeconds", defaultRepeatPauseSeconds, "repeatPauseEdited");
     repairNumericDefault(existing, "chorusingPauseSeconds", "defaultChorusingPauseSeconds", defaultChorusingPauseSeconds, "chorusingEdited");
@@ -142,8 +145,11 @@ export function getSplitButtonState(ord: number): FieldSplitButtonState {
   }
   const state: FieldSplitButtonState = {
     dereverb: { ...defaultDereverb },
+    declick: { ...defaultDeclick },
     defaultDereverb,
+    defaultDeclick,
     dereverbEdited: false,
+    declickEdited: false,
     chorusingAutoAdvance: defaultChorusingAutoAdvance,
     chorusingEdited: false,
     chorusingPauseSeconds: defaultChorusingPauseSeconds,
@@ -234,6 +240,9 @@ function applyPromotedDefaultsToState(
   }
   applyPromotedPauseDefaultsToState(state, defaults, values, forceCurrentField);
   promoteDereverbDefaults(state, values.dereverb, forceCurrentField);
+  if (values.declick !== undefined) {
+    promoteDefault(state, "declick", "defaultDeclick", "declickEdited", declickValues(values.declick), forceCurrentField);
+  }
   if (values.denoiseAlgorithm !== undefined) {
     promoteDefault(state, "denoiseAlgorithm", "defaultDenoiseAlgorithm", "denoiseEdited", defaults.denoiseAlgorithm, forceCurrentField);
   }

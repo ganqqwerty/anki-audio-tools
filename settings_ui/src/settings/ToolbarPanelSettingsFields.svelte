@@ -16,7 +16,9 @@
     PAUSE_DETECTION_ALGORITHM_VALUES,
   } from "$lib/audio-operation-parameters.js";
   import DereverbFields from "$lib/DereverbFields.svelte";
+  import DeclickFields from "$lib/DeclickFields.svelte";
   import { dereverbValues } from "$lib/dereverb-parameters.js";
+  import { declickValues } from "$lib/declick-parameters.js";
   import FieldTooltipTarget from "$lib/FieldTooltipTarget.svelte";
   import { t } from "$lib/i18n.js";
   import PauseAdvancedParamsFields from "$lib/PauseAdvancedParamsFields.svelte";
@@ -65,6 +67,8 @@
   <OutputFormatField bind:config />
 {:else if command === "aqe:dereverb"}
   <DereverbFields values={dereverbValues(config)} onChange={(values) => { config = { ...config, ...values }; }} testPrefix="settings-dereverb" />
+{:else if command === "aqe:declick"}
+  <DeclickFields values={declickValues(config)} onChange={(values) => { config = { ...config, ...values }; }} testPrefix="settings-declick" />
 {:else if command === "aqe:reduce-size"}
   <SettingsSizeReductionFields bind:config />
 {:else if command === "aqe:remove-pauses"}

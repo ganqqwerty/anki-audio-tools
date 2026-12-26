@@ -170,6 +170,138 @@
     }
   },
   {
+    "module": "anki_audio_quick_editor.audio_declick",
+    "file": "addon/anki_audio_quick_editor/audio_declick.py",
+    "layer": "import_safe_core",
+    "summary": "Non-destructive mouth click repair with built-in filters or an installed RX plug-in",
+    "imports": {
+      "anki": [],
+      "addon": [
+        "anki_audio_quick_editor.audio_commands",
+        "anki_audio_quick_editor.audio_declick_dsp",
+        "anki_audio_quick_editor.audio_declick_settings",
+        "anki_audio_quick_editor.audio_external",
+        "anki_audio_quick_editor.audio_output_policy",
+        "anki_audio_quick_editor.audio_state",
+        "anki_audio_quick_editor.audio_tools",
+        "anki_audio_quick_editor.audio_types",
+        "anki_audio_quick_editor.errors",
+        "anki_audio_quick_editor.i18n",
+        "anki_audio_quick_editor.vendor_runtime"
+      ],
+      "stdlib": [
+        "__future__",
+        "collections.abc",
+        "logging",
+        "pathlib",
+        "sys",
+        "tempfile"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    }
+  },
+  {
+    "module": "anki_audio_quick_editor.audio_declick_dsp",
+    "file": "addon/anki_audio_quick_editor/audio_declick_dsp.py",
+    "layer": "import_safe_core",
+    "summary": "Offline port of Anti-Chavk Open's SpeechDeclick and guarded effect mixer",
+    "imports": {
+      "anki": [],
+      "addon": [
+        "anki_audio_quick_editor.audio_declick_filters",
+        "anki_audio_quick_editor.audio_declick_settings",
+        "anki_audio_quick_editor.audio_declick_spectral"
+      ],
+      "stdlib": [
+        "__future__",
+        "collections.abc",
+        "math",
+        "typing"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    }
+  },
+  {
+    "module": "anki_audio_quick_editor.audio_declick_filters",
+    "file": "addon/anki_audio_quick_editor/audio_declick_filters.py",
+    "layer": "import_safe_core",
+    "summary": "Offline ports of the two general click filters from Anti-Chavk Open",
+    "imports": {
+      "anki": [],
+      "addon": [],
+      "stdlib": [
+        "__future__",
+        "collections",
+        "dataclasses"
+      ],
+      "third_party": []
+    }
+  },
+  {
+    "module": "anki_audio_quick_editor.audio_declick_rx",
+    "file": "addon/anki_audio_quick_editor/audio_declick_rx.py",
+    "layer": "import_safe_core",
+    "summary": "Isolated host for the user's iZotope RX Mouth De-click plug-in",
+    "imports": {
+      "anki": [],
+      "addon": [],
+      "stdlib": [
+        "__future__",
+        "collections.abc",
+        "pathlib",
+        "re",
+        "sys",
+        "typing"
+      ],
+      "third_party": [
+        "importlib",
+        "numpy"
+      ]
+    }
+  },
+  {
+    "module": "anki_audio_quick_editor.audio_declick_settings",
+    "file": "addon/anki_audio_quick_editor/audio_declick_settings.py",
+    "layer": "import_safe_core",
+    "summary": "Shared settings for mouth de-click operations",
+    "imports": {
+      "anki": [],
+      "addon": [
+        "anki_audio_quick_editor.audio_dereverb_settings"
+      ],
+      "stdlib": [
+        "__future__",
+        "collections.abc",
+        "dataclasses"
+      ],
+      "third_party": []
+    }
+  },
+  {
+    "module": "anki_audio_quick_editor.audio_declick_spectral",
+    "file": "addon/anki_audio_quick_editor/audio_declick_spectral.py",
+    "layer": "import_safe_core",
+    "summary": "Find brief resonances above voiced speech and attenuate only excess energy",
+    "imports": {
+      "anki": [],
+      "addon": [
+        "anki_audio_quick_editor.audio_declick_settings"
+      ],
+      "stdlib": [
+        "__future__",
+        "collections.abc",
+        "typing"
+      ],
+      "third_party": [
+        "numpy"
+      ]
+    }
+  },
+  {
     "module": "anki_audio_quick_editor.audio_deps",
     "file": "addon/anki_audio_quick_editor/audio_deps.py",
     "layer": "import_safe_core",
@@ -583,6 +715,7 @@
     "imports": {
       "anki": [],
       "addon": [
+        "anki_audio_quick_editor.audio_declick_settings",
         "anki_audio_quick_editor.audio_dereverb_settings",
         "anki_audio_quick_editor.audio_operation_params_types",
         "anki_audio_quick_editor.audio_pause_settings",
@@ -604,6 +737,7 @@
     "imports": {
       "anki": [],
       "addon": [
+        "anki_audio_quick_editor.audio_declick_settings",
         "anki_audio_quick_editor.audio_dereverb_settings",
         "anki_audio_quick_editor.audio_formats",
         "anki_audio_quick_editor.audio_operation_params_types",
@@ -969,6 +1103,7 @@
       "anki": [],
       "addon": [
         "anki_audio_quick_editor.audio_commands",
+        "anki_audio_quick_editor.audio_declick",
         "anki_audio_quick_editor.audio_deps",
         "anki_audio_quick_editor.audio_dereverb",
         "anki_audio_quick_editor.audio_dialogue",
@@ -1121,6 +1256,7 @@
     "imports": {
       "anki": [],
       "addon": [
+        "anki_audio_quick_editor.audio_declick_settings",
         "anki_audio_quick_editor.audio_dereverb_settings",
         "anki_audio_quick_editor.audio_formats",
         "anki_audio_quick_editor.audio_pause_settings",
@@ -1767,6 +1903,7 @@
     "imports": {
       "anki": [],
       "addon": [
+        "anki_audio_quick_editor.audio_declick_settings",
         "anki_audio_quick_editor.audio_dereverb_settings",
         "anki_audio_quick_editor.audio_operation_params",
         "anki_audio_quick_editor.audio_operations",
@@ -2917,6 +3054,7 @@
     "imports": {
       "anki": [],
       "addon": [
+        "anki_audio_quick_editor.audio_declick_settings",
         "anki_audio_quick_editor.audio_dereverb_settings",
         "anki_audio_quick_editor.audio_operation_params",
         "anki_audio_quick_editor.error_codes",
@@ -3050,6 +3188,7 @@
     "imports": {
       "anki": [],
       "addon": [
+        "anki_audio_quick_editor.audio_declick_settings",
         "anki_audio_quick_editor.audio_dereverb_settings",
         "anki_audio_quick_editor.audio_processing_presets",
         "anki_audio_quick_editor.editor_callbacks",

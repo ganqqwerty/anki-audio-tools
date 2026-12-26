@@ -1,4 +1,5 @@
 import { DEFAULT_DEREVERB } from "../lib/dereverb-parameters.js";
+import { DEFAULT_DECLICK } from "../lib/declick-parameters.js";
 import {
   DenoiseAlgorithm,
   Direction,
@@ -28,6 +29,7 @@ export const DEFAULT_VISIBLE_EDITOR_BUTTONS = [
   VisibleEditorButton.AqePreset,
   VisibleEditorButton.AqeDenoiseStandard,
   VisibleEditorButton.AqeDereverb,
+  VisibleEditorButton.AqeDeclick,
   VisibleEditorButton.AqeRemovePauses,
   VisibleEditorButton.AqeSlower,
   VisibleEditorButton.AqeFaster,
@@ -90,8 +92,9 @@ const DEFAULT_AUDIO_PROCESSING_PRESETS: Config["audio_processing_presets"] = [
 
 export const FALLBACK_INITIAL_STATE: InitialState = {
   config: {
-    _config_version: 4,
+    _config_version: 5,
     ...DEFAULT_DEREVERB,
+    ...DEFAULT_DECLICK,
     enabled: true,
     debug_logging: true,
     show_ffmpeg_commands: false,

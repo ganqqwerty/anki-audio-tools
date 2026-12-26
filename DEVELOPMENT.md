@@ -201,6 +201,8 @@ python3 scripts/dev.py release-smoke dist/anki-audio-quick-editor-<version>.anki
 ```python
 import parselmouth
 import numpy
+import pedalboard
+print(pedalboard.__file__)
 print(parselmouth.__file__)
 print(numpy.__version__)
 ```
@@ -250,6 +252,8 @@ Use `--embed-runtime` for local/offline validation builds that intentionally inc
 Pause-shortening runs retain provenance under `<addon_dir>/aqe_artifacts/<run_id>/`, including the original working WAV, detector analysis input, optional denoised analysis WAV, raw detector metadata, detected and removed interval JSON, cut-only timeline JSON, filter script, final output copy, and `manifest.json`. The directory is intentionally unbounded for now, so clean it manually during local testing if it grows large.
 
 RNNoise denoising uses ffmpeg to convert arbitrary source audio to raw 48 kHz mono signed 16-bit PCM, runs RNNoise over that raw stream, then uses ffmpeg to encode the result as MP3.
+
+Mouth De-click uses the locked Pedalboard 0.9.26 wheel and the existing NumPy wheel to host a purchased RX plug-in. Anki runs the host in a separate Python process with the extracted vendor directory on its import path. The release includes the host and the built-in filter notices in `declick-LICENSE.txt`. Users supply RX. See [setup](README.md#connect-izotope-rx) and [test instructions](TESTING.md).
 
 Prosody visualization and Pitch Hum use bundled `praat-parselmouth 0.4.7` wheels for Anki's CPython 3.13 runtime on macOS arm64, macOS x86_64, and Windows x86_64. The bundled transitive NumPy wheel is `numpy 2.4.6`. Update these wheels by changing `addon/anki_audio_quick_editor/vendor/wheels.lock.json`, running `python3 scripts/dev.py vendor-wheels download --prune`, and committing both the lock and wheel files. The graph analyzer still has a required ffmpeg/PCM fallback for unsupported platforms or failed Praat analysis; PitchTier and direct Pitch Hum require Parselmouth.
 

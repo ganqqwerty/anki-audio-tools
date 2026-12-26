@@ -33,6 +33,7 @@ export type EditorCommand =
   | "aqe:rnnoise"
   | "aqe:dpdfnet"
   | "aqe:dereverb"
+  | "aqe:declick"
   | "aqe:voice-only"
   | "aqe:dialogue"
   | "aqe:pitch-hum"
@@ -113,6 +114,7 @@ export function commandButtons(config: EditorToolbarRuntimeConfig = {}): readonl
       : []),
     denoiseTopLevelButton(),
     { command: "aqe:dereverb", icon: "waves", label: t("operation.dereverb"), title: t("dereverb.title") },
+    { command: "aqe:declick", icon: "audio-lines", label: t("operation.declick"), title: t("declick.title") },
     {
       command: "aqe:remove-pauses",
       icon: "timer-reset",

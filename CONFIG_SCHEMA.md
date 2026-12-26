@@ -23,3 +23,5 @@ DR-CONFIG-1. Speech de-reverb adds six validated `dereverb_*` defaults. Editor, 
 CFG-DEREVERB-2. Config version 3 adds the De-reverb button once on upgrade. The migration keeps other toolbar choices and respects later removal of the new button.
 
 Config version 4 replaces the fixed +15 dB step in the original factory preset with `normalize_volume`. It upgrades only an exact match and keeps the preset ID so triggers still work. It leaves edited or deleted presets and manual volume settings alone. The new step takes no parameters.
+
+Config version 5 adds `aqe:declick` to the toolbar once. Users can hide it later. The editor, Browser, presets and triggers share `declick_algorithm`, `declick_sensitivity`, `declick_strength` and `declick_max_click_ms`. The default is Speech with the Dialogue preset. RX ignores the click length. The add-on stores no plug-in path or license key.

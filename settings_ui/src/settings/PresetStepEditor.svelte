@@ -10,7 +10,9 @@
     pauseDetectionAlgorithmOrDefault,
   } from "$lib/audio-operation-parameters.js";
   import DereverbFields from "$lib/DereverbFields.svelte";
+  import DeclickFields from "$lib/DeclickFields.svelte";
   import { dereverbValues } from "$lib/dereverb-parameters.js";
+  import { declickValues } from "$lib/declick-parameters.js";
   import FieldTooltipTarget from "$lib/FieldTooltipTarget.svelte";
   import { t } from "$lib/i18n.js";
   import {
@@ -148,6 +150,9 @@
     {:else if step.operation === Operation.Dereverb}
       <DereverbFields values={dereverbValues({ ...dereverbValues(config), ...step.parameters })}
         onChange={updateParameters} testPrefix={`preset-step-${index}-dereverb`} />
+    {:else if step.operation === Operation.Declick}
+      <DeclickFields values={declickValues({ ...declickValues(config), ...step.parameters })}
+        onChange={updateParameters} testPrefix={`preset-step-${index}-declick`} />
     {:else if step.operation === Operation.Denoise}
       <FieldTooltipTarget block content={t("settings.denoise_algorithm.tooltip")}>
         <DenoiseAlgorithmField

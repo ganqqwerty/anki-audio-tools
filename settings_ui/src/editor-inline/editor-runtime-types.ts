@@ -60,6 +60,7 @@ export interface EditorRuntimeConfig {
 }
 
 import type { DereverbValues } from "../lib/dereverb-parameters.js";
+import type { DeclickValues } from "../lib/declick-parameters.js";
 
 type DenoiseAlgorithm = `${Algorithm}`;
 type PauseDetectionAlgorithm = "silencedetect" | "silero_vad";
@@ -75,6 +76,7 @@ export interface ProcessingPresetOption {
 
 export interface SplitButtonDefaults {
   dereverb?: DereverbValues;
+  declick?: DeclickValues;
   chorusingAutoAdvanceByDefault?: boolean;
   chorusingAutoAdvanceRepeats?: number;
   chorusingMarkerIntervalMs?: number;
@@ -121,6 +123,7 @@ export interface EditorCommandPayload {
   shareTarget?: "catbox" | "litterbox";
   overrides?: {
     dereverb?: DereverbValues;
+    declick?: DeclickValues;
     denoiseAlgorithm?: DenoiseAlgorithm;
     dpdfnetAttnLimitDb?: number;
     pauseAggressiveness?: PauseAggressiveness;
@@ -144,8 +147,11 @@ export interface EditorCommandPayload {
 
 export interface FieldSplitButtonState {
   dereverb: DereverbValues;
+  declick: DeclickValues;
   dereverbEdited: boolean;
+  declickEdited: boolean;
   defaultDereverb: DereverbValues;
+  defaultDeclick: DeclickValues;
   chorusingAutoAdvance: boolean;
   chorusingEdited: boolean;
   chorusingPauseSeconds: number;

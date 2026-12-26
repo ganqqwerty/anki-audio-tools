@@ -21,6 +21,7 @@ BASE_REQUIRED_ARCHIVE_FILES = (
     "config.json",
     "config.schema.json",
     "contracts_generated.py",
+    "declick-LICENSE.txt",
     "templates/settings/settings_bundle.js",
     "templates/settings/settings_bundle.css",
     "templates/editor/editor_bundle.js",
@@ -46,7 +47,7 @@ def should_include(path: Path) -> bool:
         return rel.as_posix() in SOURCE_BIN_FILES
     if rel.parts and rel.parts[0] == "vendor":
         return True
-    return path.suffix in INCLUDE_EXTENSIONS
+    return rel.as_posix() == "declick-LICENSE.txt" or path.suffix in INCLUDE_EXTENSIONS
 
 
 def release_runtime_executables(

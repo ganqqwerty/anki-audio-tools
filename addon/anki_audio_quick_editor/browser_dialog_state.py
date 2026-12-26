@@ -8,7 +8,9 @@ from .audio_operation_params import RawSizeReductionParameters, parameters_from_
 from .audio_operations import (
     BATCH_OPERATIONS,
     OP_CONVERT,
+    OP_DECLICK,
     OP_DENOISE,
+    OP_DEREVERB,
     OP_FASTER,
     OP_GRAPH,
     OP_NORMALIZE_VOLUME,
@@ -76,6 +78,7 @@ def build_batch_initial_state(
             "pause_silero_min_silence_seconds": config.pause_silero_min_silence_seconds,
             "pause_silero_min_speech_seconds": config.pause_silero_min_speech_seconds,
             "pause_silero_preprocess_denoise": config.pause_silero_preprocess_denoise,
+            **config.declick.to_mapping(),
             **config.dereverb.to_mapping(),
             "denoise_algorithm": config.denoise_algorithm,
             "dpdfnet_attn_limit_db": config.dpdfnet_attn_limit_db,
@@ -122,6 +125,7 @@ def request_from_batch_start_payload(
             pause_min_silence_seconds=params.get("pause_min_silence_seconds"),
             pause_min_speech_seconds=params.get("pause_min_speech_seconds"),
             pause_preprocess_denoise=params.get("pause_preprocess_denoise"),
+            declick=params,
             dereverb=params,
             denoise_algorithm=params.get("denoise_algorithm"),
             dpdfnet_attn_limit_db=params.get("dpdfnet_attn_limit_db"),
@@ -241,10 +245,8 @@ def _parameter_kind(operation: str) -> str:
         return "volume"
     if operation == OP_REMOVE_PAUSES:
         return "pause"
-    if operation == "dereverb":
-        return "dereverb"
-    if operation == OP_DENOISE:
-        return "denoise"
+    if operation in {OP_DECLICK, OP_DENOISE, OP_DEREVERB}:
+        return operation
     if operation == OP_CONVERT:
         return "format"
     if operation == OP_PRESET:
@@ -263,10 +265,8 @@ def _parameter_name(operation: str) -> str:
         return "volume_step_db"
     if operation == OP_REMOVE_PAUSES:
         return "pause_aggressiveness"
-    if operation == "dereverb":
-        return "dereverb_algorithm"
-    if operation == OP_DENOISE:
-        return "denoise_algorithm"
+    if operation in {OP_DECLICK, OP_DENOISE, OP_DEREVERB}:
+        return f"{operation}_algorithm"
     if operation == OP_CONVERT:
         return "target_format"
     if operation == OP_PRESET:

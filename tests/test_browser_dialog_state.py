@@ -1,5 +1,6 @@
 from anki_audio_quick_editor.audio_operations import (
     OP_CONVERT,
+    OP_DECLICK,
     OP_DENOISE,
     OP_FASTER,
     OP_GRAPH,
@@ -44,6 +45,8 @@ def test_build_batch_initial_state_contains_operations_fields_defaults_and_i18n(
     assert state["surface"] == "operations"
     assert state["field_groups"] == [{"notetype_name": "Basic", "fields": ["Audio", "Image"]}]
     assert state["defaults"] == {
+        "declick_algorithm": "speech", "declick_sensitivity": 50,
+        "declick_strength": 100, "declick_max_click_ms": 5.0,
         "dereverb_algorithm": "nara_wpe", "dereverb_mix": .5, "dereverb_taps": 10,
         "dereverb_delay": 3, "dereverb_iterations": 3, "dereverb_cathar_strength": 1.0,
         "speed_step": 2.0,
@@ -69,6 +72,7 @@ def test_build_batch_initial_state_contains_operations_fields_defaults_and_i18n(
     graph = next(item for item in state["operations"] if item["operation"] == OP_GRAPH)
     faster = next(item for item in state["operations"] if item["operation"] == OP_FASTER)
     pause = next(item for item in state["operations"] if item["operation"] == OP_REMOVE_PAUSES)
+    declick = next(item for item in state["operations"] if item["operation"] == OP_DECLICK)
     denoise = next(item for item in state["operations"] if item["operation"] == OP_DENOISE)
     convert = next(item for item in state["operations"] if item["operation"] == OP_CONVERT)
     reduce_size = next(item for item in state["operations"] if item["operation"] == OP_REDUCE_SIZE)
@@ -79,6 +83,8 @@ def test_build_batch_initial_state_contains_operations_fields_defaults_and_i18n(
     assert faster["parameter_name"] == "speed_step"
     assert pause["parameter_kind"] == "pause"
     assert pause["parameter_name"] == "pause_aggressiveness"
+    assert declick["parameter_kind"] == "declick"
+    assert declick["parameter_name"] == "declick_algorithm"
     assert denoise["parameter_kind"] == "denoise"
     assert denoise["parameter_name"] == "denoise_algorithm"
     assert convert["parameter_kind"] == "format"

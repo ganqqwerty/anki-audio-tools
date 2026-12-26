@@ -98,6 +98,8 @@ def test_processing_toolbar_exposes_the_shipped_operation_contract(
                     "Options",
                     "De-reverb",
                     "Options",
+                    "Mouth De-click",
+                    "Options",
                     "Shorten Pauses",
                     "Options",
                     "Slower",

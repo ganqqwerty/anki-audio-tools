@@ -43,6 +43,7 @@ export function buildSplitCommandPayloadFromState(
   state: FieldSplitButtonState,
 ): EditorCommandPayload {
   if (command === "aqe:dereverb") return { command, fieldOrd: ord, overrides: { dereverb: { ...state.dereverb } } };
+  if (command === "aqe:declick") return { command, fieldOrd: ord, overrides: { declick: { ...state.declick } } };
   if (command === "aqe:volume-up" || command === "aqe:volume-down") {
     return { command, fieldOrd: ord, overrides: { volumeStepDb: state.volumeStepDb } };
   }
@@ -142,5 +143,6 @@ export function buildSplitDefaultSaveRequestFromState(
     request.defaults.voiceRecordingCountdownSeconds = state.voiceRecordingCountdownSeconds;
   }
   if (command === "aqe:dereverb") request.defaults.dereverb = { ...state.dereverb };
+  if (command === "aqe:declick") request.defaults.declick = { ...state.declick };
   return request;
 }

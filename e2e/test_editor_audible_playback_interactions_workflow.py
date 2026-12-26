@@ -111,6 +111,7 @@ def test_audible_replacing_selection_during_repeat_cancels_the_old_region(
 
 @pytest.mark.parametrize(("command", "overrides"), [
     ("aqe:volume-down", {}),
+    ("aqe:declick", {}),
     *[("aqe:dereverb", {"dereverb_algorithm": engine, "dereverb_mix": 0.5})
       for engine in ("nara_wpe", "cathar", "localvqe")],
 ])

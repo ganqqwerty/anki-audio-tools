@@ -92,6 +92,17 @@ def dpdfnet_async(
     )
 
 
+def declick_async(editor: Any, command: EditorCommandPayload, deps: ProcessingDeps) -> None:
+    """Remove mouth clicks using the shared editor transform lifecycle."""
+    deps.run_special_audio_transform_async(
+        editor,
+        label=t("editor.status.declick"),
+        failure_log_label="mouth de-click failed",
+        renderer=deps.render_declick_audio,
+        command=command,
+    )
+
+
 def dereverb_async(editor: Any, command: EditorCommandPayload, deps: ProcessingDeps) -> None:
     """Run de-reverb through the shared history and playback transform lifecycle."""
     deps.run_special_audio_transform_async(

@@ -17,6 +17,7 @@ from .audio_formats import (
 from .audio_operation_params import effective_config_for_operation
 from .audio_operations import (
     OP_CONVERT,
+    OP_DECLICK,
     OP_DENOISE,
     OP_DEREVERB,
     OP_NORMALIZE_VOLUME,
@@ -79,6 +80,7 @@ class ProcessingPresetRunnerAdapters:
     render_converted_audio: Callable[[Path, AudioProcessingConfig, str, Path], None]
     render_size_reduced_audio: Callable[[Path, AudioProcessingConfig, Path], None]
     render_denoise_audio: Callable[[Path, AudioProcessingConfig, Path], None]
+    render_declick_audio: Callable[[Path, AudioProcessingConfig, Path], None]
     render_dereverb_audio: Callable[[Path, AudioProcessingConfig, Path], None]
     analyze_prosody: Callable[[Path, AudioProcessingConfig], Any]
     render_graph_svg: Callable[[Any], bytes]
@@ -178,7 +180,9 @@ class _PresetRun:
         self.steps.append(ProcessingPresetStepResult(step.id, step.operation, "rendered", message))
 
     def _render(self, operation: str, config: AudioProcessingConfig, path: Path, gain: float) -> None:
-        if operation == OP_DEREVERB:
+        if operation == OP_DECLICK:
+            self.adapters.render_declick_audio(self.current_path, config, path)
+        elif operation == OP_DEREVERB:
             self.adapters.render_dereverb_audio(self.current_path, config, path)
         elif operation == OP_DENOISE:
             self.adapters.render_denoise_audio(self.current_path, config, path)

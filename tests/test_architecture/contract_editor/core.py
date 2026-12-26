@@ -8,7 +8,9 @@ CORE_EDITOR_CONTRACTS: dict[str, ModuleContract] = {
     "editor_actions": contract(
         "editor_actions",
         layer=Layer.IMPORT_SAFE_CORE,
-        allowed_addon_deps=("audio_dereverb_settings",
+        allowed_addon_deps=(
+            "audio_declick_settings",
+            "audio_dereverb_settings",
             "audio_operation_params",
             "audio_operations",
             "audio_state",

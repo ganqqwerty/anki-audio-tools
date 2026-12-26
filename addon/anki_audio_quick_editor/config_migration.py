@@ -20,10 +20,10 @@ from .editor_button_visibility import (
 )
 from .editor_history_settings import normalize_editor_history_size
 
-CURRENT_CONFIG_VERSION = 4
+CURRENT_CONFIG_VERSION = 5
 PAUSE_DETECTION_ALGORITHMS = frozenset({"silencedetect", "silero_vad"})
 V2_DEFAULT_VISIBLE_EDITOR_BUTTONS = ("aqe:delete-selection", "aqe:delete-rest")
-DEREVERB_COMMAND = "aqe:dereverb"
+_NEW_VISIBLE_BUTTONS = ((3, "aqe:dereverb"), (5, "aqe:declick"))
 _CLEAN_PRESET_ID = "default_clean_shorter_louder"
 
 
@@ -46,7 +46,7 @@ def migrate_config(
     merged = deep_merge(defaults, user_config)
     changed = merged != user_config
     previous_version = user_config.get("_config_version")
-    changed = _append_dereverb_button_for_upgrade(merged, defaults, previous_version) or changed
+    changed = _append_new_buttons_for_upgrade(merged, defaults, previous_version) or changed
     if not isinstance(previous_version, int) or previous_version < 4:
         changed = _upgrade_factory_preset(merged, defaults) or changed
     changed = _apply_post_merge_migrations(merged, defaults) or changed
@@ -83,19 +83,21 @@ def _upgrade_factory_preset(merged: dict[str, Any], defaults: dict[str, Any]) ->
     return True
 
 
-def _append_dereverb_button_for_upgrade(
+def _append_new_buttons_for_upgrade(
     merged: dict[str, Any], defaults: dict[str, Any], previous_version: Any,
 ) -> bool:
-    """Show the new operation once, then preserve later visibility choices."""
-    if isinstance(previous_version, int) and previous_version >= 3:
-        return False
+    """Show each new operation once, then preserve later visibility choices."""
     visible = merged.get("visible_editor_buttons")
-    if not isinstance(visible, list) or DEREVERB_COMMAND in visible:
+    if not isinstance(visible, list):
         return False
-    if DEREVERB_COMMAND not in defaults.get("visible_editor_buttons", []):
-        return False
-    visible.append(DEREVERB_COMMAND)
-    return True
+    version = previous_version if isinstance(previous_version, int) else 0
+    default_buttons = defaults.get("visible_editor_buttons", [])
+    changed = False
+    for introduced, command in _NEW_VISIBLE_BUTTONS:
+        if version < introduced and command not in visible and command in default_buttons:
+            visible.append(command)
+            changed = True
+    return changed
 
 
 def _apply_post_merge_migrations(

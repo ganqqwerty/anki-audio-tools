@@ -51,6 +51,16 @@
   },
   {
     "context": "editor",
+    "command": "aqe:declick",
+    "constant": "CMD_DECLICK",
+    "category": "declick",
+    "handler": "declick_async()",
+    "protocol": "raw pycmd (aqe:* namespace)",
+    "ts_sender": "src/editor-inline/bridge.ts",
+    "python_handler": "anki_audio_quick_editor.editor_bridge.py"
+  },
+  {
+    "context": "editor",
     "command": "aqe:delete-rest",
     "constant": "CMD_DELETE_REST",
     "category": "non_processing",

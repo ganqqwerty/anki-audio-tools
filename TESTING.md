@@ -394,3 +394,28 @@ the verdict from application state.
 **TEST-FIX-2:** `e2e/test_processing_format_regressions.py` checks real encoder output for high-rate conversion and preset no-op/format handling. The persistent Undo workflow includes two edits, memory Undo, and reopening. `e2e/test_editor_audible_learner_handoff_workflow.py` captures real WebView PCM and uses the independent addressable-audio oracle to detect surviving repeat timers after Play yours.
 
 DR-TEST-1. Speech de-reverb adds native CI on macOS arm64, macOS x86_64, and Windows x86_64. Run `python3 scripts/dev.py test-e2e-parallel e2e/test_dereverb_workflow.py` for editor and batch engine coverage. Playback interruption uses the independent PCM oracle in `test_editor_audible_playback_interactions_workflow.py`. See [Speech de-reverb verification](docs/de-reverb.md#verification).
+
+### Mouth De-click verification
+
+Use `python3 scripts/dev.py test-e2e-parallel e2e/test_declick_workflow.py` to check click attenuation, channel layout, timing, Undo, Redo and an unavailable RX host. Set `AQE_TEST_RX=1` on a machine with a licensed RX Mouth De-click plug-in to include real RX renders in the editor and Browser. The default suite needs no license. `tests/test_audio_declick_dsp.py` compares the built-in filters with samples from Anti-Chavk. The repeat interruption test in `test_editor_audible_playback_interactions_workflow.py` checks the audio that the WebView plays after editing.
+
+`tests/test_audio_declick_speech.py` and the editor test use two real clicks from [qubodup's recording on Freesound](https://freesound.org/people/qubodup/sounds/861353/) (CC0). The fixture `tests/fixtures/audio/qubodup-wet-clicks.wav` contains seconds 1.95 to 2.55 of the high-quality Ogg preview, decoded to mono 48 kHz PCM. The signal tests measure the click band and the lower voice frequencies separately. A vowel with a known clean waveform, repeated pulses and sustained sibilance help detect speech damage.
+
+On a separate 6.25-second speech recording, the default filters must keep at least 99% of samples within one 16-bit PCM step of the input. Below 1.4 kHz, the change must stay at least 60 dB below the original signal in that band. These tests can catch broad changes. Listen to the difference between input and output to check for lost consonants.
+
+The onset regression adds a recorded click to the same speaker at 1.240 s. `qubodup-isolated-click.wav` uses frames 436984 through 437271 of the same CC0 preview, with 24-sample half-Hann fades. The test compares the repair with the unmodified speech and checks that the following sound stays intact. In the Steinberg clip, check the transient from 0.730 to 0.736 s separately from the louder sound that starts about 5 ms after the click. Keep the original 50 ms window for comparisons across clips.
+
+For a listening check, compare these published pairs at the same playback level. Each pair uses one take. The edits reflect the tools and settings the authors chose. They can still contain clicks or changes to speech.
+
+| Source | Click locations in seconds |
+|---|---|
+| [Steinberg forum, post 41](https://forums.steinberg.net/t/spectral-layers-vs-izotope-rx/160144?page=3) | 0.738, 1.469, 4.036, 5.200, 6.639, 9.362, 9.770 |
+| [Alitu, leftover click](https://alitu.com/creator/how-to-remove-mouth-noises-in-audio/) | 0.265 |
+| [ProVideo Coalition, ERA review](https://www.provideocoalition.com/review-accusonus-era-mouth-de-clicker-plugin/) | 3.342, 4.242, 4.518 |
+| [Pro Sound Effects, RX 6 Mouth De-click](https://blog.prosoundeffects.com/how-to-clean-up-noisy-voiceover-recordings-with-izotope-rx) | 0.522, 2.586, 5.538 |
+
+Render the full take at its source rate, then average channels for the comparison. Align each published edit with its input. With FFmpeg, the Alitu edit needs a trim of 229 samples at the start at 44.1 kHz. In each 50 ms window centered on a listed time, sum the squared differences from the published edit. Divide the input error by the output error, take 10 times the base-10 logarithm, then average the 14 dB values. This measures agreement with the edits on the tuning set. Check separate recordings for speech damage.
+
+For an independent listening check, the Audacity forum has three more matched takes. Trebor posted each example with the original first and the edit second. Decode at 44.1 kHz and offset the second copy by 232687 samples for [Rizuhbull](https://forum.audacityteam.org/t/help-with-voice-quality-post-processing-at2020/46618/4), 336725 for [Worms](https://forum.audacityteam.org/t/worms-reading/46123/3) and 325159 for [LivingInternet](https://forum.audacityteam.org/t/audio-percussive-booming/53581/2). The edits can include sounds other than clicks.
+
+For a known reference, add isolated recorded sounds to separate speech. Compare each output to the exact take before mixing. Keep both the unmodified speech and the click by itself for listening checks. The comparison uses [lip smacks](https://freesound.org/people/fightfightingman1/sounds/437489/), [wet clicks](https://freesound.org/people/ASMR_Tingles/sounds/530346/) and [tongue clicks](https://freesound.org/people/Xemptful/sounds/370869/) at 30% and 70% of the voice peak. Check voiced sounds, consonants and clicks just before a loud sound separately. Also run each filter on the unmodified recordings to detect extra changes.

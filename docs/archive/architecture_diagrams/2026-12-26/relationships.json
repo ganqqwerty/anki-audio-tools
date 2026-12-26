@@ -210,6 +210,118 @@
     "target_layer": "import_safe_core"
   },
   {
+    "source": "anki_audio_quick_editor.audio_declick",
+    "target": "anki_audio_quick_editor.audio_commands",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick",
+    "target": "anki_audio_quick_editor.audio_declick_dsp",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick",
+    "target": "anki_audio_quick_editor.audio_declick_settings",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick",
+    "target": "anki_audio_quick_editor.audio_external",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick",
+    "target": "anki_audio_quick_editor.audio_output_policy",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick",
+    "target": "anki_audio_quick_editor.audio_state",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick",
+    "target": "anki_audio_quick_editor.audio_tools",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick",
+    "target": "anki_audio_quick_editor.audio_types",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick",
+    "target": "anki_audio_quick_editor.errors",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick",
+    "target": "anki_audio_quick_editor.i18n",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick",
+    "target": "anki_audio_quick_editor.vendor_runtime",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick_dsp",
+    "target": "anki_audio_quick_editor.audio_declick_filters",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick_dsp",
+    "target": "anki_audio_quick_editor.audio_declick_settings",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick_dsp",
+    "target": "anki_audio_quick_editor.audio_declick_spectral",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick_settings",
+    "target": "anki_audio_quick_editor.audio_dereverb_settings",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_declick_spectral",
+    "target": "anki_audio_quick_editor.audio_declick_settings",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
     "source": "anki_audio_quick_editor.audio_dereverb",
     "target": "anki_audio_quick_editor.audio_commands",
     "type": "python_import",
@@ -673,6 +785,13 @@
   },
   {
     "source": "anki_audio_quick_editor.audio_operation_params_config",
+    "target": "anki_audio_quick_editor.audio_declick_settings",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_operation_params_config",
     "target": "anki_audio_quick_editor.audio_dereverb_settings",
     "type": "python_import",
     "source_layer": "import_safe_core",
@@ -702,6 +821,13 @@
   {
     "source": "anki_audio_quick_editor.audio_operation_params_config",
     "target": "anki_audio_quick_editor.audio_state",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_operation_params_normalize",
+    "target": "anki_audio_quick_editor.audio_declick_settings",
     "type": "python_import",
     "source_layer": "import_safe_core",
     "target_layer": "import_safe_core"
@@ -1184,6 +1310,13 @@
   },
   {
     "source": "anki_audio_quick_editor.audio_processor",
+    "target": "anki_audio_quick_editor.audio_declick",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_processor",
     "target": "anki_audio_quick_editor.audio_deps",
     "type": "python_import",
     "source_layer": "import_safe_core",
@@ -1416,6 +1549,13 @@
   {
     "source": "anki_audio_quick_editor.audio_size_reduction",
     "target": "anki_audio_quick_editor.errors",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.audio_state",
+    "target": "anki_audio_quick_editor.audio_declick_settings",
     "type": "python_import",
     "source_layer": "import_safe_core",
     "target_layer": "import_safe_core"
@@ -2382,6 +2522,13 @@
   {
     "source": "anki_audio_quick_editor.diagnostics_runtime_storage",
     "target": "anki_audio_quick_editor.diagnostics_runtime_json",
+    "type": "python_import",
+    "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.editor_actions",
+    "target": "anki_audio_quick_editor.audio_declick_settings",
     "type": "python_import",
     "source_layer": "import_safe_core",
     "target_layer": "import_safe_core"
@@ -4243,6 +4390,13 @@
   },
   {
     "source": "anki_audio_quick_editor.editor_split_defaults",
+    "target": "anki_audio_quick_editor.audio_declick_settings",
+    "type": "python_import",
+    "source_layer": "ui_adapter",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.editor_split_defaults",
     "target": "anki_audio_quick_editor.audio_dereverb_settings",
     "type": "python_import",
     "source_layer": "ui_adapter",
@@ -4456,6 +4610,13 @@
     "target": "anki_audio_quick_editor.i18n",
     "type": "python_import",
     "source_layer": "import_safe_core",
+    "target_layer": "import_safe_core"
+  },
+  {
+    "source": "anki_audio_quick_editor.editor_webview_injection",
+    "target": "anki_audio_quick_editor.audio_declick_settings",
+    "type": "python_import",
+    "source_layer": "ui_adapter",
     "target_layer": "import_safe_core"
   },
   {
@@ -6224,6 +6385,12 @@
   },
   {
     "source": "src/batch/BatchControls.svelte",
+    "target": "src/lib/DeclickFields.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/batch/BatchControls.svelte",
     "target": "src/lib/DereverbFields.svelte",
     "type": "svelte_import",
     "source_category": "component"
@@ -6470,6 +6637,12 @@
   },
   {
     "source": "src/batch/batch-state.ts",
+    "target": "src/lib/declick-parameters.js",
+    "type": "svelte_import",
+    "source_category": "state"
+  },
+  {
+    "source": "src/batch/batch-state.ts",
     "target": "src/lib/dereverb-parameters.js",
     "type": "svelte_import",
     "source_category": "state"
@@ -6533,36 +6706,6 @@
     "target": "src/lib/types.js",
     "type": "svelte_import",
     "source_category": "logic"
-  },
-  {
-    "source": "src/editor-inline/DereverbSplitOptions.svelte",
-    "target": "src/editor-inline/SplitDefaultSaveButton.svelte",
-    "type": "svelte_import",
-    "source_category": "component"
-  },
-  {
-    "source": "src/editor-inline/DereverbSplitOptions.svelte",
-    "target": "src/editor-inline/SplitRunButtons.svelte",
-    "type": "svelte_import",
-    "source_category": "component"
-  },
-  {
-    "source": "src/editor-inline/DereverbSplitOptions.svelte",
-    "target": "src/lib/DereverbFields.svelte",
-    "type": "svelte_import",
-    "source_category": "component"
-  },
-  {
-    "source": "src/editor-inline/DereverbSplitOptions.svelte",
-    "target": "src/lib/dereverb-parameters.js",
-    "type": "svelte_import",
-    "source_category": "component"
-  },
-  {
-    "source": "src/editor-inline/DereverbSplitOptions.svelte",
-    "target": "src/lib/i18n.js",
-    "type": "svelte_import",
-    "source_category": "component"
   },
   {
     "source": "src/editor-inline/EditorCommandIcon.svelte",
@@ -6777,6 +6920,54 @@
   {
     "source": "src/editor-inline/EditorToolbarPanel.svelte",
     "target": "src/lib/AqeTooltip.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/editor-inline/EffectSplitOptions.svelte",
+    "target": "src/editor-inline/SplitDefaultSaveButton.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/editor-inline/EffectSplitOptions.svelte",
+    "target": "src/editor-inline/SplitRunButtons.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/editor-inline/EffectSplitOptions.svelte",
+    "target": "src/editor-inline/types.js",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/editor-inline/EffectSplitOptions.svelte",
+    "target": "src/lib/DeclickFields.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/editor-inline/EffectSplitOptions.svelte",
+    "target": "src/lib/DereverbFields.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/editor-inline/EffectSplitOptions.svelte",
+    "target": "src/lib/declick-parameters.js",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/editor-inline/EffectSplitOptions.svelte",
+    "target": "src/lib/dereverb-parameters.js",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/editor-inline/EffectSplitOptions.svelte",
+    "target": "src/lib/i18n.js",
     "type": "svelte_import",
     "source_category": "component"
   },
@@ -7532,6 +7723,12 @@
   },
   {
     "source": "src/editor-inline/SplitButton.svelte",
+    "target": "src/lib/declick-parameters.js",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/editor-inline/SplitButton.svelte",
     "target": "src/lib/dereverb-parameters.js",
     "type": "svelte_import",
     "source_category": "component"
@@ -7545,12 +7742,6 @@
   {
     "source": "src/editor-inline/SplitButton.svelte",
     "target": "src/lib/i18n.js",
-    "type": "svelte_import",
-    "source_category": "component"
-  },
-  {
-    "source": "src/editor-inline/SplitButtonMenu.svelte",
-    "target": "src/editor-inline/DereverbSplitOptions.svelte",
     "type": "svelte_import",
     "source_category": "component"
   },
@@ -7593,12 +7784,6 @@
   {
     "source": "src/editor-inline/SplitButtonMenu.svelte",
     "target": "src/editor-inline/types.js",
-    "type": "svelte_import",
-    "source_category": "component"
-  },
-  {
-    "source": "src/editor-inline/SplitButtonMenu.svelte",
-    "target": "src/lib/dereverb-parameters.js",
     "type": "svelte_import",
     "source_category": "component"
   },
@@ -9099,6 +9284,12 @@
   {
     "source": "src/editor-inline/editor-runtime-types.ts",
     "target": "src/lib/audio-operation-parameters.js",
+    "type": "svelte_import",
+    "source_category": "types"
+  },
+  {
+    "source": "src/editor-inline/editor-runtime-types.ts",
+    "target": "src/lib/declick-parameters.js",
     "type": "svelte_import",
     "source_category": "types"
   },
@@ -11492,6 +11683,12 @@
   },
   {
     "source": "src/editor-inline/split-button-presenter.ts",
+    "target": "src/lib/declick-parameters.js",
+    "type": "svelte_import",
+    "source_category": "logic"
+  },
+  {
+    "source": "src/editor-inline/split-button-presenter.ts",
     "target": "src/lib/dereverb-parameters.js",
     "type": "svelte_import",
     "source_category": "logic"
@@ -11535,6 +11732,12 @@
   {
     "source": "src/editor-inline/split-button-state-behavior.ts",
     "target": "src/editor-inline/types.js",
+    "type": "svelte_import",
+    "source_category": "state"
+  },
+  {
+    "source": "src/editor-inline/split-button-state-behavior.ts",
+    "target": "src/lib/declick-parameters.js",
     "type": "svelte_import",
     "source_category": "state"
   },
@@ -11630,6 +11833,12 @@
   },
   {
     "source": "src/editor-inline/split-button-state-core.ts",
+    "target": "src/lib/declick-parameters.js",
+    "type": "svelte_import",
+    "source_category": "state"
+  },
+  {
+    "source": "src/editor-inline/split-button-state-core.ts",
     "target": "src/lib/dereverb-parameters.js",
     "type": "svelte_import",
     "source_category": "state"
@@ -11661,6 +11870,12 @@
   {
     "source": "src/editor-inline/split-button-state-defaults.ts",
     "target": "src/lib/audio-operation-parameters.js",
+    "type": "svelte_import",
+    "source_category": "state"
+  },
+  {
+    "source": "src/editor-inline/split-button-state-defaults.ts",
+    "target": "src/lib/declick-parameters.js",
     "type": "svelte_import",
     "source_category": "state"
   },
@@ -12253,6 +12468,36 @@
     "source_category": "component"
   },
   {
+    "source": "src/lib/DeclickFields.svelte",
+    "target": "src/lib/FieldTooltipTarget.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/lib/DeclickFields.svelte",
+    "target": "src/lib/ValueSlider.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/lib/DeclickFields.svelte",
+    "target": "src/lib/declick-parameters.js",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/lib/DeclickFields.svelte",
+    "target": "src/lib/i18n.js",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/lib/DeclickFields.svelte",
+    "target": "src/lib/types.js",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
     "source": "src/lib/DereverbFields.svelte",
     "target": "src/lib/FieldTooltipTarget.svelte",
     "type": "svelte_import",
@@ -12413,6 +12658,18 @@
     "target": "src/lib/bridge-transport.js",
     "type": "svelte_import",
     "source_category": "bridge"
+  },
+  {
+    "source": "src/lib/declick-parameters.ts",
+    "target": "src/lib/i18n.js",
+    "type": "svelte_import",
+    "source_category": "logic"
+  },
+  {
+    "source": "src/lib/declick-parameters.ts",
+    "target": "src/lib/types.js",
+    "type": "svelte_import",
+    "source_category": "logic"
   },
   {
     "source": "src/lib/dereverb-parameters.ts",
@@ -12896,6 +13153,12 @@
   },
   {
     "source": "src/settings/PresetStepEditor.svelte",
+    "target": "src/lib/DeclickFields.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/settings/PresetStepEditor.svelte",
     "target": "src/lib/DereverbFields.svelte",
     "type": "svelte_import",
     "source_category": "component"
@@ -12909,6 +13172,12 @@
   {
     "source": "src/settings/PresetStepEditor.svelte",
     "target": "src/lib/audio-operation-parameters.js",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/settings/PresetStepEditor.svelte",
+    "target": "src/lib/declick-parameters.js",
     "type": "svelte_import",
     "source_category": "component"
   },
@@ -13160,6 +13429,12 @@
   },
   {
     "source": "src/settings/ToolbarPanelSettingsFields.svelte",
+    "target": "src/lib/DeclickFields.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/settings/ToolbarPanelSettingsFields.svelte",
     "target": "src/lib/DereverbFields.svelte",
     "type": "svelte_import",
     "source_category": "component"
@@ -13191,6 +13466,12 @@
   {
     "source": "src/settings/ToolbarPanelSettingsFields.svelte",
     "target": "src/lib/audio-option-tooltips.js",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/settings/ToolbarPanelSettingsFields.svelte",
+    "target": "src/lib/declick-parameters.js",
     "type": "svelte_import",
     "source_category": "component"
   },
@@ -13322,6 +13603,12 @@
   },
   {
     "source": "src/settings/TriggerOperationFields.svelte",
+    "target": "src/lib/DeclickFields.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/settings/TriggerOperationFields.svelte",
     "target": "src/lib/DereverbFields.svelte",
     "type": "svelte_import",
     "source_category": "component"
@@ -13329,6 +13616,12 @@
   {
     "source": "src/settings/TriggerOperationFields.svelte",
     "target": "src/lib/FieldTooltipTarget.svelte",
+    "type": "svelte_import",
+    "source_category": "component"
+  },
+  {
+    "source": "src/settings/TriggerOperationFields.svelte",
+    "target": "src/lib/declick-parameters.js",
     "type": "svelte_import",
     "source_category": "component"
   },
@@ -13430,6 +13723,12 @@
   },
   {
     "source": "src/settings/preset-settings-helpers.ts",
+    "target": "src/lib/declick-parameters.js",
+    "type": "svelte_import",
+    "source_category": "logic"
+  },
+  {
+    "source": "src/settings/preset-settings-helpers.ts",
     "target": "src/lib/dereverb-parameters.js",
     "type": "svelte_import",
     "source_category": "logic"
@@ -13445,6 +13744,12 @@
     "target": "src/lib/types.js",
     "type": "svelte_import",
     "source_category": "logic"
+  },
+  {
+    "source": "src/settings/settings-state.ts",
+    "target": "src/lib/declick-parameters.js",
+    "type": "svelte_import",
+    "source_category": "state"
   },
   {
     "source": "src/settings/settings-state.ts",
@@ -13467,6 +13772,12 @@
   {
     "source": "src/settings/trigger-settings-state.ts",
     "target": "src/lib/audio-operation-parameters.js",
+    "type": "svelte_import",
+    "source_category": "state"
+  },
+  {
+    "source": "src/settings/trigger-settings-state.ts",
+    "target": "src/lib/declick-parameters.js",
     "type": "svelte_import",
     "source_category": "state"
   },

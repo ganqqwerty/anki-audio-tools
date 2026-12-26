@@ -3,18 +3,18 @@
   "project": "anki-audio-quick-editor",
   "description": "Machine-readable architecture data for LLM consumption",
   "files": {
-    "python-modules.json": "204 Python modules cataloged by layer, imports, and purpose",
-    "svelte-modules.json": "251 Svelte/TypeScript modules cataloged by category and imports",
-    "bridge-commands.json": "68 bridge commands (pycmd protocol) across editor, settings, batch, and window contract",
+    "python-modules.json": "210 Python modules cataloged by layer, imports, and purpose",
+    "svelte-modules.json": "253 Svelte/TypeScript modules cataloged by category and imports",
+    "bridge-commands.json": "69 bridge commands (pycmd protocol) across editor, settings, batch, and window contract",
     "webview-injection.json": "4 webview screens mapped to Anki hooks, Python handlers, and Svelte bundles",
     "architecture-layers.json": "5-layer architecture model with rules and module assignments",
-    "relationships.json": "2110 cross-module relationships (Python, Svelte, and bridge)"
+    "relationships.json": "2158 cross-module relationships (Python, Svelte, and bridge)"
   },
   "totals": {
-    "python_modules": 204,
-    "svelte_modules": 251,
-    "bridge_commands": 68,
+    "python_modules": 210,
+    "svelte_modules": 253,
+    "bridge_commands": 69,
     "webview_screens": 4,
-    "relationships": 2110
+    "relationships": 2158
   }
 }

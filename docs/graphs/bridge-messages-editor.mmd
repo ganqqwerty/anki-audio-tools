@@ -39,6 +39,7 @@ flowchart TD
     subgraph PayloadCommands["Payload Commands"]
         aqe_convert["aqe:convert"]
         aqe_reduce_size["aqe:reduce-size"]
+        aqe_declick["aqe:declick"]
         aqe_pitch_hum["aqe:pitch-hum"]
         aqe_share["aqe:share"]
         aqe_delete_selection["aqe:delete-selection"]
@@ -67,4 +68,5 @@ flowchart TD
 
     aqe_denoise_standard --> non_proc
     aqe_convert --> payload_handler
+    aqe_declick --> payload_handler
 ```

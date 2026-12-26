@@ -89,6 +89,7 @@
       command === "aqe:reduce-size" ||
       command === "aqe:remove-pauses" ||
       command === "aqe:denoise-standard" ||
+      command === "aqe:declick" ||
       command === "aqe:pitch-hum" ||
       command === "aqe:slower" ||
       command === "aqe:faster" ||

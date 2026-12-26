@@ -25,7 +25,8 @@ def _check_wheels(addon_dir: Path, package_name: str) -> dict[str, Any]:
     assert site_packages is not None, "No packaged wheels for this platform"
     numpy = importlib.import_module("numpy")
     parselmouth = importlib.import_module("parselmouth")
-    for module in (numpy, parselmouth):
+    pedalboard = importlib.import_module("pedalboard")
+    for module in (numpy, parselmouth, pedalboard):
         assert Path(module.__file__).is_relative_to(site_packages), module.__file__
     sound = parselmouth.Sound(
         numpy.sin(2 * numpy.pi * 220 * numpy.arange(16000) / 16000),
@@ -36,6 +37,7 @@ def _check_wheels(addon_dir: Path, package_name: str) -> dict[str, Any]:
     assert abs(pitch - 220) < 2, pitch
     return {
         "numpy_version": numpy.__version__,
+        "pedalboard_version": pedalboard.__version__,
         "parselmouth_version": parselmouth.__version__,
         "loaded_from_packaged_wheels": True,
         "pitch_hz": pitch,

@@ -51,6 +51,7 @@
         "src/batch/BatchSizeReductionFields.svelte",
         "src/batch/batch-pause-presets.js",
         "src/batch/batch-state.js",
+        "src/lib/DeclickFields.svelte",
         "src/lib/DereverbFields.svelte",
         "src/lib/FieldTooltipTarget.svelte",
         "src/lib/PauseAdvancedParamsFields.svelte",
@@ -191,6 +192,7 @@
       "internal": [
         "src/batch/export-state.js",
         "src/lib/audio-operation-parameters.js",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js",
         "src/lib/size-reduction-parameters.js",
         "src/lib/types.js"
@@ -248,22 +250,6 @@
         "src/batch/export-state.js",
         "src/lib/i18n.js",
         "src/lib/types.js"
-      ],
-      "external": []
-    }
-  },
-  {
-    "module": "src/editor-inline/DereverbSplitOptions.svelte",
-    "file": "src/editor-inline/DereverbSplitOptions.svelte",
-    "category": "component",
-    "summary": "DereverbSplitOptions",
-    "imports": {
-      "internal": [
-        "src/editor-inline/SplitDefaultSaveButton.svelte",
-        "src/editor-inline/SplitRunButtons.svelte",
-        "src/lib/DereverbFields.svelte",
-        "src/lib/dereverb-parameters.js",
-        "src/lib/i18n.js"
       ],
       "external": []
     }
@@ -359,6 +345,25 @@
       "external": [
         "svelte"
       ]
+    }
+  },
+  {
+    "module": "src/editor-inline/EffectSplitOptions.svelte",
+    "file": "src/editor-inline/EffectSplitOptions.svelte",
+    "category": "component",
+    "summary": "EffectSplitOptions",
+    "imports": {
+      "internal": [
+        "src/editor-inline/SplitDefaultSaveButton.svelte",
+        "src/editor-inline/SplitRunButtons.svelte",
+        "src/editor-inline/types.js",
+        "src/lib/DeclickFields.svelte",
+        "src/lib/DereverbFields.svelte",
+        "src/lib/declick-parameters.js",
+        "src/lib/dereverb-parameters.js",
+        "src/lib/i18n.js"
+      ],
+      "external": []
     }
   },
   {
@@ -639,6 +644,7 @@
         "src/editor-inline/split-button-state-behavior.js",
         "src/editor-inline/split-button-state.js",
         "src/editor-inline/types.js",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js",
         "src/lib/editor-toolbar-buttons.js",
         "src/lib/i18n.js"
@@ -655,7 +661,6 @@
     "summary": "SplitButtonMenu",
     "imports": {
       "internal": [
-        "src/editor-inline/DereverbSplitOptions.svelte",
         "src/editor-inline/EditorCommandIcon.svelte",
         "src/editor-inline/GraphSplitPopoverContent.svelte",
         "src/editor-inline/RecordingSplitOptions.svelte",
@@ -663,7 +668,6 @@
         "src/editor-inline/SplitValueOptions.svelte",
         "src/editor-inline/graph-settings.js",
         "src/editor-inline/types.js",
-        "src/lib/dereverb-parameters.js",
         "src/lib/editor-toolbar-buttons.js",
         "src/lib/i18n.js"
       ],
@@ -1316,6 +1320,7 @@
       "internal": [
         "src/editor-inline/graph-settings.js",
         "src/lib/audio-operation-parameters.js",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js",
         "src/lib/editor-toolbar-buttons.js",
         "src/lib/generated/contracts.js",
@@ -2689,6 +2694,7 @@
         "src/editor-inline/graph-split-values.js",
         "src/editor-inline/split-button-state.js",
         "src/editor-inline/types.js",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js",
         "src/lib/i18n.js"
       ],
@@ -2708,6 +2714,7 @@
         "src/editor-inline/split-button-state-core.js",
         "src/editor-inline/split-button-state.js",
         "src/editor-inline/types.js",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js"
       ],
       "external": []
@@ -2745,6 +2752,7 @@
         "src/editor-inline/split-default-save-types.js",
         "src/editor-inline/types.js",
         "src/lib/audio-operation-parameters.js",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js"
       ],
       "external": []
@@ -2762,6 +2770,7 @@
         "src/editor-inline/graph-split-values.js",
         "src/editor-inline/types.js",
         "src/lib/audio-operation-parameters.js",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js",
         "src/lib/i18n.js"
       ],
@@ -3172,6 +3181,22 @@
     }
   },
   {
+    "module": "src/lib/DeclickFields.svelte",
+    "file": "src/lib/DeclickFields.svelte",
+    "category": "component",
+    "summary": "DeclickFields",
+    "imports": {
+      "internal": [
+        "src/lib/FieldTooltipTarget.svelte",
+        "src/lib/ValueSlider.svelte",
+        "src/lib/declick-parameters.js",
+        "src/lib/i18n.js",
+        "src/lib/types.js"
+      ],
+      "external": []
+    }
+  },
+  {
     "module": "src/lib/DereverbFields.svelte",
     "file": "src/lib/DereverbFields.svelte",
     "category": "component",
@@ -3345,6 +3370,19 @@
     "imports": {
       "internal": [
         "src/lib/bridge-transport.js"
+      ],
+      "external": []
+    }
+  },
+  {
+    "module": "src/lib/declick-parameters.ts",
+    "file": "src/lib/declick-parameters.ts",
+    "category": "logic",
+    "summary": "declick-parameters",
+    "imports": {
+      "internal": [
+        "src/lib/i18n.js",
+        "src/lib/types.js"
       ],
       "external": []
     }
@@ -3795,9 +3833,11 @@
     "summary": "PresetStepEditor",
     "imports": {
       "internal": [
+        "src/lib/DeclickFields.svelte",
         "src/lib/DereverbFields.svelte",
         "src/lib/FieldTooltipTarget.svelte",
         "src/lib/audio-operation-parameters.js",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js",
         "src/lib/i18n.js",
         "src/lib/types.js",
@@ -3918,12 +3958,14 @@
     "summary": "ToolbarPanelSettingsFields",
     "imports": {
       "internal": [
+        "src/lib/DeclickFields.svelte",
         "src/lib/DereverbFields.svelte",
         "src/lib/FieldTooltipTarget.svelte",
         "src/lib/PauseAdvancedParamsFields.svelte",
         "src/lib/UnitNumberInput.svelte",
         "src/lib/audio-operation-parameters.js",
         "src/lib/audio-option-tooltips.js",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js",
         "src/lib/editor-toolbar-buttons.js",
         "src/lib/i18n.js",
@@ -3967,8 +4009,10 @@
     "summary": "TriggerOperationFields",
     "imports": {
       "internal": [
+        "src/lib/DeclickFields.svelte",
         "src/lib/DereverbFields.svelte",
         "src/lib/FieldTooltipTarget.svelte",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js",
         "src/lib/i18n.js",
         "src/lib/types.js",
@@ -4029,6 +4073,7 @@
     "imports": {
       "internal": [
         "src/lib/audio-operation-parameters.js",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js",
         "src/lib/i18n.js",
         "src/lib/types.js"
@@ -4043,6 +4088,7 @@
     "summary": "settings-state",
     "imports": {
       "internal": [
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js",
         "src/lib/editor-toolbar-buttons.js",
         "src/lib/types.js"
@@ -4058,6 +4104,7 @@
     "imports": {
       "internal": [
         "src/lib/audio-operation-parameters.js",
+        "src/lib/declick-parameters.js",
         "src/lib/dereverb-parameters.js",
         "src/lib/types.js"
       ],

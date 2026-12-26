@@ -97,3 +97,18 @@ def test_preserves_partial_chorusing_panel_visibility() -> None:
         "aqe:chorusing-previous",
         "aqe:settings",
     ]
+
+
+@pytest.mark.parametrize("previous_version", [2, 3, 4])
+def test_upgrade_adds_declick_once_without_restoring_hidden_buttons(previous_version) -> None:
+    defaults = _defaults()
+    buttons = ["aqe:play", "aqe:dereverb", "aqe:declick", "aqe:settings"]
+    defaults["visible_editor_buttons"] = buttons
+    defaults["editor_button_modes"] = dict.fromkeys(buttons, "text")
+    old = {"_config_version": previous_version, "visible_editor_buttons": ["aqe:play"]}
+    upgraded, changed = migrate_config(old, defaults)
+    assert changed
+    expected = ["aqe:play", "aqe:dereverb", "aqe:declick"] if previous_version == 2 else ["aqe:play", "aqe:declick"]
+    assert upgraded["visible_editor_buttons"] == expected
+    upgraded["visible_editor_buttons"].remove("aqe:declick")
+    assert migrate_config(upgraded, defaults) == (upgraded, False)

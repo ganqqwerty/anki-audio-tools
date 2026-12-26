@@ -1,5 +1,6 @@
 <script lang="ts">
   import DereverbFields from "$lib/DereverbFields.svelte";
+  import DeclickFields from "$lib/DeclickFields.svelte";
   import FieldTooltipTarget from "$lib/FieldTooltipTarget.svelte";
   import { t } from "$lib/i18n.js";
   import UnitNumberInput from "$lib/UnitNumberInput.svelte";
@@ -186,6 +187,8 @@
     <BatchSizeReductionFields bind:form {disabled} {disabledReason} />
   {:else if selected?.parameter_kind === BatchParameterKind.Dereverb}
     <DereverbFields values={form.dereverb} onChange={(values) => { form.dereverb = values; }} {disabled} testPrefix="batch-dereverb" />
+  {:else if selected?.parameter_kind === BatchParameterKind.Declick}
+    <DeclickFields values={form.declick} onChange={(values) => { form.declick = values; }} {disabled} testPrefix="batch-declick" />
   {:else if selected?.parameter_kind === BatchParameterKind.Denoise}
     <label>
       <span>{t("batch.suppressor")}</span>

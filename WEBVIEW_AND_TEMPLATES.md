@@ -96,3 +96,5 @@ The raw toolbar labels `aqe:play`, `aqe:play-recording`, and record/stop actions
 - Prefer stable `data-testid` attributes for settings controls that e2e tests must click. Text labels and Svelte structure are easier to disturb during UI polish than explicit test ids.
 
 WEB-DEREVERB-1. The editor split menu, Browser batch form, settings, presets, and triggers share `DereverbFields.svelte`. The field store owns temporary editor values and saved-default promotion. The `aqe:dereverb` bridge command sends the same six parameters used by batch and preset requests. See [speech de-reverb](docs/de-reverb.md) for the contract and engine controls.
+
+`DeclickFields.svelte` serves the editor, Settings, Browser, preset steps and triggers. The editor sends the four `declick_*` keys inside `overrides.declick` for `aqe:declick`. The shared `EffectSplitOptions.svelte` provides Run and Save as default for both Mouth De-click and De-reverb. Browser requests and saved steps put these keys directly in `parameters`.

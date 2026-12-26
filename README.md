@@ -18,6 +18,22 @@ The **Denoise, shorten pauses, normalize volume** preset measures the clip befor
 
 **Shorten Pauses** keeps 50 ms next to speech and stops if the cut would remove the whole clip. Short fades at new cut edges help prevent clicks. DeepFilterNet, RNNoise and DPDFNet process speech in mono. A stereo output can contain the same sound on both channels.
 
+## Remove mouth clicks
+
+Open the arrow next to **Mouth De-click** in the editor. Start with **Speech / Mouth Click → Dialogue**. Try **Gentle** if consonants sound clipped or **Strong** if you still hear clicks. Choose **Airwindows DeCrackle** for crackling sounds or **Paradigm E Declicker** for hard ticks. These three filters work locally without a plug-in.
+
+All three filters also look for short, wet clicks that overlap speech. They compare the sound just before and after a click and reduce the frequencies that briefly stand out. Lower **Sensitivity** if the filter softens consonants. Lower **Strength** to mix more of the original voice back in.
+
+Use **Run**, then compare the result with **Undo** and **Redo**. Changes stay in the current field until you choose **Save as default**. The same filters work in Browser batches, presets and triggers. Try one card before you run a batch. Long lip smacks can remain.
+
+### Connect iZotope RX
+
+1. Choose an [RX edition that includes the Mouth De-click plug-in](https://izotope.com/pages/rx-compare). The regular De-click plug-in is a different effect.
+2. [Install and activate RX](https://support.izotope.com/hc/en-us/articles/47669563497869-Welcome-to-iZotope-Product-Portal) in the standard plug-in location. Install VST3 on Windows or macOS. On macOS you can also use the Audio Unit.
+3. In the **Mouth De-click** menu, select **iZotope RX Mouth De-click** and press **Run**. The add-on finds the newest installed version and prefers VST3 for a tie. You do not need to enter a license key in Anki.
+
+**Sensitivity** controls how easily the filter detects clicks. For RX, 50% sets sensitivity to 5 out of 10. **Strength** mixes the filtered sound with the original. **Max click length** applies only to the three built-in filters. If the add-on cannot load RX, it keeps the original audio and shows an error.
+
 ## Preview
 
 <p>
@@ -103,7 +119,7 @@ smoke-tested archive.
 
 Before publishing a public release, run native acceptance on macOS arm64,
 macOS x86_64, and Windows x86_64. That includes checking that Anki's bundled
-CPython 3.13 imports the packaged `praat-parselmouth` and NumPy wheels from the
+CPython 3.13 imports the packaged `praat-parselmouth`, NumPy and Pedalboard wheels from the
 add-on-local `user_files/python_vendor/<platform>/` cache, then verifying Graph
 and Pitch Hum run without the ffmpeg/PCM fallback warning.
 

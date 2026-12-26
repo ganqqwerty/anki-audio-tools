@@ -21,6 +21,15 @@
         "sha256": "02b2b351e9dce18fb795ef91ce92107343183cff2cd8e56b40050016a45c7778",
         "size": 8635340,
         "tag": "cp313-cp313-macosx_11_0_arm64"
+      },
+      {
+        "package": "pedalboard",
+        "version": "0.9.26",
+        "filename": "pedalboard-0.9.26-cp313-cp313-macosx_11_0_arm64.whl",
+        "url": "https://files.pythonhosted.org/packages/ee/48/62870b99d07442a7a859578136d37d8792978dc1fb4aba740eb29f4af4a1/pedalboard-0.9.26-cp313-cp313-macosx_11_0_arm64.whl",
+        "sha256": "0459fb09960016fa01415622be70108d5d2c7b85c3ee84743897b58f4dd37802",
+        "size": 2469504,
+        "tag": "cp313-cp313-macosx_11_0_arm64"
       }
     ],
     "macos-x86_64": [
@@ -41,6 +50,15 @@
         "sha256": "6ec2b7c3d59b41794923bf6ca7dd97f64bc295b1a4c7835e732add2cb0fabce9",
         "size": 9051832,
         "tag": "cp313-cp313-macosx_10_13_x86_64"
+      },
+      {
+        "package": "pedalboard",
+        "version": "0.9.26",
+        "filename": "pedalboard-0.9.26-cp313-cp313-macosx_10_14_x86_64.whl",
+        "url": "https://files.pythonhosted.org/packages/64/8d/182a2b16e54e3e064e9a215691227a24cb96ef0f4a6a69dcc657eaf4ef78/pedalboard-0.9.26-cp313-cp313-macosx_10_14_x86_64.whl",
+        "sha256": "2df416c5a5e3c8a8adb1d7b062fee86b556ae8d6d0afe76b260db2dfd3fbb39b",
+        "size": 2669197,
+        "tag": "cp313-cp313-macosx_10_14_x86_64"
       }
     ],
     "windows-x86_64": [
@@ -60,6 +78,15 @@
         "url": "https://files.pythonhosted.org/packages/83/35/089a5a8dd45800dcbaa23a414d6f4f5ec29a46fec04d654923efdb3a6746/praat_parselmouth-0.4.7-cp313-cp313-win_amd64.whl",
         "sha256": "e3bfe1fc8d0f0252766978affa2e7f9b68876540688dfb9c56535fcaa2f4776a",
         "size": 8958175,
+        "tag": "cp313-cp313-win_amd64"
+      },
+      {
+        "package": "pedalboard",
+        "version": "0.9.26",
+        "filename": "pedalboard-0.9.26-cp313-cp313-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/22/9c/b5b58c6ef9c90f547bec9e228f4ec3fc0440a1eded3f4d091cd08c27895c/pedalboard-0.9.26-cp313-cp313-win_amd64.whl",
+        "sha256": "c77e917715ef4d5babc8452bc6ecc601d1bf113284ef82d0b962f7989b2f0d84",
+        "size": 3691487,
         "tag": "cp313-cp313-win_amd64"
       }
     ]

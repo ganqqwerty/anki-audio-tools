@@ -242,6 +242,7 @@ def test_process_transform_operation_uses_explicit_render_deps(tmp_path: Path) -
         render_size_reduced_audio=lambda *_args, **_kwargs: (_ for _ in ()).throw(
             AssertionError("size renderer should not run")
         ),
+        render_declick_audio=lambda *_args, **_kwargs: pytest.fail("Unexpected mouth de-click render"),
         render_dereverb_audio=lambda *_args, **_kwargs: pytest.fail("Unexpected de-reverb render"),
         render_batch_denoise=lambda *_args, **_kwargs: (_ for _ in ()).throw(
             AssertionError("denoise renderer should not run")

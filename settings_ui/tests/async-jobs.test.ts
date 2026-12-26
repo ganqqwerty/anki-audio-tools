@@ -1,4 +1,5 @@
 import { DEFAULT_DEREVERB } from "../src/lib/dereverb-parameters.js";
+import { DEFAULT_DECLICK } from "../src/lib/declick-parameters.js";
 /**
  * Tests for src/settings/async-jobs.ts
  *
@@ -35,6 +36,7 @@ const pycmd = (globalThis as unknown as Record<string, ReturnType<typeof vi.fn>>
 const config = {
   _config_version: 2,
     ...DEFAULT_DEREVERB,
+    ...DEFAULT_DECLICK,
   enabled: true,
   debug_logging: true,
   show_ffmpeg_commands: false,

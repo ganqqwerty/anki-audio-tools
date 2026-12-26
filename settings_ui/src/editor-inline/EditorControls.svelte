@@ -71,6 +71,7 @@
       "aqe:volume-up",
       "aqe:remove-pauses",
       "aqe:dereverb",
+      "aqe:declick",
   "aqe:denoise-standard",
       "aqe:pitch-hum",
     ].includes(command);

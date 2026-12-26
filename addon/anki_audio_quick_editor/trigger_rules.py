@@ -112,6 +112,11 @@ def first_supported_sound_filename(field_html: str) -> str | None:
     return selection.selected.filename if selection.selected is not None else None
 
 
+def _fingerprint_fields(items: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Keep existing triggers from running again just because de-click fields were added."""
+    return {key: value for key, value in items if value is not None or not key.startswith("declick_")}
+
+
 def action_fingerprint(
     rule: AudioTriggerRule,
     presets: tuple[AudioProcessingPreset, ...],
@@ -122,14 +127,14 @@ def action_fingerprint(
         preset = preset_by_id(presets, rule.preset_id)
         payload: dict[str, Any] = {
             "action_type": rule.action_type,
-            "preset": asdict(preset),
+            "preset": asdict(preset, dict_factory=_fingerprint_fields),
             "target_field": rule.target_field,
         }
     else:
         payload = {
             "action_type": rule.action_type,
             "operation": rule.operation,
-            "parameters": asdict(rule.parameters),
+            "parameters": asdict(rule.parameters, dict_factory=_fingerprint_fields),
             "graph_parameters": asdict(rule.graph_parameters),
             "target_field": rule.target_field,
         }
@@ -217,6 +222,7 @@ def _parameters_from_raw(raw: Any) -> AudioOperationParameters:
         pause_min_silence_seconds=raw.get("pause_min_silence_seconds"),
         pause_min_speech_seconds=raw.get("pause_min_speech_seconds"),
         pause_preprocess_denoise=raw.get("pause_preprocess_denoise"),
+        declick=raw,
         dereverb=raw,
         denoise_algorithm=raw.get("denoise_algorithm"),
         dpdfnet_attn_limit_db=raw.get("dpdfnet_attn_limit_db"),

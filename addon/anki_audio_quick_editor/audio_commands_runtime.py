@@ -252,6 +252,8 @@ def build_audio_encode_command(
     source_path: Path,
     output_path: Path,
     codec_args: Sequence[str] = DEFAULT_MP3_CODEC_ARGS,
+    *,
+    input_args: Sequence[str] = (),
 ) -> tuple[str, ...]:
     """Build the ffmpeg command used to encode processed audio output."""
     resolved_codec_args = tuple(codec_args)
@@ -259,6 +261,7 @@ def build_audio_encode_command(
     return (
         str(ffmpeg_path),
         "-y",
+        *input_args,
         "-i",
         str(source_path),
         "-vn",

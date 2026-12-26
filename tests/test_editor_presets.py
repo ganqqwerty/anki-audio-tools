@@ -49,6 +49,7 @@ def _deps(editor, session: EditorSession, source: Path, config: dict) -> SimpleN
         render_audio=MagicMock(),
         render_converted_audio=MagicMock(),
         render_dpdfnet_audio=MagicMock(),
+        render_declick_audio=MagicMock(),
         render_dereverb_audio=MagicMock(),
         render_dialogue_audio=MagicMock(),
         render_failed=MagicMock(),

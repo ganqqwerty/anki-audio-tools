@@ -9,7 +9,13 @@ from typing import TYPE_CHECKING, Any, Callable
 from .audio_formats import DEFAULT_OUTPUT_FORMAT
 from .audio_state import AudioProcessingConfig
 from .diagnostics_runtime import new_operation_id, record_breadcrumb
-from .editor_actions import EditorCommandPayload, processing_config_for_command
+from .editor_actions import (
+    CMD_DECLICK,
+    CMD_DEREVERB,
+    CMD_REDUCE_SIZE,
+    EditorCommandPayload,
+    processing_config_for_command,
+)
 from .editor_processing_shared import cancel_graph_analysis_for_processing
 from .editor_special_transform_worker import run_special_transform_worker
 from .editor_status import command_status_summary
@@ -81,7 +87,7 @@ def _special_transform_config(
 ) -> AudioProcessingConfig:
     if command is None:
         return config
-    if command.command in {"aqe:reduce-size", "aqe:dereverb"}:
+    if command.command in {CMD_REDUCE_SIZE, CMD_DEREVERB, CMD_DECLICK}:
         return processing_config_for_command(command, config)
     if command.overrides.dpdfnet_attn_limit_db is not None:
         config = replace(config, dpdfnet_attn_limit_db=command.overrides.dpdfnet_attn_limit_db)

@@ -29,6 +29,10 @@ class AudioOperationParameters:
     dereverb_delay: int | None = None
     dereverb_iterations: int | None = None
     dereverb_cathar_strength: float | None = None
+    declick_algorithm: str | None = None
+    declick_sensitivity: int | None = None
+    declick_strength: int | None = None
+    declick_max_click_ms: float | None = None
     denoise_algorithm: str | None = None
     dpdfnet_attn_limit_db: float | None = None
     target_format: str | None = None

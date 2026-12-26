@@ -94,6 +94,10 @@
           </span>
         </span>
         <span class="aqe-help-item">
+          <span class="aqe-help-command"><EditorCommandIcon icon="audio-lines" /><span>{t("operation.declick")}</span></span>
+          <span class="aqe-help-description">{t("declick.title")}</span>
+        </span>
+        <span class="aqe-help-item">
           <span class="aqe-help-command"><EditorCommandIcon icon="snail" /><span>{t("editor.command.slower.label")}</span></span>
           <span class="aqe-help-description">
             {t("editor.help.slower_desc")}

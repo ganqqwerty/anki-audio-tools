@@ -7,6 +7,7 @@ from .audio_state import AudioProcessingConfig
 from .dpdfnet_settings import normalize_dpdfnet_attn_limit_db
 from .editor_actions import (
     CMD_CONVERT,
+    CMD_DECLICK,
     CMD_DENOISE_STANDARD,
     CMD_DIALOGUE,
     CMD_DPDFNET,
@@ -47,6 +48,15 @@ def command_status_summary(
 ) -> str:
     """Return the final status summary for one completed editor command."""
     payload = decode_editor_command_payload(command)
+    if payload.command == CMD_DECLICK:
+        algorithm = processing_config_for_command(payload, config).declick.algorithm
+        labels = {
+            "speech": t("declick.engine.speech"),
+            "decrackle": "Airwindows DeCrackle",
+            "declicker": "Paradigm E Declicker",
+            "izotope": "iZotope RX",
+        }
+        return t("editor.status.operation.declick", {"engine": labels[algorithm]})
     if payload.command == "aqe:dereverb":
         settings = processing_config_for_command(payload, config).dereverb
         labels = {"nara_wpe": "NARA-WPE", "cathar": "Cathar", "localvqe": "LocalVQE"}

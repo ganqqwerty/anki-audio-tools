@@ -1,4 +1,5 @@
 import { DEFAULT_DEREVERB } from "../src/lib/dereverb-parameters.js";
+import { DEFAULT_DECLICK } from "../src/lib/declick-parameters.js";
 import { DEFAULT_EDITOR_BUTTON_MODES } from "../src/lib/editor-toolbar-buttons.js";
 import {
   DenoiseAlgorithm,
@@ -20,6 +21,7 @@ import { pycmdMock as installedPycmdMock } from "./setup.js";
 export const defaultConfig = {
   _config_version: 2,
     ...DEFAULT_DEREVERB,
+    ...DEFAULT_DECLICK,
   enabled: true,
   debug_logging: true,
   show_ffmpeg_commands: false,
