@@ -57,7 +57,7 @@ def trace_cursor(editor) -> None:
           const output = timestamp?.performanceTime > 0
             ? timestamp.contextTime * 1000 + now - timestamp.performanceTime : null;
           window.__pitchFrames.push([timeAt(bounds.left + bounds.width / 2),
-              probe.context.currentTime * 1000, output, now]);
+              probe.context.currentTime * 1000, output, now, probe.audio.currentTime * 1000]);
         }
         requestAnimationFrame(tick);
       }
@@ -89,14 +89,18 @@ def analyze_pitch_capture(capture: dict, frames: list, *, start: int = 0, passes
     assert all(0 < b - a < 2000 for a, b in itertools.pairwise(observed))
     errors = []
     output_errors = []
+    cursor_minus_media = []
     for at, edge in zip(observed, expected, strict=True):
         closest = min(frames, key=lambda frame: abs(frame[1] - at))
         assert abs(closest[1] - at) <= 50, (at, closest)
         errors.append(closest[0] - edge)
+        # Diagnostic only. The pass criteria still compare visible pixels to PCM.
+        cursor_minus_media.append(closest[0] - closest[4])
         timed = [f for f in frames if f[2] is not None]
         if timed:
             output = min(timed, key=lambda frame: abs(frame[2] - at))
             if abs(output[2] - at) <= 50:
                 output_errors.append(output[0] - edge)
     return {"audioEdgesMs": observed, "errorsMs": errors, "outputErrorsMs": output_errors,
+            "cursorMinusMediaMs": cursor_minus_media,
             "medianMs": median(errors), "worstMs": max(map(abs, errors)), "driftMs": errors[-1] - errors[0]}

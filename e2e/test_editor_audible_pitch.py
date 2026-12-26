@@ -1,6 +1,7 @@
 """Verify graph placement and concurrent browser PCM against known pitch steps."""
 
 import pytest
+from PyQt6.QtTest import QTest
 from tests.pitch_signal import EDGES, write_pitch_signal
 
 from e2e.audible_audio_capture import (
@@ -28,7 +29,7 @@ def _aligned(actual, expected):
     return len(actual) == len(expected) and all(abs(a - b) <= 50 for a, b in zip(actual, expected, strict=True))
 
 
-@pytest.mark.parametrize("mode", ["full", "seek", "repeat"])
+@pytest.mark.parametrize("mode", ["full", "seek", "repeat", "stall"])
 def test_audible_pitch_edges_match_rendered_cursor(anki_mw, ffmpeg_config, tmp_path, mode):
     enable_audible_worklet(anki_mw)
     path = tmp_path / f"pitch-{mode}.wav"
@@ -48,6 +49,15 @@ def test_audible_pitch_edges_match_rendered_cursor(anki_mw, ffmpeg_config, tmp_p
         install_audible_capture(editor, max_duration_ms=8000)
         trace_cursor(editor)
         click_command(editor, "aqe:play")
+        if mode == "stall":
+            wait_for_js_condition(editor.web, _real_audio_probe_js(),
+                                  lambda s: s and s["currentTimeMs"] >= 100)
+            # Hold the real decoder before the first pitch step without pausing the session.
+            clock = "window.__aqeAudibleCapture.audio"
+            before = wait_for_js(editor.web, f"({clock}.playbackRate = 0, {clock}.currentTime)")
+            QTest.qWait(200)
+            after = wait_for_js(editor.web, f"({clock}.playbackRate = 1, {clock}.currentTime)")
+            assert abs(after - before) < 0.03
         if mode == "full":
             wait_for_js_condition(editor.web, _real_audio_probe_js(), lambda s: s and s["currentTimeMs"] >= 650)
             click_visible(editor, '[data-testid="aqe-zoom-in-0"]')

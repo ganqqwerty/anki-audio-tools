@@ -46,4 +46,9 @@ def test_no_short_soak_or_missing_pitch_or_stale_audio():
     assert measurements_pass("repeat-0", row, 12)
     assert not measurements_pass("repeat-0", row, 100)
     assert not measurements_pass("pitch-full", {"audioEdgesMs": [], "errorsMs": []}, 12)
+    assert "pitch-stall" in NAMES
+    assert not measurements_pass("pitch-stall", {
+        "audioEdgesMs": [730, 1430, 1980, 2780], "errorsMs": [295, 294, 297, 292],
+        "worstMs": 297, "medianMs": 294.5,
+    }, 12)
     assert not measurements_pass("edit-gap", {"passed": True, "gains": [-15, -15, 0]}, 12)

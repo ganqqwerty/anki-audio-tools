@@ -17,14 +17,14 @@ TARGETS = {
 FORMATS = ("mp3", "wav", "flac", "m4a", "aac", "oga", "ogg", "opus", "webm")
 NAMES = (
     *FORMATS, "seek-wav-False", "seek-wav-True", "seek-mp3-False",
-    "repeat-0", "repeat-200", "edit-gap", "resume", "pitch-full", "pitch-seek", "pitch-repeat",
+    "repeat-0", "repeat-200", "edit-gap", "resume", "pitch-full", "pitch-seek", "pitch-repeat", "pitch-stall",
 )
 
 
 def measurements_pass(name: str, row: dict, passes: int) -> bool:
     """Reject incomplete reports even if they have a positive status flag."""
     if name.startswith("pitch-"):
-        count = {"pitch-full": 4, "pitch-seek": 3, "pitch-repeat": 8}[name]
+        count = {"pitch-full": 4, "pitch-seek": 3, "pitch-repeat": 8, "pitch-stall": 4}[name]
         return len(row["audioEdgesMs"]) == len(row["errorsMs"]) == count and (
             row["worstMs"] <= 80 and abs(row["medianMs"]) <= 45
         )

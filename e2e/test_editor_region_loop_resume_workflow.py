@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from PyQt6.QtTest import QTest
 
 from e2e.editor_graph_helpers import (
     _install_html_audio_test_driver,
@@ -221,8 +222,10 @@ def test_hidden_default_repeat_ended_replays_browser_audio_with_stale_field_stat
                 and state["playbackState"] == "playing"
                 and state["playbackEngine"] == "html"
                 and state["progressClockMode"] == "audio"
-                and state["progressMs"] >= 250,
+                and state["progressMs"] == 250,
             )
+            QTest.qWait(300)
+            assert _state(editor)["progressMs"] == 250
             assert _lagging_audio_play_calls(editor) == 1
             _stale_field_duration_for_test(editor)
             _dispatch_audio_ended(editor)
@@ -332,6 +335,8 @@ def _install_lagging_html_audio_driver(editor, ord_: int = 0) -> None:
           audio.pause = function pause() {{}};
           audio.play = function play() {{
             window.__aqeLaggingAudioPlayCalls += 1;
+            // Reach a known position, then hold it until the synthetic ended event.
+            if (window.__aqeLaggingAudioPlayCalls === 1) audio.currentTime = 0.25;
             return Promise.resolve();
           }};
           markReady();
