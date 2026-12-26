@@ -23,9 +23,11 @@ export const TRANSFORM_OPERATIONS = [
   Operation.Faster,
   Operation.VolumeDown,
   Operation.VolumeUp,
+  Operation.NormalizeVolume,
 ] as const;
 
 export function operationLabel(operation: Operation): string {
+  if (operation === Operation.NormalizeVolume) return t("audio_export.normalize_volume");
   return t(`operation.${operation}`);
 }
 

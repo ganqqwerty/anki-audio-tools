@@ -5,10 +5,39 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from .editor_history_snapshot import history_snapshot_for_field
+from .editor_processing_guard import (
+    EditorProcessingGuard,
+    clear_processing_for_stale_guard,
+    processing_guard_matches_editor,
+)
 from .editor_session import EditorSession
 
 if TYPE_CHECKING:
-    from .editor_deps_protocols import ProcessingSharedDeps
+    from .editor_deps_protocols import ProcessingDeps, ProcessingSharedDeps
+
+
+def schedule_skipped_processing(
+    editor: Any,
+    session: EditorSession,
+    guard: EditorProcessingGuard,
+    message: str,
+    deps: ProcessingDeps,
+    *,
+    kind: str = "warning",
+) -> None:
+    """Report a skipped transform or preset only if the original clip is still active."""
+    def _finish() -> None:
+        if deps.sessions.get(editor) is not session:
+            return
+        if not processing_guard_matches_editor(editor, session, guard, deps):
+            if clear_processing_for_stale_guard(session, guard):
+                deps.set_busy(editor, False)
+            return
+        session.finish_processing_without_edit()
+        deps.set_busy(editor, False)
+        deps.eval_status(editor, message, kind=kind)
+
+    deps.main(editor, _finish)
 
 
 def sync_history_availability(editor: Any, session: EditorSession | None, deps: ProcessingSharedDeps) -> None:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from anki_audio_quick_editor.audio_operation_params import AudioOperationParameters
@@ -10,13 +11,17 @@ from anki_audio_quick_editor.audio_processing_preset_runner import (
 )
 from anki_audio_quick_editor.audio_processing_presets import presets_from_raw
 from anki_audio_quick_editor.audio_state import AudioProcessingConfig
-from anki_audio_quick_editor.batch_operation_types import BatchNoteSnapshot
+from anki_audio_quick_editor.batch_operation_types import (
+    BatchNoteResult,
+    BatchNoteSnapshot,
+)
 from anki_audio_quick_editor.trigger_preset_adapter import process_trigger_preset
 from anki_audio_quick_editor.trigger_rules import (
     AudioTriggerGraphParameters,
     AudioTriggerRule,
     TriggerNoteTypeRef,
 )
+from tests.audio_fixtures import _run_ffmpeg
 
 
 def _rule(target_field: str | None = None) -> AudioTriggerRule:
@@ -62,6 +67,38 @@ def _preset(*, graph: bool = False):
             }
         ]
     )
+
+
+def test_trigger_normalizes_once_even_with_narrow_manual_volume_limits(tmp_path: Path) -> None:
+    source = tmp_path / "clip.wav"
+    _run_ffmpeg("-f", "lavfi", "-i", "sine=frequency=440:duration=1", str(source))
+    original = source.read_bytes()
+    preset = _preset()[0]
+    step = replace(preset.steps[0], operation="normalize_volume", parameters=AudioOperationParameters())
+    writes: list[str] = []
+
+    def write(name: str, data: bytes) -> str:
+        writes.append(name)
+        (tmp_path / name).write_bytes(data)
+        return name
+
+    def run(html: str) -> BatchNoteResult:
+        return process_trigger_preset(
+            BatchNoteSnapshot(10, "Basic", {"Audio": html}),
+            rule=_rule(),
+            presets=(replace(preset, steps=(step,)),),
+            media_dir=tmp_path,
+            config=AudioProcessingConfig(min_volume_db=-3, max_volume_db=3),
+            media_writer=write,
+        )
+
+    first = run("before [sound:clip.wav] after")
+    assert first.written
+    assert first.field_updates
+    assert first.field_updates == {"Audio": f"before [sound:{writes[0]}] after"}
+    assert run(first.field_updates["Audio"]).status == "skipped"
+    assert len(writes) == 1
+    assert source.read_bytes() == original
 
 
 def test_preset_trigger_replaces_source_audio(tmp_path: Path, monkeypatch) -> None:

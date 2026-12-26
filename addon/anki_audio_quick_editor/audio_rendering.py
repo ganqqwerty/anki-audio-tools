@@ -159,7 +159,7 @@ def render_size_reduced_audio(
 ) -> AudioProcessingResult:
     """Re-encode ``source_path`` to MP3 with source-aware smaller settings."""
     ffmpeg_path = find_ffmpeg(config.ffmpeg_path)
-    metadata = probe_audio_metadata(source_path, config)
+    metadata = probe_audio_metadata(config.preset_source_path or source_path, config)
     plan = size_reduction_plan_from_metadata(
         metadata,
         mode or config.size_reduction_mode,
@@ -183,7 +183,7 @@ def render_size_reduced_audio(
         raise AudioProcessingError(
             render_external_error_message(result, "Audio size reduction failed.")
         )
-    if output_path.stat().st_size >= source_path.stat().st_size:
+    if output_path.stat().st_size >= (config.preset_source_path or source_path).stat().st_size:
         output_path.unlink(missing_ok=True)
         raise AudioAlreadyCompactError(
             "Size reduction did not make a smaller file; note was left unchanged."

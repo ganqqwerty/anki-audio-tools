@@ -18,9 +18,11 @@ FFMPEG = str(Path("/bin/ffmpeg"))
 RNNOISE = str(Path("/bin/rnnoise-cli"))
 
 
-def test_render_rnnoise_audio_runs_prepare_denoise_and_encode(
+@pytest.mark.parametrize("truncate", [False, True])
+def test_render_rnnoise_audio_only_encodes_complete_output(
     monkeypatch,
     tmp_path: Path,
+    truncate: bool,
 ) -> None:
     clear_latest_denoise_support_incident()
     calls: list[list[str]] = []
@@ -62,14 +64,21 @@ def test_render_rnnoise_audio_runs_prepare_denoise_and_encode(
     ) -> SimpleNamespace:
         assert timeout > 0
         calls.append(cmd)
+        if cmd[-1].endswith(".s16le"):
+            Path(cmd[-1]).write_bytes(b"prepared")
         if cmd[0] == RNNOISE:
-            Path(cmd[cmd.index("--output") + 1]).write_bytes(b"denoised")
+            Path(cmd[cmd.index("--output") + 1]).write_bytes(b"short!" if truncate else b"denoised")
             return SimpleNamespace(returncode=0, stdout='{"ok":true}', stderr="")
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr("anki_audio_quick_editor.audio_processor.subprocess.run", fake_run)
 
     output = tmp_path / "denoised.mp3"
+    if truncate:
+        with pytest.raises(AudioProcessingError, match="unexpected number of audio samples"):
+            render_rnnoise_audio(tmp_path / "source.mp3", AudioProcessingConfig(), output_path=output)
+        assert len(calls) == 2
+        return
     result = render_rnnoise_audio(
         tmp_path / "source.mp3",
         AudioProcessingConfig(),
@@ -83,6 +92,8 @@ def test_render_rnnoise_audio_runs_prepare_denoise_and_encode(
         "-i",
         str(tmp_path / "source.mp3"),
         "-vn",
+        "-af",
+        "aresample=48000,apad=pad_len=960",
         "-ac",
         "1",
         "-ar",

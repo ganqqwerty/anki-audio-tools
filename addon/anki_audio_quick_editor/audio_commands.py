@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import audio_commands_runtime as _runtime
 from .audio_formats import ConcreteOutputFormat, validate_target_format
+from .audio_pipeline import cut_segment_filters
 from .audio_state import AudioEditState
 from .audio_types import RegionDeletePlan, RegionKeepPlan
 from .errors import AudioProcessingError
@@ -89,17 +90,14 @@ def build_region_delete_plan(
     if start <= 0 and end >= duration:
         raise AudioProcessingError("Cannot delete the whole audio clip.")
 
-    start_s = start / 1000
-    end_s = end / 1000
-    duration_s = duration / 1000
     if start <= 0:
-        filter_complex = f"[0:a]atrim=start={end_s:.3f},asetpts=PTS-STARTPTS[out]"
+        filter_complex = f"[0:a]{cut_segment_filters(end, duration, duration)}[out]"
     elif end >= duration:
-        filter_complex = f"[0:a]atrim=end={start_s:.3f},asetpts=PTS-STARTPTS[out]"
+        filter_complex = f"[0:a]{cut_segment_filters(0, start, duration)}[out]"
     else:
         filter_complex = (
-            f"[0:a]atrim=start=0.000:end={start_s:.3f},asetpts=PTS-STARTPTS[a0];"
-            f"[0:a]atrim=start={end_s:.3f}:end={duration_s:.3f},asetpts=PTS-STARTPTS[a1];"
+            f"[0:a]{cut_segment_filters(0, start, duration)}[a0];"
+            f"[0:a]{cut_segment_filters(end, duration, duration)}[a1];"
             "[a0][a1]concat=n=2:v=0:a=1[out]"
         )
     return RegionDeletePlan(start, end, duration, filter_complex)
@@ -119,9 +117,7 @@ def build_region_keep_plan(
     if start <= 0 and end >= duration:
         raise AudioProcessingError("Selection already covers the whole audio clip.")
 
-    start_s = start / 1000
-    end_s = end / 1000
-    filter_complex = f"[0:a]atrim=start={start_s:.3f}:end={end_s:.3f},asetpts=PTS-STARTPTS[out]"
+    filter_complex = f"[0:a]{cut_segment_filters(start, end, duration)}[out]"
     return RegionKeepPlan(start, end, duration, filter_complex)
 
 
@@ -267,13 +263,7 @@ def build_working_original_filters(
         state: AudioEditState,
 ) -> str:
     """Build filters for original-derived audio before pause detection and rendering."""
-    filters: list[str] = []
-    start_s = state.left_trim_ms / 1000
-    end_s = (duration_ms - state.right_trim_ms) / 1000
-    filters.append(f"atrim=start={start_s:.3f}:end={end_s:.3f}")
-    filters.append("asetpts=PTS-STARTPTS")
-
-    return ",".join(filters)
+    return cut_segment_filters(state.left_trim_ms, duration_ms - state.right_trim_ms, duration_ms)
 
 
 def _atempo_filters(speed: float) -> list[str]:

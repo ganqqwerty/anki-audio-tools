@@ -8,6 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from .audio_normalization import measure_normalization_gain, render_measured_gain
 from .audio_processing_preset_runner import (
     ProcessingPresetRunnerAdapters,
     ProcessingPresetRunResult,
@@ -26,9 +27,13 @@ from .editor_processing_guard import (
     clear_processing_for_stale_guard,
     is_current_processing_guard,
 )
-from .editor_processing_shared import cancel_graph_analysis_for_processing
+from .editor_processing_shared import (
+    cancel_graph_analysis_for_processing,
+    schedule_skipped_processing,
+)
 from .editor_session import EditorSession
 from .error_codes import AQE_AUDIO_PROCESSING_FAILED, coded_error
+from .errors import NoSpeechDetectedError
 from .i18n import t
 from .permission_guidance import message_with_permission_guidance
 
@@ -107,6 +112,8 @@ def _run_preset_worker(
             render_graph=False,
         )
         _schedule_preset_finish(editor, session, preset, result, guard, deps)
+    except NoSpeechDetectedError as exc:
+        schedule_skipped_processing(editor, session, guard, str(exc), deps)
     except Exception as exc:
         _handle_preset_worker_failure(
             editor,
@@ -190,6 +197,8 @@ def _handle_preset_worker_failure(
 
 def _editor_preset_runner_adapters(deps: ProcessingDeps) -> ProcessingPresetRunnerAdapters:
     return ProcessingPresetRunnerAdapters(
+        measure_normalization_gain=measure_normalization_gain,
+        render_measured_gain=render_measured_gain,
         make_audio_output_filename=deps.make_output_filename,
         make_graph_output_filename=lambda filename: filename,
         temp_output_path=deps.temp_final_path,
@@ -261,6 +270,7 @@ def _render_preset_denoise_audio(
             "rnnoise": deps.render_rnnoise_audio,
             "dpdfnet": deps.render_dpdfnet_audio,
             "voice_only": deps.render_voice_only_audio,
+            "dialogue": deps.render_dialogue_audio,
         }
         renderers.get(config.denoise_algorithm, deps.render_noise_reduced_audio)(
             source_path,

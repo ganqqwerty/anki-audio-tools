@@ -50,7 +50,7 @@ def download_extract_promote(
     downloads_dir.mkdir(parents=True, exist_ok=True)
     archive_path = downloads_dir / pack.name
     check_cancel()
-    _download_pack(pack, archive_path, progress, check_cancel)
+    download_verified_file(pack, archive_path, progress, check_cancel)
     progress(60, "Verify zip", f"Runtime archive size and SHA-256 verified at {archive_path}.")
     extract_root = base_dir / f"{manifest.manifest_id}.extracting-{os.getpid()}-{int(time.time())}"
     backup_root = base_dir / f"{manifest.manifest_id}.rollback-{os.getpid()}-{int(time.time())}"
@@ -87,12 +87,13 @@ def download_extract_promote(
         archive_path.with_suffix(archive_path.suffix + ".download").unlink(missing_ok=True)
 
 
-def _download_pack(
+def download_verified_file(
     pack: RuntimePack,
     destination: Path,
     progress: ProgressEmitter,
     check_cancel: CancelChecker,
 ) -> None:
+    """Reuse or atomically install a file after checking its pinned size and SHA-256."""
     if destination.is_file():
         try:
             _verify_pack_file(pack, destination)

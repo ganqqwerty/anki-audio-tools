@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from anki_audio_quick_editor.audio_output_policy import probe_audio_metadata
 from anki_audio_quick_editor.audio_pitch_hum import (
     HUM_SAMPLE_RATE,
     render_pitch_hum_audio,
@@ -113,6 +114,26 @@ def _upper_harmonic_ratio(samples: list[int], start_s: float, end_s: float) -> f
     fundamental = max(goertzel_power(region, 220.0), 1.0)
     upper = sum(goertzel_power(region, frequency) for frequency in (440.0, 660.0, 880.0))
     return upper / fundamental
+
+
+@pytest.mark.allow_managed_runtime
+@pytest.mark.parametrize("render", [render_pitch_hum_audio, render_pitch_tier_hum_audio])
+def test_pitch_hum_encodes_with_original_mp3_settings(tmp_path: Path, render) -> None:
+    config = AudioProcessingConfig(ffmpeg_path="")
+    tone = tmp_path / "tone.wav"
+    source = tmp_path / "source.mp3"
+    output = tmp_path / "hum.mp3"
+    _write_rich_pitch_wav(tone)
+    subprocess.run(
+        [str(find_ffmpeg("")), "-v", "error", "-i", str(tone), "-ar", "44100",
+         "-ac", "2", "-c:a", "libmp3lame", "-b:a", "64k", str(source)],
+        check=True,
+    )
+
+    render(source, config, output_path=output)
+
+    info = probe_audio_metadata(output, config)
+    assert (info.codec_name, info.sample_rate, info.channels, info.bit_rate) == ("mp3", 44100, 2, 64000)
 
 
 @pytest.mark.allow_managed_runtime

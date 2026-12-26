@@ -1,6 +1,6 @@
 import type { OutputFormatValue } from "../lib/audio-operation-parameters.js";
 import type { SizeReductionMode } from "../lib/size-reduction-parameters.js";
-import type { PendingEditorAutoplay, PendingEditorIntent } from "../lib/generated/contracts.js";
+import type { DenoiseAlgorithm as Algorithm, PendingEditorAutoplay, PendingEditorIntent } from "../lib/generated/contracts.js";
 import type {
   EditorButtonModes,
   EditorCommand as SharedEditorCommand,
@@ -61,7 +61,7 @@ export interface EditorRuntimeConfig {
 
 import type { DereverbValues } from "../lib/dereverb-parameters.js";
 
-type DenoiseAlgorithm = "standard" | "rnnoise" | "dpdfnet" | "voice_only";
+type DenoiseAlgorithm = `${Algorithm}`;
 type PauseDetectionAlgorithm = "silencedetect" | "silero_vad";
 type PauseAggressiveness = "gentle" | "normal" | "aggressive";
 type PitchHumMode = "direct" | "pitch_tier";

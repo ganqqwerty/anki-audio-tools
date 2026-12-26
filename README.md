@@ -1,6 +1,22 @@
 # Anki Audio Quick Editor
 
-Anki desktop add-on for quickly editing audio references from the note editor. It is optimized for short sentence-mining clips: trim edges, adjust speed, shorten long pauses, and automatically apply each edit as a new MP3 while leaving original media untouched.
+Anki desktop add-on for quickly editing audio references from the note editor. Use it to trim edges, adjust speed and shorten pauses in short speech clips. Each edit creates a new file and keeps the original media.
+
+## Match volume across cards
+
+Select cards in the Browser and choose **Cards → Run Audio Batch Operation... → Normalize volume**. All fields containing sound markers start checked. Use **Clear all** to pick just a few. Each checked field can contain several recordings.
+
+The add-on aims for −16 LUFS per clip. Peak and boost limits can leave some clips quieter. The add-on keeps the original files and updates the selected notes, including any sibling cards that share those fields. Use Anki’s Undo to restore the whole batch.
+
+## Clean up a recording
+
+Choose **Denoise → Dialogue** for speech from film or TV. Bandit v2 separates voices from music and sound effects. It keeps all speakers together. The first run downloads a verified 81 MB model from Hugging Face. Audio stays on your computer. You can also choose Dialogue in Browser batches, presets and triggers.
+
+Listen to the result before applying it to many cards. Bandit can miss short shouts, laughter and quiet words. If the result is nearly silent, the add-on keeps the original and shows a warning or skips the batch item. Use **Undo** if a word is missing. Try **Denoise → Spleeter** for singing or as a fallback.
+
+The **Denoise, shorten pauses, normalize volume** preset measures the clip before it adjusts the volume. It aims for −16 LUFS, limits the boost to 12 dB and leaves 1.5 dB of peak headroom before encoding. You can also add **Normalize volume** to a custom preset. The manual volume buttons still use your chosen step.
+
+**Shorten Pauses** keeps 50 ms next to speech and stops if the cut would remove the whole clip. Short fades at new cut edges help prevent clicks. DeepFilterNet, RNNoise and DPDFNet process speech in mono. A stereo output can contain the same sound on both channels.
 
 ## Preview
 
@@ -20,7 +36,7 @@ Anki desktop add-on for quickly editing audio references from the note editor. I
 
 - Inline Anki editor controls for fields containing `[sound:...]` references
 - Inline prosody visualization with pitch, intensity, horizontal zoom, and a draggable playback start cursor
-- ffmpeg-backed MP3 rendering for each inline edit action
+- FFmpeg rendering that keeps supported source formats by default
 - Silencedetect/Silero pause removal with optional denoise preprocessing and retained debug artifacts
 - Non-destructive save flow that writes a new media file and updates the field reference
 - Settings dialog and inline editor controls backed by committed Svelte/TypeScript bundles
@@ -55,7 +71,7 @@ The local development add-on ID is `1000000002`.
 - Settings and editor frontend source: `settings_ui/`
 - Build the committed frontend bundles: `python3 scripts/dev.py build`
 - Open the settings dialog from Anki: `Tools -> Anki Audio Quick Editor -> Settings`
-- Edit audio from Anki by focusing a field containing a supported sound reference such as `[sound:filename.m4a]`; edits are saved as new MP3 files.
+- Edit audio from Anki by focusing a field containing a supported sound reference such as `[sound:filename.m4a]`. Use Convert to change the format.
 
 ## Release
 

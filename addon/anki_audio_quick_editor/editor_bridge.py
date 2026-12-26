@@ -19,6 +19,7 @@ from .editor_actions import (
     CMD_DELETE_SELECTION,
     CMD_DENOISE_STANDARD,
     CMD_DEREVERB,
+    CMD_DIALOGUE,
     CMD_DPDFNET,
     CMD_HISTORY_JUMP,
     CMD_OPEN_URL,
@@ -167,6 +168,7 @@ def handle_non_processing_command(editor: Any, command: str | EditorCommandPaylo
         CMD_DENOISE_STANDARD: deps.denoise_standard_async,
         CMD_RNNOISE: deps.rnnoise_async,
         CMD_VOICE_ONLY: deps.voice_only_async,
+        CMD_DIALOGUE: deps.dialogue_async,
         CMD_DELETE_SELECTION: deps.delete_selection_from_frontend,
         CMD_DELETE_REST: deps.delete_selection_from_frontend,
     }

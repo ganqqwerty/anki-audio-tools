@@ -40,6 +40,7 @@ CMD_RNNOISE = "aqe:rnnoise"
 CMD_DEREVERB = "aqe:dereverb"
 CMD_DPDFNET = "aqe:dpdfnet"
 CMD_VOICE_ONLY = "aqe:voice-only"
+CMD_DIALOGUE = "aqe:dialogue"
 CMD_PITCH_HUM = "aqe:pitch-hum"
 CMD_DELETE_SELECTION = "aqe:delete-selection"
 CMD_DELETE_REST = "aqe:delete-rest"
@@ -87,6 +88,7 @@ BRIDGE_COMMANDS = (
     CMD_DPDFNET,
     CMD_DEREVERB,
     CMD_VOICE_ONLY,
+    CMD_DIALOGUE,
     CMD_PITCH_HUM,
     CMD_DELETE_SELECTION,
     CMD_DELETE_REST,

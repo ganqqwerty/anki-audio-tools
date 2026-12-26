@@ -22,6 +22,7 @@ from .error_codes import (
     AQE_GRAPH_ANALYSIS_FAILED,
     format_coded_message,
 )
+from .errors import NoSpeechDetectedError
 from .permission_guidance import message_with_permission_guidance
 from .sound_refs import SoundReference, replace_sound_reference
 
@@ -76,6 +77,8 @@ def process_preset_operation(
             media_writer=media_writer,
             append_image_reference=append_image_reference,
         )
+    except NoSpeechDetectedError as exc:
+        return BatchNoteResult(note.note_id, "skipped", str(exc), audio_filename=audio_filename)
     except Exception as exc:
         display_message = _preset_failure_message(request, exc)
         capture_exception(

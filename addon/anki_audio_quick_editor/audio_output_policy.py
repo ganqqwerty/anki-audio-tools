@@ -117,7 +117,7 @@ def resolve_output_policy(
     output_path: Path | None = None,
 ) -> AudioOutputPolicy:
     """Resolve runtime config and source metadata into concrete FFmpeg output args."""
-    metadata = probe_audio_metadata(source_path, config)
+    metadata = probe_audio_metadata(config.preset_source_path or source_path, config)
     return resolve_output_policy_from_metadata(
         metadata,
         requested_format=config.output_format if requested_format is None else requested_format,
@@ -223,32 +223,45 @@ def _codec_args(output_format: str, metadata: AudioSourceMetadata) -> tuple[str,
     if output_format == "mp3":
         return *_mp3_args(metadata), *sample_args
     if output_format in {"m4a", "aac"}:
-        muxer_args = ("-f", "adts") if output_format == "aac" else ()
-        return FFMPEG_AUDIO_CODEC_ARG, "aac", "-b:a", _bitrate(metadata, "192k"), *muxer_args, *sample_args
+        return *_aac_args(output_format, metadata), *sample_args
     if output_format == "wav":
         return FFMPEG_AUDIO_CODEC_ARG, _wav_codec(metadata), *sample_args
     if output_format == "flac":
         return FFMPEG_AUDIO_CODEC_ARG, "flac", "-compression_level", "5", *sample_args
-    if output_format == "ogg":
-        codec = "libopus" if metadata.codec_name == "opus" else "libvorbis"
-        return FFMPEG_AUDIO_CODEC_ARG, codec, "-b:a", _bitrate(metadata, "128k"), *sample_args
-    if output_format in {"oga", "opus", "webm"}:
-        return FFMPEG_AUDIO_CODEC_ARG, "libopus", "-b:a", _bitrate(metadata, "128k"), *sample_args
+    if output_format in {"ogg", "oga", "opus", "webm"}:
+        codec = "opus" if _uses_opus(output_format, metadata) else "vorbis"
+        rate = _source_bitrate(metadata, codec) or "128k"
+        return FFMPEG_AUDIO_CODEC_ARG, f"lib{codec}", "-b:a", rate, *sample_args
     return *DEFAULT_MP3_CODEC_ARGS, *sample_args
 
 
 def _mp3_args(metadata: AudioSourceMetadata) -> tuple[str, ...]:
-    if metadata.bit_rate is None:
+    rate = _source_bitrate(metadata, "mp3")
+    if rate is None:
         return DEFAULT_MP3_CODEC_ARGS
-    return FFMPEG_AUDIO_CODEC_ARG, "libmp3lame", "-b:a", _bitrate(metadata, "128k")
+    return FFMPEG_AUDIO_CODEC_ARG, "libmp3lame", "-b:a", rate
+
+
+def _aac_args(output_format: str, metadata: AudioSourceMetadata) -> tuple[str, ...]:
+    muxer_args = ("-f", "adts") if output_format == "aac" else ()
+    rate = _source_bitrate(metadata, "aac") or "192k"
+    return FFMPEG_AUDIO_CODEC_ARG, "aac", "-b:a", rate, *muxer_args
+
+
+def _uses_opus(output_format: str, metadata: AudioSourceMetadata) -> bool:
+    return output_format in {"oga", "opus", "webm"} or (output_format == "ogg" and metadata.codec_name == "opus")
 
 
 def _sample_args(metadata: AudioSourceMetadata, output_format: str) -> tuple[str, ...]:
     args: list[str] = []
     if metadata.sample_rate is not None and metadata.sample_rate > 0:
         sample_rate = metadata.sample_rate
+        supported: tuple[int, ...] = ()
         if output_format == "mp3":
             supported = (8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000)
+        elif _uses_opus(output_format, metadata):
+            supported = (8000, 12000, 16000, 24000, 48000)
+        if supported:
             sample_rate = min(supported, key=lambda rate: (abs(rate - sample_rate), rate))
         args.extend(("-ar", str(sample_rate)))
     if metadata.channels is not None and metadata.channels > 0:
@@ -262,9 +275,10 @@ def _wav_codec(metadata: AudioSourceMetadata) -> str:
     return "pcm_s16le"
 
 
-def _bitrate(metadata: AudioSourceMetadata, fallback: str) -> str:
-    if metadata.bit_rate is None or metadata.bit_rate <= 0:
-        return fallback
+def _source_bitrate(metadata: AudioSourceMetadata, target_codec: str) -> str | None:
+    """A stream's bitrate only describes a useful encoding target for the same codec."""
+    if metadata.codec_name != target_codec or metadata.bit_rate is None or metadata.bit_rate <= 0:
+        return None
     return f"{max(1, round(metadata.bit_rate / 1000))}k"
 
 

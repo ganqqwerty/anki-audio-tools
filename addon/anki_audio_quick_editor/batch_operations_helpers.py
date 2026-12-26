@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 
 from .audio_processor import (
+    render_dialogue_audio,
     render_dpdfnet_audio,
     render_noise_reduced_audio,
     render_rnnoise_audio,
@@ -29,6 +30,7 @@ def render_batch_denoise(
         "rnnoise": render_rnnoise_audio,
         "dpdfnet": render_dpdfnet_audio,
         "voice_only": render_voice_only_audio,
+        "dialogue": render_dialogue_audio,
     }
     return resolved_renderers.get(config.denoise_algorithm, render_noise_reduced_audio)(
         source_path,

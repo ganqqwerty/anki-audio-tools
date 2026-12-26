@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import App from "../src/App.svelte";
 import {
+  AudioTriggerRuleOperation,
   DenoiseAlgorithm,
+  type Config,
   GraphRecordingCondition,
   GraphSmoothness,
   GraphVoiceLock,
@@ -71,7 +73,7 @@ describe("App settings behavior", () => {
     render(App);
     expect(screen.getByTestId("settings-pause-threshold-help")).toHaveAttribute(
       "data-aqe-tooltip-content",
-      expect.stringMatching(/How quiet audio must be before ffmpeg treats it as silence/),
+      expect.stringMatching(/Lower it from -45 to -55 dB to keep more quiet sounds/),
     );
 
     await fireEvent.click(screen.getByTestId("pause-detection-algorithm-silero_vad"));
@@ -121,6 +123,24 @@ describe("App settings behavior", () => {
       source_field: "Audio",
       operation: "convert",
     });
+  });
+
+  it("lets a denoise trigger override the Dialogue default", async () => {
+    setInitialState();
+    render(App);
+    await fireEvent.click(screen.getByTestId("denoise-algorithm-dialogue"));
+    await fireEvent.click(screen.getByTestId("settings-tab-triggers"));
+    await fireEvent.click(screen.getByTestId("trigger-add"));
+    await fireEvent.change(screen.getByTestId("trigger-operation"), {
+      target: { value: AudioTriggerRuleOperation.Denoise },
+    });
+    expect(screen.getByTestId("trigger-denoise-dialogue")).toHaveAttribute("aria-checked", "true");
+    await fireEvent.click(screen.getByTestId("trigger-denoise-voice_only"));
+    await fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    const saved = bridgePayload<Config>("settings.save");
+    expect(saved.denoise_algorithm).toBe(DenoiseAlgorithm.Dialogue);
+    expect(saved.audio_trigger_rules[0]?.parameters.denoise_algorithm).toBe(DenoiseAlgorithm.VoiceOnly);
   });
 
   it("saves edited volume settings", async () => {

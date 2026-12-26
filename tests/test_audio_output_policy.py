@@ -11,6 +11,7 @@ from anki_audio_quick_editor.audio_output_policy import (
     mime_type_for_output_format,
     preserve_source_audio_characteristics,
     probe_audio_metadata,
+    resolve_output_policy,
     resolve_output_policy_from_metadata,
     synthetic_audio_metadata,
 )
@@ -58,6 +59,54 @@ def test_source_policy_resolves_supported_mp3_source_characteristics() -> None:
         "-ac",
         "2",
     )
+
+
+@pytest.mark.parametrize(
+    ("source_codec", "bit_rate", "target", "expected"),
+    [
+        ("pcm_s16le", 1536000, "mp3", ("libmp3lame", "-q:a", "4")),
+        ("aac", 64000, "mp3", ("libmp3lame", "-q:a", "4")),
+        ("mp3", 0, "mp3", ("libmp3lame", "-q:a", "4")),
+        ("mp3", 64000, "m4a", ("aac", "-b:a", "192k")),
+        ("pcm_s24le", 2304000, "aac", ("aac", "-b:a", "192k")),
+        ("pcm_s16le", 768000, "ogg", ("libvorbis", "-b:a", "128k")),
+        ("vorbis", 96000, "oga", ("libopus", "-b:a", "128k")),
+        ("opus", 96000, "ogg", ("libopus", "-b:a", "96k")),
+        ("aac", 64000, "m4a", ("aac", "-b:a", "64k")),
+    ],
+)
+def test_bitrate_only_carries_over_to_the_same_codec(source_codec, bit_rate, target, expected):
+    policy = resolve_output_policy_from_metadata(
+        metadata(codec_name=source_codec, bit_rate=bit_rate),
+        requested_format="source",
+        output_path=Path(f"out.{target}"),
+    )
+    assert policy.codec_args[1:4] == expected
+
+
+def test_preset_encoding_uses_original_stream_settings(monkeypatch):
+    original = Path("original.mp3")
+    config = AudioProcessingConfig(preset_source_path=original)
+    probed = []
+
+    def probe(path, _config):
+        probed.append(path)
+        return metadata(filename=str(original), bit_rate=64000)
+
+    monkeypatch.setattr("anki_audio_quick_editor.audio_output_policy.probe_audio_metadata", probe)
+    policy = resolve_output_policy(Path("intermediate.wav"), config)
+
+    assert probed == [original]
+    assert policy.codec_args[1:4] == ("libmp3lame", "-b:a", "64k")
+
+
+def test_vorbis_oga_uses_a_supported_opus_sample_rate():
+    policy = resolve_output_policy_from_metadata(
+        metadata(filename="clip.oga", codec_name="vorbis", sample_rate=44100),
+        requested_format="source",
+    )
+    assert policy.codec_args[1] == "libopus"
+    assert policy.codec_args[policy.codec_args.index("-ar") + 1] == "48000"
 
 
 def test_source_policy_resolves_m4a_source_to_aac_with_source_bitrate() -> None:

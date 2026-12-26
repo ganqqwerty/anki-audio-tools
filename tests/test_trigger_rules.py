@@ -211,3 +211,8 @@ def test_trigger_rules_action_fingerprint_changes_with_preset_content() -> None:
 def test_first_supported_sound_filename_returns_first_supported_reference() -> None:
     assert first_supported_sound_filename("before [sound:voice.mp3] after") == "voice.mp3"
     assert first_supported_sound_filename("before [sound:notes.txt] after") is None
+
+
+def test_trigger_rules_reject_browser_only_normalization() -> None:
+    with pytest.raises(ValueError, match="Unsupported trigger operation"):
+        trigger_rules_from_raw([_operation_rule(operation="normalize_volume")])

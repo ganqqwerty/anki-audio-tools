@@ -73,6 +73,8 @@ def test_build_rnnoise_prepare_command_uses_48khz_mono_raw_pcm(tmp_path: Path) -
         "-i",
         str(tmp_path / "source.mp3"),
         "-vn",
+        "-af",
+        "aresample=48000,apad=pad_len=960",
         "-ac",
         "1",
         "-ar",
@@ -132,6 +134,8 @@ def test_build_rnnoise_encode_command_reads_raw_pcm(tmp_path: Path) -> None:
         "-i",
         str(tmp_path / "denoised.s16le"),
         "-vn",
+        "-af",
+        "atrim=start_sample=960,asetpts=PTS-STARTPTS",
         "-codec:a",
         "libmp3lame",
         "-q:a",
@@ -141,12 +145,14 @@ def test_build_rnnoise_encode_command_reads_raw_pcm(tmp_path: Path) -> None:
 
 
 def test_build_spleeter_prepare_command_uses_44k1_stereo_wav(tmp_path: Path) -> None:
-    assert build_spleeter_prepare_command(Path("/bin/ffmpeg"), tmp_path / "source.mp3", tmp_path / "input.wav") == (
+    assert build_spleeter_prepare_command(Path("/bin/ffmpeg"), tmp_path / "source.mp3", tmp_path / "input.wav", pad_samples=4096) == (
         FFMPEG,
         "-y",
         "-i",
         str(tmp_path / "source.mp3"),
         "-vn",
+        "-af",
+        "aresample=44100,apad=pad_len=4096",
         "-ac",
         "2",
         "-ar",
@@ -159,7 +165,7 @@ def test_build_spleeter_prepare_command_uses_44k1_stereo_wav(tmp_path: Path) -> 
 
 def test_build_spleeter_prepare_command_rejects_non_wav_intermediate_output(tmp_path: Path) -> None:
     with pytest.raises(AudioProcessingError, match="WAV output"):
-        build_spleeter_prepare_command(Path("/bin/ffmpeg"), tmp_path / "source.mp3", tmp_path / "input.mp3")
+        build_spleeter_prepare_command(Path("/bin/ffmpeg"), tmp_path / "source.mp3", tmp_path / "input.mp3", pad_samples=4096)
 
 
 def test_build_spleeter_command_uses_sherpa_source_separation_flags(tmp_path: Path) -> None:

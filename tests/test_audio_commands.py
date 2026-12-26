@@ -313,18 +313,18 @@ def test_build_region_delete_plan_concats_audio_around_middle_selection() -> Non
     assert plan.removed_duration_ms == 750
     assert plan.expected_duration_ms == 1250
     assert plan.filter_complex == (
-        "[0:a]atrim=start=0.000:end=0.500,asetpts=PTS-STARTPTS[a0];"
-        "[0:a]atrim=start=1.250:end=2.000,asetpts=PTS-STARTPTS[a1];"
+        "[0:a]atrim=start=0.000:end=0.500,asetpts=PTS-STARTPTS,afade=t=out:st=0.4970:d=0.003[a0];"
+        "[0:a]atrim=start=1.250:end=2.000,asetpts=PTS-STARTPTS,afade=t=in:d=0.003[a1];"
         "[a0][a1]concat=n=2:v=0:a=1[out]"
     )
 
 
 def test_build_region_delete_plan_handles_prefix_and_suffix_deletion() -> None:
     assert build_region_delete_plan(0, 400, 2000).filter_complex == (
-        "[0:a]atrim=start=0.400,asetpts=PTS-STARTPTS[out]"
+        "[0:a]atrim=start=0.400:end=2.000,asetpts=PTS-STARTPTS,afade=t=in:d=0.003[out]"
     )
     assert build_region_delete_plan(1400, 2000, 2000).filter_complex == (
-        "[0:a]atrim=end=1.400,asetpts=PTS-STARTPTS[out]"
+        "[0:a]atrim=start=0.000:end=1.400,asetpts=PTS-STARTPTS,afade=t=out:st=1.3970:d=0.003[out]"
     )
 
 
@@ -340,16 +340,17 @@ def test_build_region_keep_plan_keeps_middle_selection() -> None:
     assert plan.removed_duration_ms == 1250
     assert plan.expected_duration_ms == 750
     assert plan.filter_complex == (
-        "[0:a]atrim=start=0.500:end=1.250,asetpts=PTS-STARTPTS[out]"
+        "[0:a]atrim=start=0.500:end=1.250,asetpts=PTS-STARTPTS,"
+        "afade=t=in:d=0.003,afade=t=out:st=0.7470:d=0.003[out]"
     )
 
 
 def test_build_region_keep_plan_handles_edge_selections() -> None:
     assert build_region_keep_plan(0, 400, 2000).filter_complex == (
-        "[0:a]atrim=start=0.000:end=0.400,asetpts=PTS-STARTPTS[out]"
+        "[0:a]atrim=start=0.000:end=0.400,asetpts=PTS-STARTPTS,afade=t=out:st=0.3970:d=0.003[out]"
     )
     assert build_region_keep_plan(1400, 2000, 2000).filter_complex == (
-        "[0:a]atrim=start=1.400:end=2.000,asetpts=PTS-STARTPTS[out]"
+        "[0:a]atrim=start=1.400:end=2.000,asetpts=PTS-STARTPTS,afade=t=in:d=0.003[out]"
     )
 
 

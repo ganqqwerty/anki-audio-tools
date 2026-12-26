@@ -42,7 +42,7 @@ def test_pitch_accuracy_and_voicing_follow_source_time(tmp_path: Path, engine: s
 
 @pytest.mark.parametrize(("left", "right"), [(0, 300), (300, 700), (700, 1000)])
 @pytest.mark.parametrize("keep", [False, True])
-def test_lossless_stereo_splice_preserves_every_sample(tmp_path: Path, left: int, right: int, keep: bool) -> None:
+def test_stereo_splice_preserves_every_sample_outside_cut_fades(tmp_path: Path, left: int, right: int, keep: bool) -> None:
     source, output = tmp_path / "source.wav", tmp_path / "result.wav"
     signal = array("h", (v for i in range(16000) for v in (i, -i))).tobytes()
     with wave.open(str(source), "wb") as writer:
@@ -53,6 +53,23 @@ def test_lossless_stereo_splice_preserves_every_sample(tmp_path: Path, left: int
     with wave.open(str(output), "rb") as reader:
         assert (reader.getnchannels(), reader.getsampwidth(), reader.getframerate()) == (2, 2, 16000)
         actual = reader.readframes(reader.getnframes())
-    a, b = left * 64, right * 64
-    expected = signal[a:b] if keep else signal[:a] + signal[b:]
-    assert actual == expected
+    a, b = left * 16, right * 16
+    ranges = [(a, b)] if keep else [(0, a), (b, 16000)]
+    offset = 0
+    for start, end in ranges:
+        if start == end:
+            continue
+        frames = end - start
+        segment = array("h", actual[4 * offset:4 * (offset + frames)])
+        fade_in = 48 if start else 0
+        fade_out = 48 if end < 16000 else 0
+        assert segment[2 * fade_in:2 * (frames - fade_out)].tobytes() == signal[
+            4 * (start + fade_in):4 * (end - fade_out)
+        ]
+        for index in (*range(fade_in), *range(frames - fade_out, frames)):
+            gain = min(index, frames - index) / 48
+            expected = (start + index) * gain
+            assert segment[2 * index] == pytest.approx(expected, abs=1)
+            assert segment[2 * index + 1] == pytest.approx(-expected, abs=1)
+        offset += frames
+    assert len(actual) == 4 * offset

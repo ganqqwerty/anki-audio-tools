@@ -58,9 +58,11 @@ Use the archive to understand connections, then point readers back to source and
 - Frontend logging reuses `FrontendLogPayload`. Settings and batch send `frontend.log` through the shared envelope; the editor bundle queues payloads on `window.__aqePopFrontendLog()` and notifies Python with `aqe:frontend-log`. Python records all three paths through `frontend_logs.py`.
 - Always `json.dumps()` values before interpolating them into `webview.eval(...)`.
 - Inline editor controls are injected from Python via `editor_ui.py`, which embeds the generated editor bundle and field-index config.
-- Processing presets are defined in Settings, serialized through generated contracts, and passed to both the inline editor config and Browser batch initial state. Keep the Settings preset constructor, editor preset split button, Browser preset controls, and Python preset validation in sync when the preset schema changes.
+- Processing presets are defined in Settings, serialized through generated contracts, and passed to both the inline editor config and Browser batch initial state. The `normalize_volume` preset step takes no parameters or field selections. The standalone Browser operation has its own field selector. Keep the Settings preset constructor, editor preset split button, Browser preset controls, and Python preset validation in sync when the preset schema changes.
 - Inline editor modification-button behavior, quick-setting persistence rules, generated-file expectations, and known exceptions are documented in [`EDITOR_MODIFICATION_BUTTON_BEHAVIOR_RULES.md`](EDITOR_MODIFICATION_BUTTON_BEHAVIOR_RULES.md).
 - Settings and Browser batch dialogs use `webview_shell.py` to embed initial state, generated bundle contents, and a shared uncaught-error reporter.
+- Browser normalization uses `normalization_fields` for the checked-by-default picker. The `batch.start` payload carries explicit `field_selections` grouped by note type. Python rejects empty, duplicate, or unknown choices.
+- Dialogue follows the existing Denoise split menu. `aqe:dialogue` selects the Bandit renderer. Settings, presets, triggers and Browser batch requests share the generated `dialogue` enum value. `aqe:voice-only` continues to select Spleeter.
 - Browser batch operation progress and logging are Svelte/WebView content served by `browser_dialog.py`.
 
 **WEB-RC4-1:** `EditorInitialState` groups the history, status, and pending intent restored at mount time. The injector keeps the existing JavaScript config keys so Python and the frontend share the same wire contract.

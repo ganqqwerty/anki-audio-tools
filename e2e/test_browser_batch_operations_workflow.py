@@ -10,11 +10,9 @@ from pathlib import Path
 
 import pytest
 from tests.media_oracles import (
-    db_ratio,
     decode_mono_f32,
     difference_rms,
     probe_audio,
-    window_rms,
 )
 
 from e2e.browser_workflow_helpers import (
@@ -260,6 +258,71 @@ def test_browser_batch_default_preset_changes_decoded_audio_semantics(
 
     generated_duration = probe_audio(ffprobe, generated).duration_s
     assert 0.4 < generated_duration < source_duration - 0.2
-    source_rms = window_rms(decode_mono_f32(ffmpeg, source), start_s=0.05, end_s=0.15)
-    generated_rms = window_rms(decode_mono_f32(ffmpeg, generated), start_s=0.05, end_s=0.15)
-    assert db_ratio(source_rms, generated_rms) >= 10.0
+    meter = subprocess.run(
+        [str(ffmpeg), "-i", str(generated), "-af", "ebur128=peak=true", "-f", "null", "-"],
+        check=True, capture_output=True, text=True,
+    )
+    loudness = float(meter.stderr.rsplit("I:", 1)[1].split()[0])
+    true_peak = float(meter.stderr.rsplit("Peak:", 1)[1].split()[0])
+    # This speech sample reaches the peak ceiling before the -16 LUFS target.
+    assert -19 <= loudness <= -15.5
+    assert true_peak == pytest.approx(-1.5, abs=0.2)
+
+
+@pytest.mark.parametrize("subset", [False, True])
+def test_browser_normalize_all_markers_and_undo(anki_mw, ffmpeg_config, subset):
+    media = Path(anki_mw.col.media.dir())
+    ffmpeg, _ = _runtime_tools(ffmpeg_config)
+    quiet = media / "normalize_quiet.wav"
+    loud = media / "normalize_loud.wav"
+    generate_tone(ffmpeg_config, quiet, duration_s=1)
+    subprocess.run([str(ffmpeg), "-y", "-i", str(quiet), "-af", "volume=10dB", str(loud)],
+                   capture_output=True, check=True)
+    originals = [path.read_bytes() for path in (quiet, loud)]
+    note = _basic_audio_note(anki_mw, quiet.name)
+    note["Back"] = f"<b>[sound:{quiet.name}]</b> [sound:{loud.name}]"
+    anki_mw.col.update_note(note)
+    _configure_ffmpeg(anki_mw, ffmpeg_config)
+
+    def configure(dialog):
+        if subset:
+            click_selector(dialog._webview, '[data-testid="normalize-field"][value="Front"]')
+
+    with _completed_batch(anki_mw, note, "normalize_volume", configure):
+        saved = anki_mw.col.get_note(note.id)
+        assert (saved["Front"] == note["Front"]) == subset
+        refs = import_runtime_addon_module(".sound_refs").find_sound_references(saved["Back"])
+        assert len(refs) == 2
+        for ref in refs:
+            result = subprocess.run(
+                [str(ffmpeg), "-i", str(media / ref.filename), "-af", "ebur128",
+                 "-f", "null", "-"], check=True, capture_output=True, text=True,
+            )
+            measured = float(result.stderr.rsplit("I:", 1)[1].split()[0])
+            assert measured == pytest.approx(-16, abs=1)
+        assert [path.read_bytes() for path in (quiet, loud)] == originals
+        anki_mw.col.undo()
+        assert anki_mw.col.get_note(note.id).fields == note.fields
+        anki_mw.col.redo()
+        assert anki_mw.col.get_note(note.id).fields == saved.fields
+
+
+def test_browser_pause_guard_skips_quiet_recording(anki_mw, ffmpeg_config):
+    media = Path(anki_mw.col.media.dir())
+    source = media / "browser_quiet_pauses.wav"
+    subprocess.run(
+        [ffmpeg_config.ffmpeg_path, "-y", "-f", "lavfi", "-i", "sine=frequency=210:duration=0.759",
+         "-af", "volume=-30dB", str(source)],
+        check=True, capture_output=True,
+    )
+    original = source.read_bytes()
+    note = _basic_audio_note(anki_mw, source.name)
+    front = note["Front"]
+    _configure_ffmpeg(anki_mw, ffmpeg_config, pause_silencedetect_preprocess_denoise=False)
+
+    with _completed_batch(anki_mw, note, "remove_pauses") as dialog:
+        assert any(dialog.tr("batch.result.skip") in line and "would remove the entire clip" in line
+                   for line in dialog._log_lines), dialog._log_lines
+        assert anki_mw.col.get_note(note.id)["Front"] == front
+        assert source.read_bytes() == original
+        assert not list(media.glob(f"{source.stem}__aqe_*"))

@@ -71,8 +71,10 @@ def test_render_pitch_hum_uses_generated_output_path_when_none_provided(
         output_path: Path,
         _on_command,
         *,
+        output_policy: AudioOutputPolicy,
         failure_message: str,
     ) -> AudioProcessingResult:
+        assert output_policy.extension == generated_output.suffix
         recorded["encoded_wav_path"] = wav_path
         recorded["output_path"] = output_path
         recorded["failure_message"] = failure_message
@@ -155,8 +157,10 @@ def test_render_pitch_tier_uses_generated_output_path_when_none_provided(
         output_path: Path,
         _on_command,
         *,
+        output_policy: AudioOutputPolicy,
         failure_message: str,
     ) -> AudioProcessingResult:
+        assert output_policy.extension == generated_output.suffix
         recorded["encoded_wav_path"] = wav_path
         recorded["output_path"] = output_path
         recorded["failure_message"] = failure_message

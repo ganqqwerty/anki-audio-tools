@@ -98,6 +98,7 @@ EDITOR_PROCESSING_CONTRACTS: dict[str, ModuleContract] = {
         "editor_presets",
         layer=Layer.UI_ADAPTER,
         allowed_addon_deps=(
+            "audio_normalization",
             "audio_processing_preset_runner",
             "audio_processing_presets",
             "audio_state",
@@ -107,6 +108,7 @@ EDITOR_PROCESSING_CONTRACTS: dict[str, ModuleContract] = {
             "editor_processing_shared",
             "editor_session",
             "error_codes",
+            "errors",
             "i18n",
             "permission_guidance",
         ),
@@ -248,6 +250,7 @@ EDITOR_PROCESSING_CONTRACTS: dict[str, ModuleContract] = {
             "audio_state",
             "diagnostics_runtime",
             "editor_processing_guard",
+            "editor_processing_shared",
             "editor_session",
             "errors",
             "permission_guidance",

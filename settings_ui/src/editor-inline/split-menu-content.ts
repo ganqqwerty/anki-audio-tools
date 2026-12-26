@@ -1,4 +1,5 @@
-import { isOutputFormatValue, OUTPUT_FORMAT_VALUES } from "../lib/audio-operation-parameters.js";
+import { isDenoiseCommand } from "./commands.js";
+import { DENOISE_ALGORITHM_VALUES, isDenoiseAlgorithm, isOutputFormatValue, OUTPUT_FORMAT_VALUES } from "../lib/audio-operation-parameters.js";
 import {
   choiceTooltip,
   denoiseAlgorithmTooltip,
@@ -56,7 +57,7 @@ export function splitMenuVideoLink(
 export function splitOptionValues(command: EditorCommand): string[] {
   if (command === "aqe:remove-pauses") return ["gentle", "normal", "aggressive"];
   if (command === "aqe:reduce-size") return ["gentle", "normal", "aggressive"];
-  if (isDenoiseCommand(command)) return ["standard", "rnnoise", "dpdfnet", "voice_only"];
+  if (isDenoiseCommand(command)) return [...DENOISE_ALGORITHM_VALUES];
   if (command === "aqe:convert") return OUTPUT_FORMAT_VALUES.filter((value) => value !== "source");
   if (command === "aqe:share") return ["catbox", "litterbox"];
   if (command === "aqe:pitch-hum") return ["direct", "pitch_tier"];
@@ -68,7 +69,7 @@ export function splitOptionLabel(value: string): string {
   if (value === "litterbox") return t("editor.share.target.litterbox");
   if (isOutputFormatValue(value)) return formatOutputFormat(value);
   if (value === "direct" || value === "pitch_tier") return formatPitchHumMode(value as PitchHumMode);
-  if (value === "standard" || value === "rnnoise" || value === "dpdfnet" || value === "voice_only") {
+  if (isDenoiseAlgorithm(value)) {
     return formatDenoiseAlgorithm(value);
   }
   if (value === "aggressive" || value === "gentle" || value === "normal") {
@@ -87,7 +88,7 @@ export function splitOptionDescription(value: string, command?: EditorCommand): 
   if (value === "direct" || value === "pitch_tier") {
     return pitchHumModeTooltip(value);
   }
-  if (value === "standard" || value === "rnnoise" || value === "dpdfnet" || value === "voice_only") {
+  if (isDenoiseAlgorithm(value)) {
     return denoiseAlgorithmTooltip(value);
   }
   if (value === "catbox" || value === "litterbox") {
@@ -113,13 +114,4 @@ export function splitOptionTitle(value: string, dpdfnetAttnLimitDb: number): str
   if (value === "pitch_tier") return t("editor.pitch_hum.mode.pitch_tier.title");
   if (value === "direct") return t("editor.command.pitch_hum.title");
   return splitOptionLabel(value);
-}
-
-function isDenoiseCommand(command: EditorCommand): boolean {
-  return (
-    command === "aqe:denoise-standard" ||
-    command === "aqe:rnnoise" ||
-    command === "aqe:dpdfnet" ||
-    command === "aqe:voice-only"
-  );
 }

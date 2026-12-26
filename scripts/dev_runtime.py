@@ -80,6 +80,9 @@ def install_runtime(addon_dir: Path = ADDON_DIR) -> int:
             progress=_print_progress,
             force_verify=True,
         )
+        if final_status.get("phase") == RUNTIME_PHASE_READY:
+            print("[runtime] Checking Dialogue model", flush=True)
+            importlib.import_module(f"{HEADLESS_PACKAGE}.runtime_bandit").ensure_bandit_model(addon_dir)
     except Exception as exc:
         print(f"[runtime] ERROR: {exc}", file=sys.stderr)
         return 1
@@ -92,6 +95,11 @@ def require_ready(addon_dir: Path = ADDON_DIR) -> int:
         stage_runtime_manifest(addon_dir)
         runtime_manager = load_runtime_manager(addon_dir=addon_dir)
         current_status = runtime_manager.runtime_status(addon_dir)
+        if current_status.get("phase") == RUNTIME_PHASE_READY:
+            bandit = importlib.import_module(f"{HEADLESS_PACKAGE}.runtime_bandit")
+            if not bandit.bandit_model_ready(addon_dir):
+                print(f"[runtime] Dialogue model is missing or corrupt. {RUNTIME_INSTALL_HINT}", file=sys.stderr)
+                return 1
     except Exception as exc:
         print(f"[runtime] ERROR: {exc}", file=sys.stderr)
         print(f"[runtime] {RUNTIME_INSTALL_HINT}", file=sys.stderr)

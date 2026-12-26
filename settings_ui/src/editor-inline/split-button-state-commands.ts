@@ -3,6 +3,7 @@ import type {
   EditorCommandPayload,
   FieldSplitButtonState,
 } from "./types.js";
+import { DENOISE_COMMANDS, isDenoiseCommand } from "./commands.js";
 import type { SplitDefaultSaveRequest } from "./split-default-save-types.js";
 
 function graphSettingsPayload(state: FieldSplitButtonState): NonNullable<EditorCommandPayload["graphSettings"]> {
@@ -73,13 +74,8 @@ export function buildSplitCommandPayloadFromState(
   if (command === "aqe:share" || command === "aqe:share-recording") {
     return { command, fieldOrd: ord, shareTarget: state.shareTarget };
   }
-  if (
-    command === "aqe:denoise-standard" ||
-    command === "aqe:rnnoise" ||
-    command === "aqe:dpdfnet" ||
-    command === "aqe:voice-only"
-  ) {
-    const selectedCommand = denoiseCommandFor(state.denoiseAlgorithm);
+  if (isDenoiseCommand(command)) {
+    const selectedCommand = DENOISE_COMMANDS[state.denoiseAlgorithm];
     const overrides: EditorCommandPayload["overrides"] = { denoiseAlgorithm: state.denoiseAlgorithm };
     if (state.denoiseAlgorithm === "dpdfnet") {
       overrides.dpdfnetAttnLimitDb = state.dpdfnetAttnLimitDb;
@@ -124,12 +120,7 @@ export function buildSplitDefaultSaveRequestFromState(
     request.defaults.pauseSileroMinSilenceSeconds = state.pauseSileroMinSilenceSeconds;
     request.defaults.pauseSileroMinSpeechSeconds = state.pauseSileroMinSpeechSeconds;
     request.defaults.pauseSileroPreprocessDenoise = state.pauseSileroPreprocessDenoise;
-  } else if (
-    command === "aqe:denoise-standard" ||
-    command === "aqe:rnnoise" ||
-    command === "aqe:dpdfnet" ||
-    command === "aqe:voice-only"
-  ) {
+  } else if (isDenoiseCommand(command)) {
     request.defaults.denoiseAlgorithm = state.denoiseAlgorithm;
     request.defaults.dpdfnetAttnLimitDb = state.dpdfnetAttnLimitDb;
   } else if (command === "aqe:analyze") {
@@ -152,13 +143,4 @@ export function buildSplitDefaultSaveRequestFromState(
   }
   if (command === "aqe:dereverb") request.defaults.dereverb = { ...state.dereverb };
   return request;
-}
-
-function denoiseCommandFor(algorithm: FieldSplitButtonState["denoiseAlgorithm"]): EditorCommand {
-  switch (algorithm) {
-    case "rnnoise": return "aqe:rnnoise";
-    case "dpdfnet": return "aqe:dpdfnet";
-    case "voice_only": return "aqe:voice-only";
-    default: return "aqe:denoise-standard";
-  }
 }

@@ -11,9 +11,9 @@
     formatSpeedStep,
     formatVolumeDb,
   } from "./split-button-state.js";
-  import { COMMAND_SLUGS } from "./commands.js";
+  import { COMMAND_SLUGS, isDenoiseCommand } from "./commands.js";
   import { openEditorExternalLink } from "./external-links.js";
-  import { isOutputFormatValue } from "../lib/audio-operation-parameters.js";
+  import { isDenoiseAlgorithm, isOutputFormatValue } from "../lib/audio-operation-parameters.js";
   import {
     splitMenuDescription,
     splitMenuVideoLink,
@@ -158,12 +158,7 @@
     if (button.command === "aqe:reduce-size") return formatSizeReductionMode(sizeReductionMode);
     if (button.command === "aqe:convert") return formatOutputFormat(outputFormat);
     if (button.command === "aqe:share") return formatShareTarget(shareTarget);
-    if (
-      button.command === "aqe:denoise-standard" ||
-      button.command === "aqe:rnnoise" ||
-      button.command === "aqe:dpdfnet" ||
-      button.command === "aqe:voice-only"
-    ) {
+    if (isDenoiseCommand(button.command)) {
       return formatDenoiseAlgorithm(denoiseAlgorithm);
     }
     if (button.command === "aqe:pitch-hum") return formatPitchHumMode(pitchHumMode);
@@ -231,7 +226,7 @@
       if (button.command === "aqe:reduce-size") onSizeReductionMode(value);
       else onPauseAggressiveness(value);
     }
-    if (value === "standard" || value === "rnnoise" || value === "dpdfnet" || value === "voice_only") onDenoiseAlgorithm(value);
+    if (isDenoiseAlgorithm(value)) onDenoiseAlgorithm(value);
     if (isOutputFormatValue(value)) onOutputFormat(value);
     if (value === "direct" || value === "pitch_tier") onPitchHumMode(value);
     onChange();
@@ -272,12 +267,7 @@
     if (command === "aqe:faster") return t("editor.command.faster.title");
     if (command === "aqe:volume-down") return t("editor.command.volume_down.title");
     if (command === "aqe:volume-up") return t("editor.command.volume_up.title");
-    if (
-      command === "aqe:denoise-standard" ||
-      command === "aqe:rnnoise" ||
-      command === "aqe:dpdfnet" ||
-      command === "aqe:voice-only"
-    ) {
+    if (isDenoiseCommand(command)) {
       return t("editor.command.denoise.title", { algorithm: formatDenoiseAlgorithm(denoiseAlgorithm) });
     }
     return t("editor.split.run_title", { label: menuLabel });

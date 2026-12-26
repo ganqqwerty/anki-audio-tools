@@ -30,7 +30,7 @@ CORE_EDITOR_CONTRACTS: dict[str, ModuleContract] = {
     "editor_processing_shared": contract(
         "editor_processing_shared",
         layer=Layer.IMPORT_SAFE_CORE,
-        allowed_addon_deps=("editor_history_snapshot", "editor_session"),
+        allowed_addon_deps=("editor_history_snapshot", "editor_processing_guard", "editor_session"),
     ),
     "editor_history_snapshot": contract(
         "editor_history_snapshot",

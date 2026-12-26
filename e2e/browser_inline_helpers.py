@@ -47,9 +47,13 @@ def browse(mw, *notes):
         browser.show()
         splitter = browser.form.splitter
         splitter.setSizes([490, 720])
-        count = sum(len(note.card_ids()) for note in notes)
-        wait_for_condition(lambda: browser.isVisible() and browser.table.len() == count,
-                           timeout=10, message=f"Expected {count} cards in Browse")
+        card_ids = [card_id for note in notes for card_id in note.card_ids()]
+        # The previous search can have the same row count while Browse reopens.
+        wait_for_condition(
+            lambda: browser.isVisible() and browser.table.len() == len(card_ids)
+            and all(browser.form.tableView.model().get_card_row(cid) is not None for cid in card_ids),
+            timeout=10, message=f"Expected cards {card_ids} in Browse",
+        )
         assert splitter.orientation() == Qt.Orientation.Horizontal
         yield browser
     finally:

@@ -65,7 +65,7 @@
   box-shadow: 0 10px 24px rgb(0 0 0 / 22%);
   display: grid;
   gap: 8px;
-  max-height: calc(100vh - 16px);
+  max-height: min(calc(100vh - 16px), var(--bits-popover-content-available-height, 100vh));
   max-width: min(300px, calc(100vw - 16px));
   min-width: min(210px, calc(100vw - 16px));
   overflow: auto;

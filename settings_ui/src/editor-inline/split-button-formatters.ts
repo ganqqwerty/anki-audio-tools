@@ -5,10 +5,7 @@ type PitchHumMode = FieldSplitButtonState["pitchHumMode"];
 type ShareTarget = FieldSplitButtonState["shareTarget"];
 
 export function formatDenoiseAlgorithm(value: FieldSplitButtonState["denoiseAlgorithm"]): string {
-  if (value === "rnnoise") return t("settings.denoise_algorithm.rnnoise");
-  if (value === "dpdfnet") return t("settings.denoise_algorithm.dpdfnet");
-  if (value === "voice_only") return t("settings.denoise_algorithm.voice_only");
-  return t("settings.denoise_algorithm.standard");
+  return t(`settings.denoise_algorithm.${value}`);
 }
 
 export function formatPitchHumMode(value: PitchHumMode): string {

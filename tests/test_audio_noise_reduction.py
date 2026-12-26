@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import wave
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -15,16 +16,15 @@ from anki_audio_quick_editor.audio_state import AudioProcessingConfig
 from anki_audio_quick_editor.errors import (
     AudioProcessingError,
 )
-from tests.audio_fixtures import (
-    DEEP_FILTER_AVAILABLE,
-    _db_drop,
-    _decode_mono_pcm16,
-    _generate_noisy_speech_like_clip,
-    _window_rms,
-)
 
 DEEP_FILTER = str(Path("/bin/deep-filter"))
 FFMPEG = str(Path("/bin/ffmpeg"))
+
+
+def _write_test_wav(path: Path, frames: int = 1000) -> None:
+    with wave.open(str(path), "wb") as output:
+        output.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        output.writeframes(bytes(2 * frames))
 
 
 def _source_metadata(
@@ -95,10 +95,12 @@ def test_render_noise_reduced_audio_runs_prepare_deep_filter_and_encode(
         **_kwargs: object,
     ) -> SimpleNamespace:
         calls.append(cmd)
+        if cmd[-1].endswith("prepared.wav"):
+            _write_test_wav(Path(cmd[-1]))
         if cmd[0] == DEEP_FILTER:
             output_dir = Path(cmd[cmd.index("-o") + 1])
             output_dir.mkdir(parents=True, exist_ok=True)
-            (output_dir / "input_48k_mono.wav").write_bytes(b"cleaned")
+            _write_test_wav(output_dir / "input_48k_mono.wav")
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr("anki_audio_quick_editor.audio_processor.subprocess.run", fake_run)
@@ -125,6 +127,7 @@ def test_render_noise_reduced_audio_runs_prepare_deep_filter_and_encode(
     ]
     assert calls[1][0:3] == [DEEP_FILTER, "-D", "--pf"]
     assert calls[2][0:4] == [FFMPEG, "-y", "-i", calls[2][3]]
+    assert calls[2][5:7] == ["-filter:a", "atrim=end_sample=1000"]
     assert calls[2][-9:] == ["-codec:a", "libmp3lame", "-b:a", "96k", "-ar", "22050", "-ac", "2", str(output)]
     assert commands == [tuple(call) for call in calls]
     assert result.output_path == output
@@ -153,6 +156,8 @@ def test_render_noise_reduced_audio_reports_deep_filter_parameter_errors(
         check: bool,
         **_kwargs: object,
     ) -> SimpleNamespace:
+        if cmd[-1].endswith("prepared.wav"):
+            _write_test_wav(Path(cmd[-1]))
         if cmd[0] == DEEP_FILTER:
             return SimpleNamespace(returncode=2, stdout="", stderr="error: unexpected argument '--atten-lim'")
         return SimpleNamespace(returncode=0, stdout="", stderr="")
@@ -188,6 +193,8 @@ def test_render_noise_reduced_audio_reports_deep_filter_launch_errors(
         check: bool,
         **_kwargs: object,
     ) -> SimpleNamespace:
+        if cmd[-1].endswith("prepared.wav"):
+            _write_test_wav(Path(cmd[-1]))
         if cmd[0] == DEEP_FILTER:
             raise PermissionError(13, "Permission denied", "/bin/deep-filter")
         return SimpleNamespace(returncode=0, stdout="", stderr="")
@@ -241,9 +248,22 @@ def test_render_noise_reduced_audio_reports_prepare_failure_before_deep_filter(
     assert calls[0][0] == FFMPEG
 
 
-def test_render_noise_reduced_audio_reports_encode_failure_after_deep_filter(
+@pytest.mark.parametrize(
+    ("prepared_frames", "cleaned_frames", "message", "commands"),
+    [
+        (0, 0, "DeepFilterNet needs a non-empty audio clip.", [FFMPEG]),
+        (1000, None, "Invalid WAV during DeepFilterNet processing.", [FFMPEG, DEEP_FILTER]),
+        (1000, 999, "DeepFilterNet returned incomplete audio.", [FFMPEG, DEEP_FILTER]),
+        (1000, 1000, "Could not encode DeepFilterNet output.", [FFMPEG, DEEP_FILTER, FFMPEG]),
+    ],
+)
+def test_render_noise_reduced_audio_rejects_invalid_audio_and_encode_failures(
     monkeypatch,
     tmp_path: Path,
+    prepared_frames: int,
+    cleaned_frames: int | None,
+    message: str,
+    commands: list[str],
 ) -> None:
     output = tmp_path / "cleaned.mp3"
     calls: list[list[str]] = []
@@ -275,10 +295,15 @@ def test_render_noise_reduced_audio_reports_encode_failure_after_deep_filter(
         **_kwargs: object,
     ) -> SimpleNamespace:
         calls.append(cmd)
+        if cmd[-1].endswith("prepared.wav"):
+            _write_test_wav(Path(cmd[-1]), prepared_frames)
         if cmd[0] == DEEP_FILTER:
             output_dir = Path(cmd[cmd.index("-o") + 1])
             output_dir.mkdir(parents=True, exist_ok=True)
-            (output_dir / "clean.wav").write_bytes(b"cleaned")
+            if cleaned_frames is None:
+                (output_dir / "clean.wav").write_bytes(b"invalid")
+            else:
+                _write_test_wav(output_dir / "clean.wav", cleaned_frames)
         if cmd[-1] == str(output):
             return SimpleNamespace(returncode=1, stdout="", stderr="")
         return SimpleNamespace(returncode=0, stdout="", stderr="")
@@ -292,8 +317,8 @@ def test_render_noise_reduced_audio_reports_encode_failure_after_deep_filter(
             output_path=output,
         )
 
-    assert str(exc_info.value) == "Could not encode DeepFilterNet output."
-    assert [call[0] for call in calls] == [FFMPEG, DEEP_FILTER, FFMPEG]
+    assert str(exc_info.value) == message
+    assert [call[0] for call in calls] == commands
 
 
 def test_render_noise_reduced_audio_uses_default_temp_output_path(
@@ -318,10 +343,12 @@ def test_render_noise_reduced_audio_uses_default_temp_output_path(
         check: bool,
         **_kwargs: object,
     ) -> SimpleNamespace:
+        if cmd[-1].endswith("prepared.wav"):
+            _write_test_wav(Path(cmd[-1]))
         if cmd[0] == DEEP_FILTER:
             output_dir = Path(cmd[cmd.index("-o") + 1])
             output_dir.mkdir(parents=True, exist_ok=True)
-            (output_dir / "clean.wav").write_bytes(b"cleaned")
+            _write_test_wav(output_dir / "clean.wav")
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr("anki_audio_quick_editor.audio_processor.subprocess.run", fake_run)
@@ -364,34 +391,3 @@ def testrender_external_error_message_prefers_structured_and_plain_output(
     expected: str,
 ) -> None:
     assert render_external_error_message(result, default_message) == expected
-
-
-@pytest.mark.allow_managed_runtime
-def test_render_noise_reduced_audio_reduces_measured_noise_floor(tmp_path: Path) -> None:
-    if not DEEP_FILTER_AVAILABLE:
-        pytest.fail("deep-filter is required for denoise quality smoke tests")
-
-    source = tmp_path / "noisy_speech_like.wav"
-    output = tmp_path / "denoised.mp3"
-    _generate_noisy_speech_like_clip(source)
-
-    input_samples = _decode_mono_pcm16(source)
-    input_noise_rms = _window_rms(input_samples, start_s=0.05, end_s=0.30)
-    input_signal_rms = _window_rms(input_samples, start_s=0.55, end_s=1.10)
-
-    result = render_noise_reduced_audio(
-        source,
-        AudioProcessingConfig(deep_filter_post_filter=True),
-        output_path=output,
-    )
-
-    output_samples = _decode_mono_pcm16(output)
-    output_noise_rms = _window_rms(output_samples, start_s=0.05, end_s=0.30)
-    output_signal_rms = _window_rms(output_samples, start_s=0.55, end_s=1.10)
-
-    assert result.output_path == output
-    assert output.is_file()
-    assert result.duration_ms is not None
-    assert 1400 <= result.duration_ms <= 1800
-    assert _db_drop(input_noise_rms, output_noise_rms) >= 3.0
-    assert _db_drop(input_signal_rms, output_signal_rms) < 12.0

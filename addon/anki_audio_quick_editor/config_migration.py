@@ -20,10 +20,11 @@ from .editor_button_visibility import (
 )
 from .editor_history_settings import normalize_editor_history_size
 
-CURRENT_CONFIG_VERSION = 3
+CURRENT_CONFIG_VERSION = 4
 PAUSE_DETECTION_ALGORITHMS = frozenset({"silencedetect", "silero_vad"})
 V2_DEFAULT_VISIBLE_EDITOR_BUTTONS = ("aqe:delete-selection", "aqe:delete-rest")
 DEREVERB_COMMAND = "aqe:dereverb"
+_CLEAN_PRESET_ID = "default_clean_shorter_louder"
 
 
 def deep_merge(defaults: dict[str, Any], user: dict[str, Any]) -> dict[str, Any]:
@@ -44,11 +45,42 @@ def migrate_config(
     """Merge defaults into user config and stamp the current schema version."""
     merged = deep_merge(defaults, user_config)
     changed = merged != user_config
-    changed = _append_dereverb_button_for_upgrade(merged, defaults, user_config.get("_config_version")) or changed
+    previous_version = user_config.get("_config_version")
+    changed = _append_dereverb_button_for_upgrade(merged, defaults, previous_version) or changed
+    if not isinstance(previous_version, int) or previous_version < 4:
+        changed = _upgrade_factory_preset(merged, defaults) or changed
     changed = _apply_post_merge_migrations(merged, defaults) or changed
     changed = _stamp_current_config_version(merged) or changed
 
     return merged, changed
+
+
+def _upgrade_factory_preset(merged: dict[str, Any], defaults: dict[str, Any]) -> bool:
+    """Replace the original fixed boost only when the entire factory recipe is intact."""
+    presets = merged.get("audio_processing_presets")
+    if not isinstance(presets, list):
+        return False
+    factory = next(
+        (item for item in defaults.get("audio_processing_presets", []) if item["id"] == _CLEAN_PRESET_ID),
+        None,
+    )
+    if factory is None:
+        return False
+    previous = copy.deepcopy(factory)
+    previous["name"] = "Denoise, shorten pauses, louder"
+    previous["steps"][-1] = {
+        "id": "default_clean_shorter_louder_volume_up",
+        "operation": "volume_up",
+        "parameters": {"volume_step_db": 15.0},
+    }
+    if previous not in presets:
+        return False
+    upgraded = copy.deepcopy(factory)
+    names = {str(item.get("name", "")).strip().lower() for item in presets if isinstance(item, dict)}
+    if upgraded["name"].lower() in names:
+        upgraded["name"] = previous["name"]
+    presets[presets.index(previous)] = upgraded
+    return True
 
 
 def _append_dereverb_button_for_upgrade(

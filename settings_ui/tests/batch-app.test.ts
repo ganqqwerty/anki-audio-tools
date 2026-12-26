@@ -182,6 +182,20 @@ describe("BatchApp", () => {
     expect(screen.getByTestId("batch-dpdfnet-attn-limit-db")).toBeInTheDocument();
   });
 
+  it("sends Dialogue without DPDFNet strength in a batch", async () => {
+    setInitialState();
+    render(BatchApp);
+    await fireEvent.change(screen.getByTestId("batch-operation"), {
+      target: { value: BatchOperationName.Denoise },
+    });
+    await fireEvent.click(screen.getByTestId("batch-denoise-algorithm-dpdfnet"));
+    await fireEvent.click(screen.getByTestId("batch-denoise-algorithm-dialogue"));
+    expect(screen.queryByTestId("batch-dpdfnet-attn-limit-db")).not.toBeInTheDocument();
+    await fireEvent.click(screen.getByTestId("batch-start"));
+    const call = pycmdMock().mock.calls.find(([command]) => String(command).includes('"batch.start"'))?.[0] as string;
+    expect(JSON.parse(call.slice("bridge:".length)).payload.parameters).toEqual({ denoise_algorithm: "dialogue" });
+  });
+
   it("adds running-state clarification to disabled batch field tooltips", async () => {
     setInitialState();
     render(BatchApp);
@@ -216,7 +230,7 @@ describe("BatchApp", () => {
     expect(threshold).toBeDisabled();
     expect(thresholdTooltip).toHaveAttribute(
       "data-aqe-tooltip-content",
-      expect.stringContaining("How quiet audio must be before ffmpeg treats it as silence"),
+      expect.stringContaining("Lower it from -45 to -55 dB to keep more quiet sounds"),
     );
     expect(thresholdTooltip).toHaveAttribute(
       "data-aqe-tooltip-content",

@@ -5,17 +5,19 @@ from __future__ import annotations
 import shutil
 import subprocess  # nosec B404
 import tempfile
+import wave
 from collections.abc import Callable
 from pathlib import Path
 
 from .audio_commands import (
-    build_audio_encode_command,
     build_dpdfnet_command,
+    build_ffmpeg_command,
     build_rnnoise_command,
     build_rnnoise_encode_command,
     build_rnnoise_prepare_command,
     build_spleeter_command,
     build_spleeter_prepare_command,
+    build_wav_filter_command,
 )
 from .audio_external import (
     probe_duration_ms,
@@ -50,6 +52,8 @@ from .support import (
 )
 
 DENOISE_EXTERNAL_TIMEOUT_SECONDS = 20 * 60
+_DPDFNET_PADDING = 4 * 160  # Four model hops at 16 kHz.
+_SPLEETER_PADDING = 4096  # A full analysis window at 44.1 kHz.
 
 
 def render_rnnoise_audio(
@@ -102,6 +106,8 @@ def render_rnnoise_audio(
         )
         if not denoised_raw.is_file():
             raise AudioProcessingError("RNNoise did not produce a raw PCM output.")
+        if denoised_raw.stat().st_size != input_raw.stat().st_size:
+            raise AudioProcessingError("RNNoise returned an unexpected number of audio samples.")
         _ensure_stage_success(
             _run_recorded_external_command(
                 build_rnnoise_encode_command(
@@ -140,7 +146,7 @@ def render_dpdfnet_audio(
     try:
         ffmpeg_path = find_ffmpeg(config.ffmpeg_path)
         dpdfnet_path = find_dpdfnet_bundle()
-        source_metadata = probe_audio_metadata(source_path, config)
+        source_metadata = probe_audio_metadata(config.preset_source_path or source_path, config)
         output_policy = _model_output_policy(
             source_path,
             config,
@@ -153,35 +159,30 @@ def render_dpdfnet_audio(
         )
         output_path = output_path or Path(tempfile.mkstemp(prefix="aqe_dpdfnet_", suffix=output_policy.extension)[1])
         work_dir = Path(tempfile.mkdtemp(prefix="aqe_dpdfnet_"))
+        input_wav = work_dir / "padded.wav"
         denoised_wav = work_dir / "denoised.wav"
-        dpdfnet_cmd = build_dpdfnet_command(dpdfnet_path, source_path, denoised_wav, attn_limit_db=config.dpdfnet_attn_limit_db)
-        _ensure_stage_success(
-            _run_recorded_external_command(
-                dpdfnet_cmd,
-                "Could not start DPDFNet denoise.",
-                attempted_commands,
-                on_command,
-                timeout_seconds=DENOISE_EXTERNAL_TIMEOUT_SECONDS,
-                env={"DPDFNET_FFMPEG": str(ffmpeg_path)},
+        _run_model_stage(
+            build_wav_filter_command(
+                ffmpeg_path, source_path, f"aresample=16000,apad=pad_len={_DPDFNET_PADDING}",
+                input_wav, ("-ac", "1", "-codec:a", "pcm_s32le"),
             ),
-            "DPDFNet denoise failed.",
+            "Could not start audio preparation for DPDFNet.", "Could not prepare audio for DPDFNet.",
+            attempted_commands, on_command,
+        )
+        dpdfnet_cmd = build_dpdfnet_command(dpdfnet_path, input_wav, denoised_wav, attn_limit_db=config.dpdfnet_attn_limit_db)
+        _run_model_stage(
+            dpdfnet_cmd, "Could not start DPDFNet denoise.", "DPDFNet denoise failed.",
+            attempted_commands, on_command, env={"DPDFNET_FFMPEG": str(ffmpeg_path)},
         )
         if not denoised_wav.is_file():
             raise AudioProcessingError("DPDFNet did not produce a WAV output.")
-        _ensure_stage_success(
-            _run_recorded_external_command(
-                build_audio_encode_command(
-                    ffmpeg_path,
-                    denoised_wav,
-                    output_path,
-                    codec_args_for_output_policy(output_policy),
-                ),
-                "Could not start final encoding for DPDFNet output.",
-                attempted_commands,
-                on_command,
-                timeout_seconds=DENOISE_EXTERNAL_TIMEOUT_SECONDS,
+        _run_model_stage(
+            build_ffmpeg_command(
+                ffmpeg_path, denoised_wav, _model_trim(input_wav, denoised_wav, _DPDFNET_PADDING),
+                output_path, codec_args_for_output_policy(output_policy),
             ),
-            "Could not encode DPDFNet output.",
+            "Could not start final encoding for DPDFNet output.", "Could not encode DPDFNet output.",
+            attempted_commands, on_command,
         )
         return AudioProcessingResult(output_path=output_path, command=dpdfnet_cmd, duration_ms=probe_duration_ms(output_path, config))
     except Exception as exc:
@@ -223,15 +224,10 @@ def render_voice_only_audio(
         output_dir = work_dir / "spleeter_output"
         output_dir.mkdir(parents=True, exist_ok=True)
         vocals_wav = output_dir / "vocals.wav"
-        _ensure_stage_success(
-            _run_recorded_external_command(
-                build_spleeter_prepare_command(ffmpeg_path, source_path, input_wav),
-                "Could not start audio preparation for Voice Only.",
-                attempted_commands,
-                on_command,
-                timeout_seconds=DENOISE_EXTERNAL_TIMEOUT_SECONDS,
-            ),
-            "Could not prepare audio for Voice Only.",
+        _run_model_stage(
+            build_spleeter_prepare_command(ffmpeg_path, source_path, input_wav, pad_samples=_SPLEETER_PADDING),
+            "Could not start audio preparation for Voice Only.", "Could not prepare audio for Voice Only.",
+            attempted_commands, on_command,
         )
         spleeter_cmd = build_spleeter_command(
             spleeter_path,
@@ -240,32 +236,19 @@ def render_voice_only_audio(
             input_wav,
             output_dir,
         )
-        _ensure_stage_success(
-            _run_recorded_external_command(
-                spleeter_cmd,
-                "Could not start Voice Only extraction.",
-                attempted_commands,
-                on_command,
-                timeout_seconds=DENOISE_EXTERNAL_TIMEOUT_SECONDS,
-            ),
-            "Voice Only extraction failed.",
+        _run_model_stage(
+            spleeter_cmd, "Could not start Voice Only extraction.", "Voice Only extraction failed.",
+            attempted_commands, on_command,
         )
         if not vocals_wav.is_file():
             raise AudioProcessingError("Voice Only extraction did not produce vocals.wav.")
-        _ensure_stage_success(
-            _run_recorded_external_command(
-                build_audio_encode_command(
-                    ffmpeg_path,
-                    vocals_wav,
-                    output_path,
-                    codec_args_for_output_policy(output_policy),
-                ),
-                "Could not start final encoding for Voice Only output.",
-                attempted_commands,
-                on_command,
-                timeout_seconds=DENOISE_EXTERNAL_TIMEOUT_SECONDS,
+        _run_model_stage(
+            build_ffmpeg_command(
+                ffmpeg_path, vocals_wav, _model_trim(input_wav, vocals_wav, _SPLEETER_PADDING),
+                output_path, codec_args_for_output_policy(output_policy),
             ),
-            "Could not encode Voice Only output.",
+            "Could not start final encoding for Voice Only output.", "Could not encode Voice Only output.",
+            attempted_commands, on_command,
         )
         return AudioProcessingResult(output_path=output_path, command=spleeter_cmd, duration_ms=probe_duration_ms(output_path, config))
     except Exception as exc:
@@ -282,6 +265,29 @@ def render_voice_only_audio(
     finally:
         if work_dir is not None:
             shutil.rmtree(work_dir, ignore_errors=True)
+
+
+def _model_trim(prepared: Path, rendered: Path, padding: int) -> str:
+    """Validate the returned stem and remove only the extra context at the model rate."""
+    try:
+        with wave.open(str(prepared), "rb") as source, wave.open(str(rendered), "rb") as result:
+            frames = source.getnframes() - padding
+            if frames <= 0 or result.getnframes() < frames or result.getframerate() != source.getframerate():
+                raise AudioProcessingError("The audio model returned incomplete audio.")
+    except (EOFError, wave.Error) as exc:
+        raise AudioProcessingError("The audio model returned invalid WAV data.") from exc
+    return f"atrim=end_sample={frames}"
+
+
+def _run_model_stage(
+    command: tuple[str, ...], launch_error: str, failure: str,
+    attempts: list[dict[str, object]], observer: Callable[[tuple[str, ...]], None] | None,
+    *, env: dict[str, str] | None = None,
+) -> None:
+    result = _run_recorded_external_command(
+        command, launch_error, attempts, observer, timeout_seconds=DENOISE_EXTERNAL_TIMEOUT_SECONDS, env=env,
+    )
+    _ensure_stage_success(result, failure)
 
 
 def _model_output_policy(
@@ -305,7 +311,7 @@ def _model_output_policy(
     )
     if source_metadata is None:
         try:
-            source_metadata = probe_audio_metadata(source_path, config)
+            source_metadata = probe_audio_metadata(config.preset_source_path or source_path, config)
         except AudioProcessingError:
             source_metadata = None
     return resolve_output_policy_from_metadata(

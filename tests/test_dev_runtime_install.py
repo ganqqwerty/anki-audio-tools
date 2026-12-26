@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from unittest.mock import Mock
 
 from scripts import dev_runtime
 from scripts.dev_scripts import registry
@@ -66,7 +67,10 @@ def test_install_runtime_calls_shared_core_with_force_verify(
     monkeypatch.setattr(dev_runtime, "stage_runtime_manifest", lambda _addon_dir: {})
     monkeypatch.setattr(dev_runtime, "load_runtime_manager", lambda *, addon_dir: FakeRuntimeManager)
 
+    model = Mock()
+    monkeypatch.setattr(dev_runtime.importlib, "import_module", lambda _: model)
     assert dev_runtime.install_runtime(tmp_path) == 0
+    model.ensure_bandit_model.assert_called_once_with(tmp_path)
 
     assert calls == [(tmp_path, True, True)]
     output = capsys.readouterr().out
@@ -120,6 +124,20 @@ def test_require_ready_fails_with_install_hint_and_does_not_install(
     assert dev_runtime.require_ready(tmp_path) == 1
 
     assert "runtime-install" in capsys.readouterr().err
+
+
+def test_preflight_checks_dialogue_without_downloading(monkeypatch, tmp_path, capsys):
+    manager = Mock()
+    manager.runtime_status.return_value = {"phase": "ready"}
+    monkeypatch.setattr(dev_runtime, "stage_runtime_manifest", lambda _addon_dir: {})
+    monkeypatch.setattr(dev_runtime, "load_runtime_manager", lambda **_kwargs: manager)
+    model = Mock()
+    model.bandit_model_ready.side_effect = [False, True]
+    monkeypatch.setattr(dev_runtime.importlib, "import_module", lambda _: model)
+    assert dev_runtime.require_ready(tmp_path) == 1
+    assert "Dialogue" in capsys.readouterr().err
+    assert dev_runtime.require_ready(tmp_path) == 0
+    model.ensure_bandit_model.assert_not_called()
 
 
 def test_runtime_install_command_forwards_to_anki_python(monkeypatch) -> None:

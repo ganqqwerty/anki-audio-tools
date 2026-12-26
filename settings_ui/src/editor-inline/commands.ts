@@ -4,7 +4,7 @@ import {
 } from "../lib/audio-operation-parameters.js";
 import { t } from "../lib/i18n.js";
 import { formatSizeReductionMode, sizeReductionModeOrDefault } from "../lib/size-reduction-parameters.js";
-import type { EditorCommand, EditorCommandPayload } from "./types.js";
+import type { EditorCommand, EditorCommandPayload, FieldSplitButtonState } from "./types.js";
 
 export {
   DEFAULT_VISIBLE_EDITOR_BUTTONS,
@@ -16,6 +16,18 @@ export {
 export { COMMAND_SLUGS, testId } from "../lib/editor-toolbar-command-slugs.js";
 export { visibleToolbarButtons } from "../lib/editor-toolbar-visibility.js";
 
+export const DENOISE_COMMANDS: Record<FieldSplitButtonState["denoiseAlgorithm"], EditorCommand> = {
+  standard: "aqe:denoise-standard",
+  rnnoise: "aqe:rnnoise",
+  dpdfnet: "aqe:dpdfnet",
+  voice_only: "aqe:voice-only",
+  dialogue: "aqe:dialogue",
+};
+
+export function isDenoiseCommand(command: EditorCommand): boolean {
+  return Object.values(DENOISE_COMMANDS).includes(command);
+}
+
 export const PROCESSING_COMMANDS = new Set<EditorCommand>([
   "aqe:slower",
   "aqe:faster",
@@ -23,10 +35,7 @@ export const PROCESSING_COMMANDS = new Set<EditorCommand>([
   "aqe:reduce-size",
   "aqe:remove-pauses",
   "aqe:dereverb",
-  "aqe:denoise-standard",
-  "aqe:rnnoise",
-  "aqe:dpdfnet",
-  "aqe:voice-only",
+  ...Object.values(DENOISE_COMMANDS),
   "aqe:pitch-hum",
   "aqe:preset",
   "aqe:volume-down",
@@ -53,6 +62,7 @@ export function processingMessage(command: EditorCommand, payload?: EditorComman
   if (command === "aqe:rnnoise") return `${t("editor.status.denoising_rnnoise")}...`;
   if (command === "aqe:dpdfnet") return `${t("editor.status.denoising_dpdfnet")}...`;
   if (command === "aqe:voice-only") return `${t("editor.status.extracting_voice")}...`;
+  if (command === "aqe:dialogue") return `${t("editor.status.extracting_dialogue")}...`;
   if (command === "aqe:pitch-hum") return `${t("editor.status.pitch_hum")}...`;
   if (command === "aqe:preset") {
     const preset = config.processingPresets?.find((item) => item.id === payload?.presetId);

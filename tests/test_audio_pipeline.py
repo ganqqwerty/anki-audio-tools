@@ -5,18 +5,22 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path, PureWindowsPath
 
+import pytest
+
 from anki_audio_quick_editor.audio_artifacts import _max_pause_pipeline_run_id_length
 from anki_audio_quick_editor.audio_pipeline import (
     SilenceInterval,
     TimelineSegment,
     atempo_filters,
     build_filter_complex_script,
+    cut_segment_filters,
     filter_silence_intervals_by_duration,
     make_pause_pipeline_run_id,
     merge_short_speech_gaps,
     parse_silencedetect_intervals,
     plan_pause_removal_timeline,
 )
+from anki_audio_quick_editor.errors import AudioProcessingError
 
 
 def test_parse_silencedetect_intervals_handles_complete_and_trailing_silence() -> None:
@@ -47,9 +51,9 @@ def test_filter_complex_script_never_speeds_pause_segments() -> None:
         ),
     )
 
-    script = build_filter_complex_script(timeline, volume_db=3.0, speed=1.25)
+    script = build_filter_complex_script(timeline, duration_ms=1000, volume_db=3.0, speed=1.25)
 
-    assert "atrim=start=0.300:end=0.800,asetpts=PTS-STARTPTS[a0]" in script
+    assert "atrim=start=0.300:end=0.800,asetpts=PTS-STARTPTS," in script
     assert "atempo=5" not in script
     assert "[cat]volume=3.00dB,atempo=1.250[out]" in script
 
@@ -84,11 +88,11 @@ def test_pause_removal_timeline_clamps_overlaps_and_never_returns_negative_segme
     assert all(segment.output_duration_ms > 0 for segment in timeline)
 
 
-def test_pause_removal_timeline_keeps_minimal_segment_for_full_clip_pause() -> None:
+def test_pause_removal_timeline_has_no_segments_for_full_clip_pause() -> None:
     assert plan_pause_removal_timeline(
         1000,
         (SilenceInterval(start_ms=0, end_ms=1000, duration_ms=1000),),
-    )[0].end_ms == 1
+    ) == ()
 
 
 def test_pause_interval_post_processing_merges_short_speech_and_filters_short_silence() -> None:
@@ -142,13 +146,14 @@ def test_parse_silencedetect_intervals_merges_overlaps_and_drops_invalid_ranges(
     )
 
 
-def test_filter_complex_script_uses_tiny_anull_fallback_for_empty_timeline() -> None:
-    script = build_filter_complex_script((), volume_db=0.0, speed=1.0)
+def test_filter_complex_script_rejects_empty_timeline() -> None:
+    with pytest.raises(AudioProcessingError, match="would remove the entire clip"):
+        build_filter_complex_script((), duration_ms=1000, volume_db=0.0, speed=1.0)
 
-    assert "asplit" not in script
-    assert "[0:a]atrim=start=0.000:end=0.001,asetpts=PTS-STARTPTS[a0]" in script
-    assert "[a0]concat=n=1:v=0:a=1[cat]" in script
-    assert "[cat]anull[out]" in script
+
+def test_fades_never_overlap_for_one_millisecond_selection() -> None:
+    filters = cut_segment_filters(300, 301, 1000)
+    assert filters.endswith("afade=t=in:d=0.0005,afade=t=out:st=0.0005:d=0.0005")
 
 
 def test_atempo_filters_handle_low_speed_below_half() -> None:

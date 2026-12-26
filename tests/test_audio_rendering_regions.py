@@ -45,8 +45,8 @@ def test_render_audio_region_deleted_uses_concat_filter(monkeypatch, tmp_path: P
         on_command=commands.append,
     )
     filter_complex = (
-        "[0:a]atrim=start=0.000:end=0.500,asetpts=PTS-STARTPTS[a0];"
-        "[0:a]atrim=start=1.250:end=2.000,asetpts=PTS-STARTPTS[a1];"
+        "[0:a]atrim=start=0.000:end=0.500,asetpts=PTS-STARTPTS,afade=t=out:st=0.4970:d=0.003[a0];"
+        "[0:a]atrim=start=1.250:end=2.000,asetpts=PTS-STARTPTS,afade=t=in:d=0.003[a1];"
         "[a0][a1]concat=n=2:v=0:a=1[out]"
     )
     expected_command = (
@@ -105,7 +105,8 @@ def test_render_audio_region_kept_uses_single_trim_filter(monkeypatch, tmp_path:
         str(tmp_path / "source.wav"),
         "-vn",
         "-filter_complex",
-        "[0:a]atrim=start=0.500:end=1.250,asetpts=PTS-STARTPTS[out]",
+        "[0:a]atrim=start=0.500:end=1.250,asetpts=PTS-STARTPTS,"
+        "afade=t=in:d=0.003,afade=t=out:st=0.7470:d=0.003[out]",
         "-map",
         "[out]",
         "-codec:a",

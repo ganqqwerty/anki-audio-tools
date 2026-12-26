@@ -21,6 +21,7 @@
     type AudioProcessingPresetStep,
     type Config,
   } from "$lib/types.js";
+  import DenoiseAlgorithmField from "./DenoiseAlgorithmField.svelte";
   import SettingsChoiceGroup from "./SettingsChoiceGroup.svelte";
   import {
     TRANSFORM_OPERATIONS,
@@ -149,20 +150,11 @@
         onChange={updateParameters} testPrefix={`preset-step-${index}-dereverb`} />
     {:else if step.operation === Operation.Denoise}
       <FieldTooltipTarget block content={t("settings.denoise_algorithm.tooltip")}>
-        <label class="settings-field">
-          <span>{t("settings.denoise_algorithm")}</span>
-          <SettingsChoiceGroup
-            ariaLabel={t("settings.denoise_algorithm")}
-            options={[DenoiseAlgorithm.Standard, DenoiseAlgorithm.Rnnoise, DenoiseAlgorithm.Dpdfnet, DenoiseAlgorithm.VoiceOnly].map((value) => ({
-              label: t(`settings.denoise_algorithm.${value}`),
-              tooltip: t(`settings.denoise_algorithm.${value}.tooltip`),
-              value,
-            }))}
-            testId={`preset-step-${index}-denoise`}
-            value={step.parameters.denoise_algorithm ?? DenoiseAlgorithm.Standard}
-            onSelect={(value) => updateParameters({ denoise_algorithm: value as DenoiseAlgorithm })}
-          />
-        </label>
+        <DenoiseAlgorithmField
+          testId={`preset-step-${index}-denoise`}
+          value={step.parameters.denoise_algorithm ?? DenoiseAlgorithm.Standard}
+          onSelect={(denoise_algorithm) => updateParameters({ denoise_algorithm })}
+        />
       </FieldTooltipTarget>
       {#if step.parameters.denoise_algorithm === DenoiseAlgorithm.Dpdfnet}
         <FieldTooltipTarget block content={t("settings.dpdfnet_attn_limit_db.tooltip")}>

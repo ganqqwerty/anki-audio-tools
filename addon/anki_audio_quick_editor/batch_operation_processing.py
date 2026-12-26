@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .audio_formats import format_label, is_same_visible_format
+from .audio_normalization import measure_normalization_gain, render_measured_gain
 from .audio_operation_params import effective_config_for_operation
 from .audio_operations import (
     OP_CONVERT,
@@ -31,7 +32,7 @@ from .error_codes import (
     AQE_GRAPH_ANALYSIS_FAILED,
     format_coded_message,
 )
-from .errors import AudioAlreadyCompactError
+from .errors import AudioAlreadyCompactError, NoSpeechDetectedError
 from .permission_guidance import message_with_permission_guidance
 from .prosody_svg import make_visualization_filename, render_prosody_svg
 from .sound_refs import SoundReference, replace_sound_reference
@@ -186,7 +187,7 @@ def process_transform_operation(
         with output_path.open("rb") as file:
             saved_name = media_writer(desired_name, file.read())
         replaced_html = replace_sound_reference(source_html, selection, saved_name)
-    except AudioAlreadyCompactError as exc:
+    except (AudioAlreadyCompactError, NoSpeechDetectedError) as exc:
         return BatchNoteResult(
             note_id=note.note_id,
             status="skipped",
@@ -273,6 +274,8 @@ def batch_preset_runner_adapters(deps: BatchOperationDeps) -> ProcessingPresetRu
         )
 
     return ProcessingPresetRunnerAdapters(
+        measure_normalization_gain=measure_normalization_gain,
+        render_measured_gain=render_measured_gain,
         make_audio_output_filename=make_output_filename,
         make_graph_output_filename=make_visualization_filename,
         temp_output_path=temp_final_path,

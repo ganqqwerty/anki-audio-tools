@@ -314,6 +314,7 @@ def test_non_processing_commands_are_disjoint_from_processing_commands() -> None
         "aqe:rnnoise",
         "aqe:dpdfnet",
         "aqe:voice-only",
+        "aqe:dialogue",
         "aqe:pitch-hum",
         "aqe:settings",
         "aqe:redo",
@@ -327,6 +328,7 @@ def test_non_processing_commands_are_disjoint_from_processing_commands() -> None
     assert "aqe:rnnoise" in BRIDGE_COMMANDS
     assert "aqe:dpdfnet" in BRIDGE_COMMANDS
     assert "aqe:voice-only" in BRIDGE_COMMANDS
+    assert "aqe:dialogue" in BRIDGE_COMMANDS
     assert "aqe:pitch-hum" in BRIDGE_COMMANDS
     assert "aqe:settings" in BRIDGE_COMMANDS
     assert "aqe:redo" in BRIDGE_COMMANDS

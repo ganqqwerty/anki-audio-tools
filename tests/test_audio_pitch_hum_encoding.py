@@ -31,7 +31,6 @@ def test_encode_pitch_hum_wav_reports_command_and_duration_on_success(
     seen_commands: list[tuple[str, ...]] = []
 
     monkeypatch.setattr(audio_pitch_hum, "find_ffmpeg", lambda _path: Path("ffmpeg"))
-    monkeypatch.setattr(audio_pitch_hum, "_pitch_hum_output_policy", lambda *_args: policy)
     monkeypatch.setattr(audio_pitch_hum, "build_audio_encode_command", lambda *_args: command)
     monkeypatch.setattr(
         audio_pitch_hum.subprocess,
@@ -45,6 +44,7 @@ def test_encode_pitch_hum_wav_reports_command_and_duration_on_success(
         AudioProcessingConfig(),
         output_path,
         seen_commands.append,
+        output_policy=policy,
         failure_message="Pitch hum rendering failed.",
     )
 
@@ -64,7 +64,6 @@ def test_encode_pitch_hum_wav_uses_stderr_when_encoder_fails(
     )
 
     monkeypatch.setattr(audio_pitch_hum, "find_ffmpeg", lambda _path: Path("ffmpeg"))
-    monkeypatch.setattr(audio_pitch_hum, "_pitch_hum_output_policy", lambda *_args: policy)
     monkeypatch.setattr(
         audio_pitch_hum,
         "build_audio_encode_command",
@@ -82,6 +81,7 @@ def test_encode_pitch_hum_wav_uses_stderr_when_encoder_fails(
             AudioProcessingConfig(),
             tmp_path / "pitch_hum.mp3",
             None,
+            output_policy=policy,
             failure_message="Pitch hum rendering failed.",
         )
 
@@ -98,7 +98,6 @@ def test_encode_pitch_hum_wav_uses_fallback_message_when_encoder_is_silent(
     )
 
     monkeypatch.setattr(audio_pitch_hum, "find_ffmpeg", lambda _path: Path("ffmpeg"))
-    monkeypatch.setattr(audio_pitch_hum, "_pitch_hum_output_policy", lambda *_args: policy)
     monkeypatch.setattr(
         audio_pitch_hum,
         "build_audio_encode_command",
@@ -116,6 +115,7 @@ def test_encode_pitch_hum_wav_uses_fallback_message_when_encoder_is_silent(
             AudioProcessingConfig(),
             tmp_path / "pitch_hum.mp3",
             None,
+            output_policy=policy,
             failure_message="Pitch hum rendering failed.",
         )
 
@@ -132,7 +132,6 @@ def test_encode_pitch_hum_wav_wraps_launch_errors(
     )
 
     monkeypatch.setattr(audio_pitch_hum, "find_ffmpeg", lambda _path: Path("ffmpeg"))
-    monkeypatch.setattr(audio_pitch_hum, "_pitch_hum_output_policy", lambda *_args: policy)
     monkeypatch.setattr(
         audio_pitch_hum,
         "build_audio_encode_command",
@@ -155,5 +154,6 @@ def test_encode_pitch_hum_wav_wraps_launch_errors(
             AudioProcessingConfig(),
             tmp_path / "pitch_hum.mp3",
             None,
+            output_policy=policy,
             failure_message="Pitch hum rendering failed.",
         )

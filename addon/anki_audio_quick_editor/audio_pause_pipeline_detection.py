@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import wave
 from collections.abc import Callable
 from pathlib import Path
 
@@ -27,7 +28,7 @@ from .audio_pipeline import (
     speech_intervals_to_silence_intervals,
 )
 from .audio_state import AudioProcessingConfig
-from .errors import AudioProcessingError
+from .errors import AudioProcessingError, NoSpeechDetectedError
 
 _JSON_MIME_TYPE = "application/json"
 
@@ -206,4 +207,18 @@ def detect_silero_pause_intervals(
         ]
     )
     write_manifest()
+    _validate_silero_output(silero_output, speech_intervals)
     return detected_intervals, silero_cmd
+
+
+def _validate_silero_output(path: Path, speech: tuple[SilenceInterval, ...]) -> None:
+    """Distinguish a valid empty speech WAV from missing or malformed detector output."""
+    try:
+        with wave.open(str(path), "rb") as audio:
+            has_samples = audio.getnframes() > 0
+    except (OSError, EOFError, wave.Error) as exc:
+        raise AudioProcessingError("Silero VAD did not produce a valid speech WAV.") from exc
+    if has_samples != bool(speech):
+        raise AudioProcessingError("Silero VAD speech timestamps do not match its audio output.")
+    if not speech:
+        raise NoSpeechDetectedError

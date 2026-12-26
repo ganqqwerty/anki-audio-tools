@@ -99,7 +99,7 @@ def test_editor_panel_commands_are_settings_configurable() -> None:
     assert panel_commands <= _config_schema_enum("visible_editor_buttons")
     assert panel_commands <= _config_schema_enum("editor_button_modes")
     assert panel_commands <= set(json.loads(CONFIG_DEFAULTS.read_text(encoding="utf-8"))["editor_button_modes"])
-    assert {"aqe:rnnoise", "aqe:dpdfnet", "aqe:voice-only"}.isdisjoint(panel_commands)
+    assert {"aqe:rnnoise", "aqe:dpdfnet", "aqe:voice-only", "aqe:dialogue"}.isdisjoint(panel_commands)
 
 
 def test_settings_uses_settings_facing_editor_button_registry() -> None:

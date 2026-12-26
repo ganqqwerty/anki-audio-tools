@@ -47,6 +47,7 @@ export const DEFAULT_EDITOR_BUTTON_MODES = {
   "aqe:rnnoise": EditorButtonMode.Icon,
   "aqe:dpdfnet": EditorButtonMode.Icon,
   "aqe:voice-only": EditorButtonMode.Icon,
+  "aqe:dialogue": EditorButtonMode.Icon,
   "aqe:pitch-hum": EditorButtonMode.Text,
   "aqe:slower": EditorButtonMode.Icon,
   "aqe:faster": EditorButtonMode.Icon,

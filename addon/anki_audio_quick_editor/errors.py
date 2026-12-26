@@ -51,3 +51,13 @@ class AudioProcessingError(AudioQuickEditorError):
 
 class AudioAlreadyCompactError(AudioProcessingError):
     """Raised when a size reduction pass cannot make a smaller audio file."""
+
+
+class NoSpeechDetectedError(AudioProcessingError):
+    """Stop the edit when a detector or separator leaves no speech to keep."""
+
+    def __init__(
+        self,
+        message: str = "Shorten Pauses would remove the entire clip. The audio was left unchanged.",
+    ) -> None:
+        super().__init__(message)

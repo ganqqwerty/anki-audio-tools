@@ -61,6 +61,9 @@ def test_runtime_helpers_import_siblings_under_numeric_package(tmp_path: Path) -
             def render_voice_only_audio(*args, **kwargs):
                 return "voice_only"
 
+            def render_dialogue_audio(*args, **kwargs):
+                return "dialogue"
+
             class _Rendering:
                 @staticmethod
                 def make_output_filename(source_filename, now=None, token=None, *, output_format="mp3"):
@@ -129,6 +132,8 @@ def test_runtime_helpers_import_siblings_under_numeric_package(tmp_path: Path) -
             config,
             Path("out.mp3"),
         ) == "standard"
+        config.denoise_algorithm = "dialogue"
+        assert helpers.render_batch_denoise(Path("clip.mp3"), config, Path("out.mp3")) == "dialogue"
         """
     )
 

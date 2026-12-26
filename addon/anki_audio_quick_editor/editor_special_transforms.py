@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, cast
 
 from .audio_state import AudioProcessingConfig
-from .editor_actions import EditorCommandPayload
+from .editor_actions import CMD_DIALOGUE, EditorCommandPayload
 from .i18n import t
 
 if TYPE_CHECKING:
@@ -112,6 +112,17 @@ def voice_only_async(editor: Any, deps: ProcessingDeps) -> None:
         support_hint=deps.support_report_hint,
         failure_context_recorder=deps.record_spleeter_failure_context,
         command=EditorCommandPayload(command="aqe:voice-only"),
+    )
+
+
+def dialogue_async(editor: Any, deps: ProcessingDeps) -> None:
+    """Extract film and TV dialogue through the standard edit lifecycle."""
+    deps.run_special_audio_transform_async(
+        editor,
+        label=t("editor.status.extracting_dialogue"),
+        failure_log_label="dialogue extraction failed",
+        renderer=deps.render_dialogue_audio,
+        command=EditorCommandPayload(command=CMD_DIALOGUE),
     )
 
 

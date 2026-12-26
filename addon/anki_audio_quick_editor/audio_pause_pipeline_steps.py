@@ -41,6 +41,8 @@ from .audio_pipeline import (
 from .audio_state import AudioEditState, AudioProcessingConfig
 from .audio_types import AudioProcessingResult
 
+_SPEECH_MARGIN_MS = 50
+
 
 def render_pause_removal_audio(
     state: AudioEditState,
@@ -180,10 +182,17 @@ def _removable_pause_intervals(
         working_duration_ms,
         min_speech_ms=seconds_to_pause_ms(min_speech_seconds),
     )
-    return filter_silence_intervals_by_duration(
+    eligible = filter_silence_intervals_by_duration(
         merged_intervals,
         min_silence_ms=seconds_to_pause_ms(min_silence_seconds),
     )
+    cuts: list[SilenceInterval] = []
+    for interval in eligible:
+        start = interval.start_ms + (_SPEECH_MARGIN_MS if interval.start_ms > 0 else 0)
+        end = interval.end_ms - (_SPEECH_MARGIN_MS if interval.end_ms < working_duration_ms else 0)
+        if end > start:
+            cuts.append(SilenceInterval(start, end, end - start))
+    return tuple(cuts)
 
 
 def _write_pause_interval_artifacts(
@@ -223,6 +232,7 @@ def _write_pause_timeline_artifacts(
     filter_script_path.write_text(
         build_filter_complex_script(
             timeline,
+            duration_ms=duration_ms,
             volume_db=state.volume_db,
             speed=state.speed,
         ),

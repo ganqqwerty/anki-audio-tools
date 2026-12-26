@@ -5,6 +5,7 @@ from __future__ import annotations
 from anki_audio_quick_editor.audio_state import AudioEditState, AudioProcessingConfig
 from anki_audio_quick_editor.editor_actions import (
     CMD_DENOISE_STANDARD,
+    CMD_DIALOGUE,
     CMD_DPDFNET,
     CMD_FASTER,
     CMD_PITCH_HUM,
@@ -31,6 +32,12 @@ from anki_audio_quick_editor.editor_status import (
 
 def test_original_audio_status_summary() -> None:
     assert original_audio_status_summary() == "Original audio."
+
+
+def test_dialogue_default_does_not_change_other_denoise_history_labels() -> None:
+    config = AudioProcessingConfig(denoise_algorithm="dialogue")
+    assert command_status_summary(CMD_DENOISE_STANDARD, config) == "Cleaned audio with Standard."
+    assert command_status_summary(CMD_VOICE_ONLY, config) == "Cleaned audio with Spleeter."
 
 
 def test_processing_status_summaries_include_operation_parameters() -> None:
@@ -60,6 +67,7 @@ def test_processing_status_summaries_include_operation_parameters() -> None:
     assert command_status_summary(CMD_DENOISE_STANDARD, config) == "Cleaned audio with Standard."
     assert command_status_summary(CMD_RNNOISE, config) == "Cleaned audio with RNNoise."
     assert command_status_summary(CMD_VOICE_ONLY, config) == "Cleaned audio with Spleeter."
+    assert command_status_summary(CMD_DIALOGUE, config) == "Cleaned audio with Dialogue."
     assert command_status_summary(
         EditorCommandPayload(
             command=CMD_DPDFNET,

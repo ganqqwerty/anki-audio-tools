@@ -86,6 +86,7 @@ def render_pitch_hum_audio(
             config,
             output_path,
             on_command,
+            output_policy=output_policy,
             failure_message="Pitch hum rendering failed.",
         )
 
@@ -130,6 +131,7 @@ def render_pitch_tier_hum_audio(
             config,
             output_path,
             on_command,
+            output_policy=output_policy,
             failure_message="PitchTier rendering failed.",
         )
 
@@ -140,10 +142,10 @@ def _encode_pitch_hum_wav(
     output_path: Path,
     on_command: Callable[[tuple[str, ...]], None] | None,
     *,
+    output_policy: AudioOutputPolicy,
     failure_message: str,
 ) -> AudioProcessingResult:
     ffmpeg_path = find_ffmpeg(config.ffmpeg_path)
-    output_policy = _pitch_hum_output_policy(wav_path, config, output_path)
     command = build_audio_encode_command(
         ffmpeg_path,
         wav_path,
@@ -187,7 +189,7 @@ def _pitch_hum_output_policy(
         bits_per_raw_sample=16,
     )
     try:
-        source_metadata = probe_audio_metadata(source_path, config)
+        source_metadata = probe_audio_metadata(config.preset_source_path or source_path, config)
     except AudioProcessingError:
         source_metadata = None
     return resolve_output_policy_from_metadata(

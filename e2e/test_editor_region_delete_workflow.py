@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import wave
+from array import array
 from pathlib import Path
 
 from e2e.conftest import import_runtime_addon_module
@@ -68,6 +70,22 @@ def _shift_drag_region(editor, start_ratio: float, end_ratio: float, ord_: int =
     run_js(editor.web, _plot_pointer_script(ord_, start_ratio, end_ratio))
 
 
+def _check_cut_edges(path: Path, duration_ms: int, join_ms: int | None = None) -> None:
+    with wave.open(str(path), "rb") as reader:
+        rate = reader.getframerate()
+        assert reader.getnchannels() == 1
+        assert reader.getsampwidth() == 2
+        assert reader.getnframes() == rate * duration_ms // 1000
+        samples = array("h", reader.readframes(reader.getnframes()))
+    # The 440 Hz fixture has 4,096 peak amplitude. Check the first and last 0.5 ms of the cut.
+    width = rate // 2000
+    join = rate * join_ms // 1000 if join_ms is not None else 0
+    edges = samples[join - width:join] if join else samples[-width:]
+    edges.extend(samples[join:join + width])
+    assert max(map(abs, samples)) > 4000
+    assert max(map(abs, edges)) < 800
+
+
 def test_delete_region_button_cuts_middle_region_and_redraws_graph(
     anki_mw,
     ffmpeg_config,
@@ -130,6 +148,7 @@ def test_delete_region_button_cuts_middle_region_and_redraws_graph(
         assert source.read_bytes() == original_bytes
         assert generated_name.startswith("editor_region_delete_middle__aqe_")
         assert 1050 <= generated_duration <= 1450
+        _check_cut_edges(media_dir / generated_name, 1250, join_ms=500)
         assert redrawn["sourceFilename"] == generated_name
     finally:
         editor.set_note(None)
@@ -213,6 +232,7 @@ def test_delete_rest_button_keeps_selected_middle_region_and_redraws_graph(
         assert source.read_bytes() == original_bytes
         assert generated_name.startswith("editor_delete_rest_middle__aqe_")
         assert 600 <= generated_duration <= 900
+        _check_cut_edges(media_dir / generated_name, 750)
         assert redrawn["sourceFilename"] == generated_name
     finally:
         editor.set_note(None)

@@ -77,8 +77,8 @@ Three sub-packages contain groups of related modules:
 3. `editor_ui.py` injects the committed editor Svelte bundle near fields containing supported `[sound:...]` tags through `editor_will_load_note`.
 4. The editor bundle mounts one compact Svelte control surface per audio field, including an SVG prosody visualizer, and requests async analysis for the current referenced media.
 5. `prosody_analyzer.py` uses optional Parselmouth/Praat when available and falls back to ffmpeg-decoded PCM pitch/intensity analysis otherwise.
-6. Processing button presses update an `AudioEditState` for the current field, including speed, volume, and pause-shortening edits, then render a new MP3 with `audio_processor.py`.
-7. Special transform controls call external cleanup tools through `audio_processor.py`, including DeepFilterNet, RNNoise, DPDFNet Lite, and Sherpa Spleeter voice extraction from the managed runtime or development fallback.
+6. Processing button presses update an `AudioEditState` for the current field, including speed, volume, and pause-shortening edits, then render a new file with `audio_processor.py`.
+7. Special transform controls call external cleanup tools through `audio_processor.py`, including DeepFilterNet, RNNoise, DPDFNet Lite, and Sherpa Spleeter voice extraction from the managed runtime or development fallback. Dialogue runs Bandit v2 in the same background processing flow.
 8. `editor_integration.py` writes the result through Anki's media manager and replaces the first supported sound reference in the field.
 9. Editor and learner-take playback use the WebView HTML-audio transport. The frontend command coordinator stops and quiesces that transport before processing, recording, undo, recovery conversion, or source replacement crosses into Python.
 10. Undo restores the previous generated reference and edit state without deleting generated media. Persistent undo survives editor close/reopen via `editor_persistent_undo.py`.
@@ -114,8 +114,22 @@ Rules:
 - Editor bridge strings such as `aqe:faster` are adapter concerns only and must map into shared operations through `editor_actions.py`.
 - Browser batch workflows and editor processing must share the same operation semantics for all transform operations.
 - Batch runs are single-operation only. Users compose multi-step workflows by running separate jobs sequentially.
-- Non-graph batch operations replace the first supported sound reference in the source field with a new generated audio file.
+- Single-field audio transforms replace the first supported sound reference. Browser normalization processes every supported marker in the checked fields.
 - `graph` remains special: it analyzes the selected source field and appends an SVG reference to a chosen target field.
+
+## Preset audio and model timing
+
+The editor, Browser and triggers share `audio_processing_preset_runner.py`. The runner keeps the intended media name separate from temporary PCM WAV files. Convert selects the output format. Smaller needs a real MP3 to verify its size. After a successful Smaller step that MP3 supplies the settings for later edits. The runner removes temporary files on failure and hands only the final result to the caller.
+
+`audio_output_policy.py` uses the original stream to choose the sample rate and channel count where the target supports them. It reuses compressed bitrates only for the same codec. Model input WAVs and generated hum WAVs describe the working signal, so their raw bitrates do not set the final quality.
+
+For Dialogue, `audio_dialogue.py` decodes 48 kHz mono PCM and checks the result before it encodes or publishes any new file. It skips a result at or below −70 dBFS RMS or at least 35 dB below the input. This check catches near silence. It cannot detect every missing word.
+
+`audio_bandit.py` uses NumPy for a 2,048-sample Hann transform with a 512-sample hop. Clips up to eight seconds use one inference pass. Longer clips use eight-second windows with a one-second crossfade. `audio_bandit_session.py` binds the ONNX Runtime C API from the Sherpa runtime. Editor and batch workers share a single session and take turns to limit memory use. `runtime_bandit.py` checks the model size and hash before loading it on first use.
+
+The model wrappers preserve speech at the end of a clip. DeepFilterNet receives a reflected tail through its last frame. RNNoise receives two extra frames and the renderer removes its 960-sample delay at 48 kHz. DPDFNet and Voice Only receive extra context at their own sample rates. The wrappers check the returned length before the final encode.
+
+`audio_normalization.py` measures loudness and true peak with FFmpeg. For clips under 400 ms, it pads only the analysis input. It applies one gain to the original duration. The preset step and the Browser's multi-field operation use the same limits.
 
 ## Pause Shortening Pipeline
 
@@ -124,10 +138,10 @@ The shared `remove_pauses` operation uses one cut-only render pipeline for Silen
 1. `audio_processor.py` remains the side-effect boundary for ffmpeg, DPDFNet, Silero VAD, and artifact filesystem writes.
 2. `audio_pause_settings.py` owns preset values, clamps, and active-param selection. `audio_pipeline.py` stays import-safe planning code for detector interval parsing, speech-gap merging, cut-only timelines, filter scripts, and retained run names.
 3. Editor and Browser adapters pass `<addon_dir>/aqe_artifacts` into `render_audio(...)` so each pause-shortening run keeps its own provenance directory.
-4. The pipeline renders `01_working_original.wav` from the original source. Optional DPDFNet preprocessing creates denoised detector input only; the final MP3 is always rendered from `01_working_original.wav`.
+4. The pipeline renders `01_working_original.wav` from the original source. Optional DPDFNet preprocessing cleans only the detector input. The renderer reads `01_working_original.wav`.
 5. Silencedetect receives the configured dB threshold and minimum silence. Silero VAD receives threshold, minimum silence, and minimum speech, then its speech intervals are inverted to removable pause intervals. Shared post-processing merges too-short speech islands and filters too-short silences.
-6. Detected pauses are omitted from the final output. The timeline contains keep segments only, never sped-up pause segments.
-7. The artifact directory retains the working WAV, detector input, optional denoised detector input, raw detector metadata, detected and removed interval JSON, cut timeline JSON, generated `filter_complex` script, final MP3 copy, and `manifest.json`.
+6. The planner keeps 50 ms next to each speech boundary. It skips gaps too small for those margins and stops if no audio would survive. Browser and trigger operations skip the whole item in this case. Invalid detector output remains an error. Both automatic and manual cuts fade for up to 3 ms inside each new edge. The fades preserve selection times.
+7. The artifact directory retains the working WAV, detector input, optional denoised detector input, raw detector metadata, detected and removed interval JSON, cut timeline JSON, generated `filter_complex` script, final output copy, and `manifest.json`.
 8. Failures keep the partial artifact directory, record a pause-pipeline support incident, and leave the note unchanged.
 
 ## Managed Runtime Assets
@@ -149,12 +163,12 @@ Runtime installation is managed by `runtime_manager.py` and `runtime_manifest.py
 2. The Browser selection is deduplicated to note IDs before processing.
 3. `browser_dialog.py` hosts an `AnkiWebView` shell for the committed Browser batch Svelte bundle through `webview_shell.py`, while `browser_dialog_state.py` builds import-safe initial state and decodes generated contract payloads.
 4. Batch bridge commands use the shared `bridge:{ command, payload }` envelope decoded by `webview_bridge.py`.
-5. The Svelte app renders the operation selector plus source and target field controls from the union of selected-note fields, grouped by note type. Operation target and parameter behavior comes from Python-provided operation metadata, not frontend operation-name conditionals.
-6. Source field selection is always required. Target field selection is required only for operations whose metadata requires it.
+5. The Svelte app renders the operation selector plus source and target field controls from the union of selected-note fields, grouped by note type. Python also supplies the subset of fields containing sound markers for normalization.
+6. Normalization requires explicit field selections by note type. Other operations require one source field. Target field selection is required only for operations whose metadata requires it.
 7. Batch execution runs with `mw.taskman.run_in_background(..., uses_collection=True)` and posts progress/log updates back to the WebView on the main thread.
 8. `batch_operations.py` handles import-safe per-note decisions: missing required fields, empty source fields, and unsupported sound references are skips; missing media and analysis/render/write/update exceptions are failures.
-9. For transform operations, only the first supported `[sound:...]` reference in the source field is used. The transformed audio is written to Anki media and replaces that source-field reference in place.
-10. For `denoise`, batch parameters select the suppressor (`standard`, `rnnoise`, `dpdfnet`, or `voice_only`). DPDFNet also accepts the operation-local aggressiveness value that maps to `--attn-limit-db`.
+9. For multi-field normalization, `batch_normalization.py` calls `audio_normalization.py` and stages all outputs before writing media. The existing multi-field conflict check guards one update per note. For single-field transforms, only the first supported `[sound:...]` reference in the source field is used. The transformed audio is written to Anki media and replaces that source-field reference in place.
+10. For `denoise`, batch parameters select the suppressor (`standard`, `rnnoise`, `dpdfnet`, `voice_only` or `dialogue`). DPDFNet also accepts the operation-local aggressiveness value that maps to `--attn-limit-db`.
 11. For `graph`, the generated SVG is written to Anki media and appended to the chosen target field as an `<img>` reference.
 12. `prosody_cache.py` shares cached analysis between editor and batch paths, while `prosody_svg.py` renders deterministic UTF-8 SVG media using the current pitch/intensity style.
 13. Successful updates are merged into one custom Anki undo entry where Anki supports it. Cancellation stops before the next note, leaving completed writes intact.

@@ -10,14 +10,14 @@ Available editor button commands are not the same as default-visible commands. T
 
 | Category | Commands | Contract status |
 |----------|----------|-----------------|
-| Generated-file modification commands | `aqe:convert`, `aqe:remove-pauses`, `aqe:denoise-standard`, `aqe:rnnoise`, `aqe:dpdfnet`, `aqe:voice-only`, `aqe:pitch-hum`, `aqe:slower`, `aqe:faster`, `aqe:volume-down`, `aqe:volume-up`, `aqe:delete-selection`, `aqe:delete-rest` | Covered by this document, except explicit no-op cases such as same-format Convert. |
+| Generated-file modification commands | `aqe:convert`, `aqe:remove-pauses`, `aqe:denoise-standard`, `aqe:rnnoise`, `aqe:dpdfnet`, `aqe:voice-only`, `aqe:dialogue`, `aqe:pitch-hum`, `aqe:slower`, `aqe:faster`, `aqe:volume-down`, `aqe:volume-up`, `aqe:delete-selection`, `aqe:delete-rest` | Covered by this document, except explicit no-op cases such as same-format Convert. |
 | Generated-file history commands | `aqe:undo`, `aqe:redo` | Covered by this document where they restore/select generated media instead of rendering a new file. |
 | Non-mutating split buttons | `aqe:play`, `aqe:analyze`, `aqe:record-voice`, `aqe:share` | Not covered by the modification contract; see "Buttons Outside Or Diverging From This Contract". |
 | Non-mutating plain buttons | `aqe:play-recording`, `aqe:share-recording`, `aqe:show-recording-file`, `aqe:show-file`, `aqe:settings` | Not covered by the modification contract. |
 | Recording lifecycle bridge commands | `aqe:stop-recording` | Not a standalone visible button. It is dispatched by the Record split button primary segment while a learner recording is active. |
 | Internal bridge commands | `aqe:command-payload`, `aqe:save-split-defaults`, `aqe:analyze-field`, `aqe:set-cursor`, `aqe:play-ended`, `aqe:frontend-log`, `aqe:scan` | Not buttons. They are bridge plumbing and must not be documented as user-facing modification commands. |
 
-`aqe:rnnoise`, `aqe:dpdfnet`, and `aqe:voice-only` are command payload variants selected from the Denoise split menu. They are not separate top-level toolbar buttons in the current UI.
+`aqe:rnnoise`, `aqe:dpdfnet`, `aqe:voice-only` and `aqe:dialogue` are command payload variants selected from the Denoise split menu. They are not separate top-level toolbar buttons in the current UI.
 
 ## Button Shape
 
@@ -88,11 +88,13 @@ Current shared batch/editor operations:
 | Shared operation | Editor command surface | Batch operation |
 |------------------|------------------------|-----------------|
 | Convert | `aqe:convert` with `targetFormat` | `convert` with `target_format` |
-| Denoise | Denoise split menu dispatching `aqe:denoise-standard`, `aqe:rnnoise`, `aqe:dpdfnet`, or `aqe:voice-only` | `denoise` with `denoise_algorithm` and optional `dpdfnet_attn_limit_db` |
+| Denoise | Denoise split menu dispatching `aqe:denoise-standard`, `aqe:rnnoise`, `aqe:dpdfnet`, `aqe:voice-only` or `aqe:dialogue` | `denoise` with `denoise_algorithm` and optional `dpdfnet_attn_limit_db` |
 | Shorten Pauses | `aqe:remove-pauses` with `pauseAggressiveness`, `pauseDetectionAlgorithm`, `pauseThreshold`, `pauseMinSilenceSeconds`, `pauseMinSpeechSeconds`, and `pausePreprocessDenoise` | `remove_pauses` with `pause_aggressiveness`, `pause_detection_algorithm`, `pause_threshold`, `pause_min_silence_seconds`, `pause_min_speech_seconds`, and `pause_preprocess_denoise` |
 | Speed | `aqe:slower`, `aqe:faster` with `speedStep` | `slower`, `faster` with `speed_step` |
 | Volume | `aqe:volume-down`, `aqe:volume-up` with `volumeStepDb` | `volume_down`, `volume_up` with `volume_step_db` |
 | Graph | `aqe:analyze` with graph settings | `graph` appends an SVG to a target field |
+
+**Normalize volume** (`normalize_volume`) applies a measured gain. The Browser's standalone operation processes every supported sound marker in the checked fields. As a preset step it processes the preset's current clip in the editor, Browser or trigger. There is no separate editor button. Manual volume buttons keep their existing step and first-marker behavior.
 
 Editor-only behavior:
 
@@ -197,6 +199,7 @@ Rejected commands and failed renders must be predictable.
 - Invalid quick-setting payload values should be clamped or ignored in favor of validated defaults where that is safer than failing the command.
 - Commands that would delete or keep the whole clip by accident must be rejected with a warning.
 - Failures must clear busy state and must not push undo history.
+- Dialogue warns when Bandit leaves too little speech. The editor keeps the field, history and original media unchanged. Browser and trigger processing skip that item.
 
 ## Buttons Outside Or Diverging From This Contract
 

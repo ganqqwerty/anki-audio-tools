@@ -18,6 +18,8 @@ from .audio_operation_params import effective_config_for_operation
 from .audio_operations import (
     OP_CONVERT,
     OP_DENOISE,
+    OP_DEREVERB,
+    OP_NORMALIZE_VOLUME,
     OP_REDUCE_SIZE,
     apply_audio_operation,
 )
@@ -68,6 +70,8 @@ class ProcessingPresetRunResult:
 class ProcessingPresetRunnerAdapters:
     """Side-effect hooks used by the import-safe preset runner."""
 
+    measure_normalization_gain: Callable[[Path, AudioProcessingConfig], tuple[float, str]]
+    render_measured_gain: Callable[[Path, AudioProcessingConfig, float, Path], None]
     make_audio_output_filename: AudioOutputNameFactory
     make_graph_output_filename: Callable[[str], str]
     temp_output_path: Callable[[str], Path]
@@ -91,177 +95,134 @@ def run_processing_preset(
     render_graph: bool = True,
 ) -> ProcessingPresetRunResult:
     """Run ``preset`` against one source file and return staged outputs."""
-    owned_paths: list[Path] = []
-    current_path = source_path
-    current_filename = source_filename
-    final_audio_path: Path | None = None
-    final_audio_name: str | None = None
-    step_results: list[ProcessingPresetStepResult] = []
-    completed = False
+    run = _PresetRun(source_path, source_filename, config, adapters, artifact_root)
+    final_path = None
     try:
-        for step in preset.steps:
-            step_output = _run_transform_step(
-                step,
-                current_path=current_path,
-                current_filename=current_filename,
-                source_filename=source_filename,
-                config=config,
-                adapters=adapters,
-                artifact_root=artifact_root,
-            )
-            step_results.append(step_output.result)
-            if step_output.output_path is None:
-                continue
-            if current_path in owned_paths:
-                _remove_temp_parent(current_path)
-                owned_paths.remove(current_path)
-            owned_paths.append(step_output.output_path)
-            current_path = step_output.output_path
-            current_filename = step_output.output_name or current_filename
-            final_audio_path = step_output.output_path
-            final_audio_name = step_output.output_name
-
+        for index, step in enumerate(preset.steps):
+            run.apply(step, last=index == len(preset.steps) - 1)
+        run.finish_encoding()
         graph_svg: bytes | None = None
         graph_name: str | None = None
         if preset.graph.enabled and render_graph:
             graph_config = _graph_config(config, preset.graph)
-            track = adapters.analyze_prosody(current_path, graph_config)
+            track = adapters.analyze_prosody(run.current_path, graph_config)
             graph_svg = adapters.render_graph_svg(track)
-            graph_name = adapters.make_graph_output_filename(current_filename)
+            graph_name = adapters.make_graph_output_filename(run.current_filename)
 
-        result = ProcessingPresetRunResult(
-            final_audio_path=final_audio_path,
-            final_audio_name=final_audio_name,
+        if run.current_path != source_path:
+            final_path = run.current_path
+        return ProcessingPresetRunResult(
+            final_audio_path=final_path,
+            final_audio_name=run.current_filename if final_path else None,
             graph_svg=graph_svg,
             graph_name=graph_name,
-            steps=tuple(step_results),
-            changed=final_audio_path is not None or graph_svg is not None,
+            steps=tuple(run.steps),
+            changed=final_path is not None or graph_svg is not None,
         )
-        completed = True
-        return result
     finally:
-        if not completed:
-            for path in owned_paths:
-                _remove_temp_parent(path)
+        run.cleanup(keep=final_path)
 
 
-@dataclass(frozen=True)
-class _StepOutput:
-    result: ProcessingPresetStepResult
-    output_path: Path | None
-    output_name: str | None
+class _PresetRun:
+    """Keep the intended media name independent of the PCM used between edits."""
 
+    def __init__(
+        self,
+        source_path: Path,
+        source_filename: str,
+        config: AudioProcessingConfig,
+        adapters: ProcessingPresetRunnerAdapters,
+        artifact_root: Path | None,
+    ) -> None:
+        self.source_filename = source_filename
+        self.current_path = source_path
+        self.current_filename = source_filename
+        self.config = replace(config, output_format="source", preset_source_path=source_path)
+        self.default_format = config.output_format
+        self.adapters = adapters
+        self.artifact_root = artifact_root
+        self.steps: list[ProcessingPresetStepResult] = []
+        self.owned_paths: list[Path] = []
 
-def _run_transform_step(
-    step: AudioProcessingPresetStep,
-    *,
-    current_path: Path,
-    current_filename: str,
-    source_filename: str,
-    config: AudioProcessingConfig,
-    adapters: ProcessingPresetRunnerAdapters,
-    artifact_root: Path | None,
-) -> _StepOutput:
-    effective_config = effective_config_for_operation(step.operation, config, step.parameters)
-    if step.operation == OP_CONVERT:
-        return _run_convert_step(
-            step,
-            current_path,
-            current_filename,
-            source_filename,
-            effective_config,
-            adapters,
-        )
-    effective_config = replace(effective_config, output_format="source")
-    desired_name = _step_output_name(step.operation, source_filename, current_filename, adapters)
-    output_path = adapters.temp_output_path(desired_name)
-    completed = False
-    try:
-        if step.operation == "dereverb":
-            adapters.render_dereverb_audio(current_path, effective_config, output_path)
-        elif step.operation == OP_DENOISE:
-            adapters.render_denoise_audio(current_path, effective_config, output_path)
-        elif step.operation == OP_REDUCE_SIZE:
-            adapters.render_size_reduced_audio(current_path, effective_config, output_path)
+    def apply(self, step: AudioProcessingPresetStep, *, last: bool) -> None:
+        """Apply one transform, deferring compression until the target is known."""
+        if step.operation == OP_CONVERT:
+            self._select_format(step)
+            return
+        config = effective_config_for_operation(step.operation, self.config, step.parameters)
+        gain = 0.0
+        if step.operation == OP_NORMALIZE_VOLUME:
+            gain, reason = self.adapters.measure_normalization_gain(self.current_path, config)
+            if not gain:
+                self.steps.append(ProcessingPresetStepResult(step.id, step.operation, "skipped", reason))
+                return
+
+        name = _step_output_name(step.operation, self.source_filename, self.current_filename, self.adapters)
+        working_name = name if last or step.operation == OP_REDUCE_SIZE else Path(name).with_suffix(".wav").name
+        path = self._temp_path(working_name)
+        try:
+            self._render(step.operation, config, path, gain)
+        except AudioAlreadyCompactError as exc:
+            if step.operation != OP_REDUCE_SIZE:
+                raise
+            self.steps.append(ProcessingPresetStepResult(step.id, step.operation, "skipped", str(exc)))
+            return
+        if step.operation == OP_REDUCE_SIZE:
+            # Smaller must produce and compare an actual MP3 before subsequent edits.
+            self.config = replace(self.config, preset_source_path=path)
+        self.current_path = path
+        self.current_filename = name
+        message = f"rendered {working_name}"
+        if gain:
+            message += f" ({gain:+.2f} dB)"
+        self.steps.append(ProcessingPresetStepResult(step.id, step.operation, "rendered", message))
+
+    def _render(self, operation: str, config: AudioProcessingConfig, path: Path, gain: float) -> None:
+        if operation == OP_DEREVERB:
+            self.adapters.render_dereverb_audio(self.current_path, config, path)
+        elif operation == OP_DENOISE:
+            self.adapters.render_denoise_audio(self.current_path, config, path)
+        elif operation == OP_REDUCE_SIZE:
+            self.adapters.render_size_reduced_audio(self.current_path, config, path)
+        elif operation == OP_NORMALIZE_VOLUME:
+            self.adapters.render_measured_gain(self.current_path, config, gain, path)
         else:
-            updated_state = apply_audio_operation(
-                step.operation,
-                AudioEditState(source_file=current_filename),
-                effective_config,
-            )
-            adapters.render_audio(
-                current_path,
-                updated_state,
-                effective_config,
-                output_path,
-                artifact_root,
-            )
-        completed = True
-    except AudioAlreadyCompactError as exc:
-        if step.operation != OP_REDUCE_SIZE:
-            raise
-        return _StepOutput(
-            result=ProcessingPresetStepResult(step.id, step.operation, "skipped", str(exc)),
-            output_path=None,
-            output_name=None,
-        )
-    finally:
-        if not completed:
-            _remove_temp_parent(output_path)
-    return _StepOutput(
-        result=ProcessingPresetStepResult(
-            step_id=step.id,
-            operation=step.operation,
-            status="rendered",
-            message=f"rendered {desired_name}",
-        ),
-        output_path=output_path,
-        output_name=desired_name,
-    )
+            state = apply_audio_operation(operation, AudioEditState(source_file=self.current_filename), config)
+            self.adapters.render_audio(self.current_path, state, config, path, self.artifact_root)
 
+    def _select_format(self, step: AudioProcessingPresetStep) -> None:
+        target = step.parameters.target_format or self.default_format
+        if is_same_visible_format(self.current_filename, target):
+            message = f"already in {format_label(target)} format"
+            self.steps.append(ProcessingPresetStepResult(step.id, step.operation, "skipped", message))
+            return
+        self.current_filename = self.adapters.make_audio_output_filename(self.source_filename, output_format=target)
+        message = f"selected {format_label(target)} output"
+        self.steps.append(ProcessingPresetStepResult(step.id, step.operation, "rendered", message))
 
-def _run_convert_step(
-    step: AudioProcessingPresetStep,
-    current_path: Path,
-    current_filename: str,
-    source_filename: str,
-    effective_config: AudioProcessingConfig,
-    adapters: ProcessingPresetRunnerAdapters,
-) -> _StepOutput:
-    target_format = effective_config.output_format
-    if is_same_visible_format(current_filename, target_format):
-        return _StepOutput(
-            result=ProcessingPresetStepResult(
-                step_id=step.id,
-                operation=step.operation,
-                status="skipped",
-                message=f"already in {format_label(target_format)} format",
-            ),
-            output_path=None,
-            output_name=None,
-        )
-    desired_name = adapters.make_audio_output_filename(
-        source_filename,
-        output_format=target_format,
-    )
-    output_path = adapters.temp_output_path(desired_name)
-    completed = False
-    try:
-        adapters.render_converted_audio(current_path, effective_config, target_format, output_path)
-        completed = True
-    finally:
-        if not completed:
-            _remove_temp_parent(output_path)
-    return _StepOutput(
-        result=ProcessingPresetStepResult(
-            step_id=step.id,
-            operation=step.operation,
-            status="rendered",
-            message=f"rendered {desired_name}",
-        ),
-        output_path=output_path,
-        output_name=desired_name,
-    )
+    def finish_encoding(self) -> None:
+        """Materialize a pending conversion or a PCM stage followed by a skipped step."""
+        if self.current_filename in (self.source_filename, self.current_path.name):
+            return
+        output = self._temp_path(self.current_filename)
+        target = visible_extension(self.current_filename)
+        if target is not None and target in CONCRETE_OUTPUT_FORMATS:
+            self.adapters.render_converted_audio(self.current_path, self.config, target, output)
+        else:
+            state = AudioEditState(source_file=self.current_filename)
+            self.adapters.render_audio(self.current_path, state, self.config, output, self.artifact_root)
+        self.current_path = output
+
+    def _temp_path(self, name: str) -> Path:
+        path = self.adapters.temp_output_path(name)
+        self.owned_paths.append(path)
+        return path
+
+    def cleanup(self, *, keep: Path | None) -> None:
+        """Leave only the successful output for the caller to publish."""
+        for path in self.owned_paths:
+            if path != keep:
+                _remove_temp_parent(path)
 
 
 def _step_output_name(

@@ -52,6 +52,7 @@ def _editor_fields() -> list[tuple[str, str, list[str]]]:
                 "aqe:rnnoise",
                 "aqe:dpdfnet",
                 "aqe:voice-only",
+                "aqe:dialogue",
             ],
         ),
         (

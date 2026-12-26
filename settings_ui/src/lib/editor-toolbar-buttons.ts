@@ -34,6 +34,7 @@ export type EditorCommand =
   | "aqe:dpdfnet"
   | "aqe:dereverb"
   | "aqe:voice-only"
+  | "aqe:dialogue"
   | "aqe:pitch-hum"
   | "aqe:slower"
   | "aqe:faster"
@@ -53,13 +54,6 @@ export interface ToolbarButtonSpec {
   iconOnly?: boolean;
   label: string;
   title: string;
-}
-
-function formatDenoiseAlgorithm(value: "standard" | "rnnoise" | "dpdfnet" | "voice_only"): string {
-  if (value === "rnnoise") return t("settings.denoise_algorithm.rnnoise");
-  if (value === "dpdfnet") return t("settings.denoise_algorithm.dpdfnet");
-  if (value === "voice_only") return t("settings.denoise_algorithm.voice_only");
-  return t("settings.denoise_algorithm.standard");
 }
 
 export interface EditorToolbarRuntimeConfig {
@@ -250,7 +244,7 @@ export function denoiseTopLevelButton(): ToolbarButtonSpec {
     iconOnly: true,
     label: t("editor.command.denoise.label"),
     title: t("editor.command.denoise.title", {
-      algorithm: formatDenoiseAlgorithm("standard"),
+      algorithm: t("settings.denoise_algorithm.standard"),
     }),
   };
 }
@@ -297,6 +291,12 @@ export function denoiseButtons(config: EditorToolbarRuntimeConfig = {}): readonl
       icon: "mic",
       label: t("editor.command.voice_only.label"),
       title: t("editor.command.voice_only.title"),
+    },
+    {
+      command: "aqe:dialogue",
+      icon: "audio-lines",
+      label: t("editor.command.dialogue.label"),
+      title: t("editor.command.dialogue.title"),
     },
   ] as const;
 }

@@ -293,6 +293,7 @@ def test_renderers_preserve_voiced_regions_and_silence_unvoiced_gap(
         output_path: Path,
         _on_command,
         *,
+        output_policy,
         failure_message: str,
     ) -> AudioProcessingResult:
         sample_rate, samples = read_wav_pcm(wav_path)
@@ -353,7 +354,7 @@ def test_render_pitch_tier_hum_uses_pitch_tier_sine_not_overlap_add(monkeypatch,
             return SimpleNamespace(values=[[0.5] * round(0.02 * HUM_SAMPLE_RATE)])
         raise AssertionError(f"unexpected Praat command: {command}")
 
-    def fake_encode(wav_path: Path, _config, output_path: Path, _on_command, *, failure_message: str):
+    def fake_encode(wav_path: Path, _config, output_path: Path, _on_command, *, output_policy, failure_message: str):
         assert wav_path.exists()
         assert failure_message == "PitchTier rendering failed."
         return AudioProcessingResult(output_path=output_path, command=(), duration_ms=20)

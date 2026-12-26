@@ -10,7 +10,7 @@ from .audio_operation_params import (
     RawSizeReductionParameters,
     parameters_from_raw,
 )
-from .audio_operations import TRANSFORM_OPERATIONS
+from .audio_operations import PRESET_OPERATIONS
 
 GRAPH_VOICE_RANGES = frozenset({"bass", "low", "general", "high", "child"})
 GRAPH_RECORDING_CONDITIONS = frozenset(
@@ -116,7 +116,7 @@ def _step_from_raw(raw: Any) -> AudioProcessingPresetStep:
         raise ValueError("Preset step must be an object")
     step_id = _required_text(raw.get("id"), "Preset step ID")
     operation = _required_text(raw.get("operation"), "Preset step operation")
-    if operation not in TRANSFORM_OPERATIONS:
+    if operation not in PRESET_OPERATIONS:
         raise ValueError(f"Unsupported preset operation: {operation}")
     parameters = _parameters_from_raw(raw.get("parameters"))
     return AudioProcessingPresetStep(id=step_id, operation=operation, parameters=parameters)

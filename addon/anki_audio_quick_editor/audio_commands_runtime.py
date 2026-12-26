@@ -12,6 +12,8 @@ from .ffmpeg_output_contracts import (
 
 FFMPEG_AUDIO_CODEC_ARG = "-codec:a"
 DEFAULT_MP3_CODEC_ARGS = (FFMPEG_AUDIO_CODEC_ARG, "libmp3lame", "-q:a", "4")
+# The bundled RNNoise 0.2 CLI emits a two-frame delay at 48 kHz.
+_RNNOISE_DELAY_SAMPLES = 960
 
 
 def build_deep_filter_prepare_command(
@@ -104,7 +106,7 @@ def build_rnnoise_prepare_command(
     source_path: Path,
     output_raw_path: Path,
 ) -> tuple[str, ...]:
-    """Build the ffmpeg command that prepares 48 kHz mono raw PCM for RNNoise."""
+    """Prepare mono PCM and flush RNNoise's delayed final frames at 48 kHz."""
     codec_args = (FFMPEG_AUDIO_CODEC_ARG, "pcm_s16le")
     validate_intermediate_ffmpeg_output(output_raw_path, codec_args, muxer="s16le")
     return (
@@ -113,6 +115,8 @@ def build_rnnoise_prepare_command(
         "-i",
         str(source_path),
         "-vn",
+        "-af",
+        f"aresample=48000,apad=pad_len={_RNNOISE_DELAY_SAMPLES}",
         "-ac",
         "1",
         "-ar",
@@ -166,7 +170,7 @@ def build_rnnoise_encode_command(
     output_path: Path,
     codec_args: Sequence[str] = DEFAULT_MP3_CODEC_ARGS,
 ) -> tuple[str, ...]:
-    """Build the ffmpeg command that encodes RNNoise raw PCM output."""
+    """Remove RNNoise's startup delay before resampling or encoding."""
     resolved_codec_args = tuple(codec_args)
     validate_final_ffmpeg_output(output_path, resolved_codec_args)
     return (
@@ -181,6 +185,8 @@ def build_rnnoise_encode_command(
         "-i",
         str(source_raw_path),
         "-vn",
+        "-af",
+        f"atrim=start_sample={_RNNOISE_DELAY_SAMPLES},asetpts=PTS-STARTPTS",
         *resolved_codec_args,
         str(output_path),
     )
@@ -190,8 +196,10 @@ def build_spleeter_prepare_command(
     ffmpeg_path: Path,
     source_path: Path,
     output_wav_path: Path,
+    *,
+    pad_samples: int,
 ) -> tuple[str, ...]:
-    """Build the ffmpeg command that prepares 44.1 kHz stereo WAV for Spleeter."""
+    """Prepare 44.1 kHz stereo WAV with enough context for Spleeter's final window."""
     codec_args = (FFMPEG_AUDIO_CODEC_ARG, "pcm_s16le")
     validate_intermediate_ffmpeg_output(output_wav_path, codec_args)
     return (
@@ -200,6 +208,8 @@ def build_spleeter_prepare_command(
         "-i",
         str(source_path),
         "-vn",
+        "-af",
+        f"aresample=44100,apad=pad_len={pad_samples}",
         "-ac",
         "2",
         "-ar",

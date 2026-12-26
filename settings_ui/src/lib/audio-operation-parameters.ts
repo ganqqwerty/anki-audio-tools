@@ -1,4 +1,17 @@
 import { t } from "./i18n.js";
+import { DenoiseAlgorithm } from "./types.js";
+
+export const DENOISE_ALGORITHM_VALUES = [
+  DenoiseAlgorithm.Standard,
+  DenoiseAlgorithm.Rnnoise,
+  DenoiseAlgorithm.Dpdfnet,
+  DenoiseAlgorithm.VoiceOnly,
+  DenoiseAlgorithm.Dialogue,
+] as const;
+
+export function isDenoiseAlgorithm(value: string): value is DenoiseAlgorithm {
+  return DENOISE_ALGORITHM_VALUES.some((algorithm) => algorithm === value);
+}
 
 export type PauseAggressiveness = "gentle" | "normal" | "aggressive";
 export type DpdfnetAggressiveness = "gentle" | "normal" | "aggressive";

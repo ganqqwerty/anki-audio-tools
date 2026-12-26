@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import wave
+from array import array
 from pathlib import Path
 
 import pytest
@@ -55,7 +57,7 @@ def test_shorten_pauses_uses_dpdfnet_analysis_and_retains_artifacts(
         generated_duration_ms = probe_duration_ms(generated_path, ffmpeg_config)
         assert source.read_bytes() == original_bytes
         assert 650 <= generated_duration_ms <= 1050
-        assert generated_duration_ms < source_duration_ms - 350
+        assert generated_duration_ms < source_duration_ms - 250
 
         new_artifacts = sorted(
             _artifact_dirs_for_source(artifact_root, source) - before_artifacts,
@@ -94,6 +96,11 @@ def test_shorten_pauses_uses_dpdfnet_analysis_and_retains_artifacts(
             platform_key,
         )
         assert manifest["silence_intervals"]
+        [gap] = manifest["detected_intervals"]
+        [cut] = manifest["removed_intervals"]
+        assert cut["start_ms"] == gap["start_ms"] + 50
+        assert cut["end_ms"] == gap["end_ms"] - 50
+        assert abs(source_duration_ms - cut["duration_ms"] - generated_duration_ms) <= 1
         assert manifest["pause_preprocessing"]["enabled"] is True
         assert manifest["pause_preprocessing"]["implementation"] == "dpdfnet"
         assert manifest["pause_detection_parameters"]["algorithm"] == "silencedetect"
@@ -103,6 +110,45 @@ def test_shorten_pauses_uses_dpdfnet_analysis_and_retains_artifacts(
 
         filter_script = (run_dir / "06_filter_complex.ffscript").read_text(encoding="utf-8")
         assert "atempo=" not in filter_script
+    finally:
+        editor.set_note(None)
+        parent.close()
+        _cleanup_artifact_dirs(artifact_root, source)
+
+
+@pytest.mark.allow_error_log(r"editor_processing: boundary failed: editor\.worker\.render")
+@pytest.mark.allow_error_log(r"editor_frontend\.status: editor status displayed error: AQE-AUDIO-001:")
+@pytest.mark.parametrize("detector", ["silencedetect", "silero_vad"])
+def test_shorten_pauses_protects_quiet_clip_when_no_speech_remains(
+    anki_mw, ffmpeg_config, detector: str,
+) -> None:
+    media_dir = Path(anki_mw.col.media.dir())
+    source = media_dir / f"editor_quiet_{detector}.wav"
+    with wave.open(str(source), "wb") as writer:
+        writer.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+        writer.writeframes(array("h", ([80] * 40 + [-80] * 40) * 200).tobytes())
+    original_bytes = source.read_bytes()
+    note = _basic_audio_note(anki_mw, source.name)
+    original_field = note.fields[0]
+    _configure_ffmpeg(anki_mw, ffmpeg_config, pause_detection_algorithm=detector)
+    artifact_root = _artifact_root(anki_mw)
+    editor, parent = _open_editor(anki_mw, note)
+    try:
+        click_selector(editor.web, _button_selector("aqe:remove-pauses"), timeout=10.0)
+        wait_for_js_condition(
+            editor.web,
+            _processing_status_js(),
+            lambda status: status is not None and status["kind"] == "error"
+            and "would remove the entire clip" in status["text"],
+            timeout=30.0,
+        )
+        assert source.read_bytes() == original_bytes
+        assert note.fields[0] == original_field
+        assert not list(media_dir.glob(f"{source.stem}__aqe_*"))
+        [run] = _artifact_dirs_for_source(artifact_root, source)
+        manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+        assert manifest["pause_detection_parameters"]["algorithm"] == detector
+        assert all(stage["name"] != "render_final_output" for stage in manifest["stages"])
     finally:
         editor.set_note(None)
         parent.close()

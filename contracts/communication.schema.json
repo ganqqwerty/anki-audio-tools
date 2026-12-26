@@ -441,7 +441,7 @@
       }
     },
     "BatchOperationName": {
-      "enum": ["graph", "convert", "reduce_size", "denoise", "dereverb", "remove_pauses", "slower", "faster", "volume_down", "volume_up", "preset"]
+      "enum": ["graph", "convert", "reduce_size", "denoise", "dereverb", "remove_pauses", "slower", "faster", "volume_down", "volume_up", "normalize_volume", "preset"]
     },
     "BatchParameterKind": {
       "enum": ["none", "speed", "volume", "pause", "denoise", "format", "size_reduction", "preset", "dereverb"]
@@ -456,7 +456,7 @@
       "enum": ["silencedetect", "silero_vad"]
     },
     "DenoiseAlgorithm": {
-      "enum": ["standard", "rnnoise", "dpdfnet", "voice_only"]
+      "enum": ["standard", "rnnoise", "dpdfnet", "voice_only", "dialogue"]
     },
     "OutputFormat": {
       "enum": ["source", "mp3", "m4a", "wav", "flac"]
@@ -618,6 +618,7 @@
         "note_count": { "type": "integer" },
         "operations": { "type": "array", "items": { "$ref": "#/definitions/BatchOperationOption" } },
         "field_groups": { "type": "array", "items": { "$ref": "#/definitions/BatchFieldGroup" } },
+        "normalization_fields": { "type": "array", "items": { "$ref": "#/definitions/BatchFieldGroup" } },
         "processing_presets": {
           "type": "array",
           "items": { "$ref": "#/definitions/BatchProcessingPresetOption" }
@@ -741,6 +742,7 @@
       "properties": {
         "operation": { "$ref": "#/definitions/BatchOperationName" },
         "source_field": { "type": "string" },
+        "field_selections": { "type": "array", "items": { "$ref": "#/definitions/BatchFieldGroup" } },
         "target_field": { "type": ["string", "null"] },
         "preset_id": { "type": ["string", "null"] },
         "audio_target_field": { "type": ["string", "null"] },

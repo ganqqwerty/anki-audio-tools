@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+import wave
 from pathlib import Path
 
 import pytest
@@ -24,7 +25,7 @@ DEEP_FILTER_SAMPLE_FIXTURE = (
 )
 
 
-def test_standard_denoise_menu_matches_direct_deep_filter_output(
+def test_standard_denoise_menu_matches_direct_deep_filter_and_keeps_the_tail(
     anki_mw,
     ffmpeg_config,
     tmp_path,
@@ -54,13 +55,17 @@ def test_standard_denoise_menu_matches_direct_deep_filter_output(
         generated_name = _wait_for_generated_mp3(note, media_dir, source.name)
         generated_path = media_dir / generated_name
 
-        ui_bytes = generated_path.read_bytes()
-        direct_bytes = direct_output.read_bytes()
-        assert ui_bytes == direct_bytes, (
-            "Standard denoise menu output differs from direct DeepFilterNet output: "
-            f"ui={generated_path} ({len(ui_bytes)} bytes), "
-            f"direct={direct_output} ({len(direct_bytes)} bytes)"
-        )
+        with (
+            wave.open(str(source), "rb") as original,
+            wave.open(str(generated_path), "rb") as generated,
+            wave.open(str(direct_output), "rb") as direct,
+        ):
+            assert generated.getnframes() == original.getnframes()
+            # The bare CLI loses three hops and zero-fills the last partial hop.
+            # Compare only the complete frames that it actually processed.
+            common_frames = direct.getnframes() // 480 * 480
+            assert common_frames > 0
+            assert generated.readframes(common_frames) == direct.readframes(common_frames)
     finally:
         editor.set_note(None)
         parent.close()

@@ -5,6 +5,7 @@
   import UnitNumberInput from "$lib/UnitNumberInput.svelte";
   import { tooltipWithDisabledClarification } from "$lib/disabled-tooltip.js";
   import {
+    DENOISE_ALGORITHM_VALUES,
     DPDFNET_ATTENUATION_LIMIT_DB_VALUES,
     formatDpdfnetAggressiveness,
     formatPauseAggressiveness,
@@ -189,7 +190,7 @@
     <label>
       <span>{t("batch.suppressor")}</span>
       <div class="batch-choice-group batch-choice-group-wrap" role="radiogroup" aria-label={t("batch.suppressor")}>
-        {#each [DenoiseAlgorithm.Standard, DenoiseAlgorithm.Rnnoise, DenoiseAlgorithm.Dpdfnet, DenoiseAlgorithm.VoiceOnly] as value}
+        {#each DENOISE_ALGORITHM_VALUES as value}
           {@const tooltip = choiceTooltip(
             t(`settings.denoise_algorithm.${value}`),
             denoiseAlgorithmTooltip(value),

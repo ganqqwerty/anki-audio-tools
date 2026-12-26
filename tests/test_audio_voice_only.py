@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import wave
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -18,6 +19,12 @@ ACCOMPANIMENT_MODEL = str(Path("/models/accompaniment.fp16.onnx"))
 FFMPEG = str(Path("/bin/ffmpeg"))
 SPLEETER = str(Path("/bin/sherpa-spleeter"))
 VOCALS_MODEL = str(Path("/models/vocals.fp16.onnx"))
+
+
+def _write_stereo_wav(path: Path, frames: int) -> None:
+    with wave.open(str(path), "wb") as output:
+        output.setparams((2, 2, 44100, 0, "NONE", "not compressed"))
+        output.writeframes(bytes(4 * frames))
 
 
 def _source_metadata(source_path: Path) -> AudioSourceMetadata:
@@ -71,9 +78,11 @@ def test_render_voice_only_audio_runs_prepare_spleeter_and_encode(
         **_kwargs: object,
     ) -> SimpleNamespace:
         calls.append(cmd)
+        if len(calls) == 1:
+            _write_stereo_wav(Path(cmd[-1]), 73206 + 4096)
         if cmd[0] == SPLEETER:
             vocals_arg = next(value for value in cmd if value.startswith("--output-vocals-wav="))
-            Path(vocals_arg.split("=", 1)[1]).write_bytes(b"vocals")
+            _write_stereo_wav(Path(vocals_arg.split("=", 1)[1]), 76800)
             return SimpleNamespace(returncode=0, stdout='{"ok":true}', stderr="")
         if len(calls) == 3:
             Path(cmd[-1]).write_bytes(b"mp3")
@@ -95,6 +104,8 @@ def test_render_voice_only_audio_runs_prepare_spleeter_and_encode(
         "-i",
         str(tmp_path / "source.mp3"),
         "-vn",
+        "-af",
+        "aresample=44100,apad=pad_len=4096",
         "-ac",
         "2",
         "-ar",
@@ -116,6 +127,7 @@ def test_render_voice_only_audio_runs_prepare_spleeter_and_encode(
     assert calls[1][4].startswith("--output-vocals-wav=")
     assert calls[1][5].startswith("--output-accompaniment-wav=")
     assert calls[2][0:4] == [FFMPEG, "-y", "-i", vocals_wav]
+    assert calls[2][5:7] == ["-filter:a", "atrim=end_sample=73206"]
     assert calls[2][-9:] == ["-codec:a", "libmp3lame", "-b:a", "64k", "-ar", "32000", "-ac", "1", str(output)]
     assert commands == [tuple(call) for call in calls]
     assert result.output_path == output
@@ -181,6 +193,8 @@ def test_render_voice_only_audio_reports_spleeter_errors(
     ("run_behavior", "expected_message"),
     [
         ("missing_vocals", "did not produce vocals.wav"),
+        ("short_vocals", "incomplete audio"),
+        ("invalid_vocals", "invalid WAV data"),
         ("launch_error", "Could not start Voice Only extraction"),
         ("encode_error", "encode failed"),
     ],
@@ -216,12 +230,18 @@ def test_render_voice_only_audio_reports_output_launch_and_encode_failures(
         timeout: float | None = None,
         **_kwargs: object,
     ) -> SimpleNamespace:
+        if cmd[-1].endswith("input_44k_stereo.wav"):
+            _write_stereo_wav(Path(cmd[-1]), 73206 + 4096)
         if cmd[0] == SPLEETER:
             if run_behavior == "launch_error":
                 raise PermissionError(13, "Permission denied", "/bin/sherpa-spleeter")
             if run_behavior != "missing_vocals":
                 vocals_arg = next(value for value in cmd if value.startswith("--output-vocals-wav="))
-                Path(vocals_arg.split("=", 1)[1]).write_bytes(b"vocals")
+                vocals = Path(vocals_arg.split("=", 1)[1])
+                if run_behavior == "invalid_vocals":
+                    vocals.write_bytes(b"invalid")
+                else:
+                    _write_stereo_wav(vocals, 72704 if run_behavior == "short_vocals" else 76800)
             return SimpleNamespace(returncode=0, stdout="", stderr="")
         if len(list(work_dir.rglob("vocals.wav"))) == 1 and run_behavior == "encode_error":
             return SimpleNamespace(returncode=2, stdout="", stderr="encode failed")

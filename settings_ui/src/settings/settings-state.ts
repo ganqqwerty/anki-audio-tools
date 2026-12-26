@@ -48,7 +48,7 @@ export const DEFAULT_VISIBLE_EDITOR_BUTTONS = [
 const DEFAULT_AUDIO_PROCESSING_PRESETS: Config["audio_processing_presets"] = [
   {
     id: "default_clean_shorter_louder",
-    name: "Denoise, shorten pauses, louder",
+    name: "Denoise, shorten pauses, normalize volume",
     steps: [
       {
         id: "default_clean_shorter_louder_denoise",
@@ -70,11 +70,9 @@ const DEFAULT_AUDIO_PROCESSING_PRESETS: Config["audio_processing_presets"] = [
         },
       },
       {
-        id: "default_clean_shorter_louder_volume_up",
-        operation: Operation.VolumeUp,
-        parameters: {
-          volume_step_db: 15,
-        },
+        id: "default_clean_shorter_louder_normalize_volume",
+        operation: Operation.NormalizeVolume,
+        parameters: {},
       },
     ],
     graph: {
@@ -92,7 +90,7 @@ const DEFAULT_AUDIO_PROCESSING_PRESETS: Config["audio_processing_presets"] = [
 
 export const FALLBACK_INITIAL_STATE: InitialState = {
   config: {
-    _config_version: 3,
+    _config_version: 4,
     ...DEFAULT_DEREVERB,
     enabled: true,
     debug_logging: true,

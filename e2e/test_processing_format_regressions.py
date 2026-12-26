@@ -66,3 +66,40 @@ def test_editor_preset_preserves_format_and_continues_compact_step(anki_mw, ffmp
     finally:
         editor.set_note(None)
         parent.close()
+
+
+def test_editor_preset_normalizes_mp3_after_another_edit(anki_mw, ffmpeg_config):
+    media = Path(anki_mw.col.media.dir())
+    source = media / "preset-levels.mp3"
+    speech = Path(__file__).parent / "fixtures/audio/3d8ca69aee6_input_48k_mono.wav"
+    subprocess.run(
+        [ffmpeg_config.ffmpeg_path, "-y", "-i", str(speech), "-codec:a", "libmp3lame", "-b:a", "64k", str(source)],
+        check=True, capture_output=True,
+    )
+    original = source.read_bytes()
+    note = _basic_audio_note(anki_mw, source.name)
+    _configure_ffmpeg(anki_mw, ffmpeg_config, output_format="wav", audio_processing_presets=[{
+        "id": "level", "name": "Level", "steps": [
+            {"id": "quiet", "operation": "volume_down", "parameters": {"volume_step_db": 3}},
+            {"id": "level", "operation": "normalize_volume", "parameters": {}},
+        ],
+        "graph": {"enabled": False, "parameters": _graph_parameters()},
+    }])
+    editor, parent = _open_editor(anki_mw, note)
+    try:
+        click_selector(editor.web, _button_selector("aqe:preset"), timeout=10)
+        name = _wait_for_generated_audio(note, media, source.name, suffix=".mp3")
+        output = media / name
+        metadata = import_runtime_addon_module(".audio_output_policy").probe_audio_metadata(output, ffmpeg_config)
+        assert metadata.codec_name == "mp3"
+        assert metadata.bit_rate == 64000
+        meter = subprocess.run(
+            [ffmpeg_config.ffmpeg_path, "-i", str(output), "-af", "ebur128=peak=true", "-f", "null", "-"],
+            check=True, capture_output=True, text=True,
+        )
+        assert float(meter.stderr.rsplit("Peak:", 1)[1].split()[0]) < 0
+        assert float(meter.stderr.rsplit("I:", 1)[1].split()[0]) == pytest.approx(-16, abs=1.5)
+        assert source.read_bytes() == original
+    finally:
+        editor.set_note(None)
+        parent.close()

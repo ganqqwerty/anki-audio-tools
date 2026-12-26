@@ -22,6 +22,7 @@ function form(overrides: Partial<BatchFormState> = {}): BatchFormState {
   return {
     dereverb: dereverbValues(),
     operation: BatchOperationName.Graph,
+    selectedFields: {},
     sourceField: "Audio",
     targetField: "Image",
     presetId: "clean_graph",

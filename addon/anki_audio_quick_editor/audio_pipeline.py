@@ -8,8 +8,11 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
+from .errors import AudioProcessingError, NoSpeechDetectedError
+
 PAUSE_PIPELINE_MANIFEST_VERSION = 1
 PAUSE_PIPELINE_RUN_ID_COMPONENT_MAX_LENGTH = 255
+_CUT_FADE_SECONDS = 0.003
 
 _SILENCE_START_RE = re.compile(r"silence_start:\s*(-?\d+(?:\.\d+)?)")
 _SILENCE_END_RE = re.compile(r"silence_end:\s*(-?\d+(?:\.\d+)?)")
@@ -98,9 +101,13 @@ def parse_silero_vad_speech_intervals(stderr: str, duration_ms: int) -> tuple[Si
     for line in stderr.splitlines():
         match = _SILERO_SPEECH_RE.match(line)
         if not match:
+            if re.match(r"\s*-?\d", line):
+                raise AudioProcessingError("Silero VAD returned malformed speech timestamps.")
             continue
         start_ms = _seconds_to_ms(float(match.group(1)))
         end_ms = _seconds_to_ms(float(match.group(2)))
+        if end_ms <= start_ms:
+            raise AudioProcessingError("Silero VAD returned invalid speech timestamps.")
         intervals.append(_clamped_interval(start_ms, end_ms, duration_ms))
     return tuple(_merge_intervals(intervals))
 
@@ -177,14 +184,28 @@ def plan_pause_removal_timeline(
         cursor_ms = max(cursor_ms, end_ms)
     if cursor_ms < duration_ms:
         segments.append(_normal_segment(cursor_ms, duration_ms))
-    if not segments:
-        return (_normal_segment(0, min(duration_ms, 1)),)
-    return tuple(segment for segment in segments if segment.end_ms > segment.start_ms)
+    return tuple(segments)
+
+
+def cut_segment_filters(start_ms: int, end_ms: int, duration_ms: int) -> str:
+    """Trim a segment and taper only newly exposed edges without moving samples."""
+    length = (end_ms - start_ms) / 1000
+    fade = min(_CUT_FADE_SECONDS, length / 2)
+    filters = [
+        f"atrim=start={start_ms / 1000:.3f}:end={end_ms / 1000:.3f}",
+        "asetpts=PTS-STARTPTS",
+    ]
+    if start_ms > 0:
+        filters.append(f"afade=t=in:d={fade:g}")
+    if end_ms < duration_ms:
+        filters.append(f"afade=t=out:st={length - fade:.4f}:d={fade:g}")
+    return ",".join(filters)
 
 
 def build_filter_complex_script(
         segments: tuple[TimelineSegment, ...],
         *,
+        duration_ms: int,
         volume_db: float,
         speed: float,
 ) -> str:
@@ -193,7 +214,7 @@ def build_filter_complex_script(
     source_labels, lines = _source_labels_and_split_lines(len(usable_segments))
     segment_labels = [f"a{index}" for index in range(len(usable_segments))]
     lines.extend(
-        _segment_filter_line(source, label, segment)
+        f"[{source}]{cut_segment_filters(segment.start_ms, segment.end_ms, duration_ms)}[{label}]"
         for source, label, segment in zip(source_labels, segment_labels, usable_segments, strict=True)
     )
 
@@ -205,7 +226,9 @@ def build_filter_complex_script(
 
 def _usable_timeline_segments(segments: tuple[TimelineSegment, ...]) -> tuple[TimelineSegment, ...]:
     usable_segments = tuple(segment for segment in segments if segment.end_ms > segment.start_ms)
-    return usable_segments or (_normal_segment(0, 1),)
+    if not usable_segments:
+        raise NoSpeechDetectedError
+    return usable_segments
 
 
 def _source_labels_and_split_lines(segment_count: int) -> tuple[list[str], list[str]]:
@@ -214,14 +237,6 @@ def _source_labels_and_split_lines(segment_count: int) -> tuple[list[str], list[
     source_labels = [f"src{index}" for index in range(segment_count)]
     split_outputs = "".join(f"[{label}]" for label in source_labels)
     return source_labels, [f"[0:a]asplit={segment_count}{split_outputs}"]
-
-
-def _segment_filter_line(source: str, label: str, segment: TimelineSegment) -> str:
-    filters = [
-        f"[{source}]atrim=start={segment.start_ms / 1000:.3f}:end={segment.end_ms / 1000:.3f}",
-        "asetpts=PTS-STARTPTS",
-    ]
-    return f"{','.join(filters)}[{label}]"
 
 
 def _output_filters(volume_db: float, speed: float) -> list[str]:

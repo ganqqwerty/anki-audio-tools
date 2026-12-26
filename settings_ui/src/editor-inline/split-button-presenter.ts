@@ -1,4 +1,5 @@
 import { dereverbEngineLabel, type DereverbValues } from "../lib/dereverb-parameters.js";
+import { isDenoiseCommand } from "./commands.js";
 import { t } from "../lib/i18n.js";
 import { formatGraphRecordingCondition, formatGraphSmoothness, formatGraphVoiceLock, formatGraphVoiceRange } from "./graph-split-values.js";
 import {
@@ -49,15 +50,6 @@ export function graphSummary(state: SplitButtonValueState): string {
     `${state.graphConnectShortDropoutsMs} ms`,
     formatGraphVoiceLock(state.graphVoiceLock),
   ].join(" · ");
-}
-
-export function isDenoiseCommand(command: ButtonSpec["command"]): boolean {
-  return (
-    command === "aqe:denoise-standard" ||
-    command === "aqe:rnnoise" ||
-    command === "aqe:dpdfnet" ||
-    command === "aqe:voice-only"
-  );
 }
 
 export function primaryTitle(

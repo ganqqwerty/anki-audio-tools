@@ -32,6 +32,10 @@ platform's managed native runtime through the same core installer used by the
 in-app runtime dialog. It stages the ignored thin runtime manifest from
 `runtime_release.lock.json`, then installs into `user_files/runtime/`.
 
+The developer command also provisions the optional Dialogue model for offline E2E runs. The add-on itself fetches it on the first Dialogue job. The pinned revision, size and SHA-256 live in `runtime_bandit.py`. The cache is `user_files/models/bandit_v2_speech.onnx`. A failed or corrupt download cannot become the active model. Keep the [model attribution](addon/anki_audio_quick_editor/bin/THIRD_PARTY_NOTICES.md) in the thin release.
+
+Dialogue reuses the NumPy wheel and the managed Sherpa ONNX Runtime library. It needs no Python ONNX wheel. When updating Sherpa, verify the library filenames and v24 C API slots against the [ONNX Runtime header](https://github.com/microsoft/onnxruntime/blob/v1.24.4/include/onnxruntime/core/session/onnxruntime_c_api.h) and exercise real inference on all three release targets.
+
 `test-e2e` fails fast when the managed runtime or vendored Python wheels are
 missing or corrupt. It does not silently skip dependency-backed tests and does
 not auto-download runtime assets; run `runtime-install` first.
@@ -209,7 +213,7 @@ without showing the ffmpeg/PCM fallback warning.
 **RELEASE-RC4-1:** The `Release native validation` GitHub Actions workflow builds
 one thin archive and tests that same archive on macOS arm64, macOS Intel, and
 Windows x86_64. It checks add-on bootstrap, wheel extraction, a 220 Hz Praat
-pitch analysis, each runtime tool's diagnostic command, and WAV encoding.
+pitch analysis, each runtime tool's diagnostic command, WAV encoding and Bandit speech extraction.
 It uploads the archive and JSON reports with its SHA-256. Run the same native
 check locally with Anki's Python:
 

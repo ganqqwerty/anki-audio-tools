@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import wave
 from pathlib import Path
 
 import pytest
@@ -98,7 +99,9 @@ def test_silero_pipeline_cuts_pauses_and_renders_from_original_audio(
             Path(command[-1]).write_bytes(b"silero input")
             return subprocess.CompletedProcess(command, 0, "", "")
         if stage_name == "silero_vad_analysis":
-            Path(command[-1]).write_bytes(b"silero output")
+            with wave.open(command[-1], "wb") as audio:
+                audio.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+                audio.writeframes(bytes(700 * 32))
             return subprocess.CompletedProcess(
                 command,
                 0,
@@ -116,7 +119,7 @@ def test_silero_pipeline_cuts_pauses_and_renders_from_original_audio(
     )
     monkeypatch.setattr(
         "anki_audio_quick_editor.audio_pause_pipeline_steps.probe_duration_ms",
-        lambda *_args: 1200,
+        lambda *_args: 950,
     )
 
     result = render_pause_removal_audio(
@@ -160,36 +163,36 @@ def test_silero_pipeline_cuts_pauses_and_renders_from_original_audio(
     render_command = str(render_stage["command"])
     assert "01_working_original.wav" in render_command
     assert "03_silero_vad_output.wav" not in render_command
-    assert result.duration_ms == 1200
+    assert result.duration_ms == 950
     assert manifest["detected_intervals"] == [
         {"duration_ms": 100, "end_ms": 100, "start_ms": 0},
         {"duration_ms": 700, "end_ms": 1200, "start_ms": 500},
         {"duration_ms": 300, "end_ms": 1800, "start_ms": 1500},
     ]
     assert manifest["removed_intervals"] == [
-        {"duration_ms": 700, "end_ms": 1200, "start_ms": 500},
-        {"duration_ms": 300, "end_ms": 1800, "start_ms": 1500},
+        {"duration_ms": 600, "end_ms": 1150, "start_ms": 550},
+        {"duration_ms": 250, "end_ms": 1800, "start_ms": 1550},
     ]
     assert manifest["timeline"] == [
         {
-            "end_ms": 500,
+            "end_ms": 550,
             "kind": "normal",
-            "output_duration_ms": 500,
+            "output_duration_ms": 550,
             "speed_factor": 1.0,
             "start_ms": 0,
         },
         {
-            "end_ms": 1500,
+            "end_ms": 1550,
             "kind": "normal",
-            "output_duration_ms": 300,
+            "output_duration_ms": 400,
             "speed_factor": 1.0,
-            "start_ms": 1200,
+            "start_ms": 1150,
         },
     ]
     filter_script = (run_dir / "06_filter_complex.ffscript").read_text(encoding="utf-8")
     assert "atempo=" not in filter_script
-    assert "[src0]atrim=start=0.000:end=0.500,asetpts=PTS-STARTPTS[a0]" in filter_script
-    assert "[src1]atrim=start=1.200:end=1.500,asetpts=PTS-STARTPTS[a1]" in filter_script
+    assert "[src0]atrim=start=0.000:end=0.550,asetpts=PTS-STARTPTS,afade=t=out" in filter_script
+    assert "[src1]atrim=start=1.150:end=1.550,asetpts=PTS-STARTPTS,afade=t=in" in filter_script
 
 
 def test_denoise_preprocessing_changes_detection_input_not_render_source(

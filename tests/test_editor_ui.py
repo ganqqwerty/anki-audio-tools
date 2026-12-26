@@ -75,6 +75,7 @@ def test_injection_script_embeds_audio_field_indices_and_bundle() -> None:
     assert "aqe:rnnoise" in script
     assert "aqe:dpdfnet" in script
     assert "aqe:voice-only" in script
+    assert "aqe:dialogue" in script
     assert "aqe:redo" in script
     assert "aqe:settings" in script
     assert "aqe:save-split-defaults" in script

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from pathlib import Path
 
 from .audio_dereverb_settings import DereverbSettings
 from .audio_formats import DEFAULT_OUTPUT_FORMAT, normalize_output_format
@@ -78,6 +79,8 @@ class AudioProcessingConfig:
     graph_connect_short_dropouts_ms: int = 240
     graph_voice_lock: GraphVoiceLock = "balanced"
     editor_history_size: int = DEFAULT_EDITOR_HISTORY_SIZE
+    # Runtime only. PCM preset stages must keep the source codec and size reference.
+    preset_source_path: Path | None = None
 
     @classmethod
     def from_config(cls, config: dict[str, ConfigValue]) -> "AudioProcessingConfig":

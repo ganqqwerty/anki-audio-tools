@@ -75,3 +75,12 @@ release packaging.
   `sherpa-onnx-vad` executable as `silero-vad`, stages the required ONNX
   Runtime libraries beside it, and shares `silero_vad.onnx` once under
   `bin/models/silero-vad/`.
+
+## Bandit v2 multilingual dialogue model
+
+Dialogue downloads the [speech-only ONNX adaptation by Rostrum Studios](https://huggingface.co/rostrumstudios/bandit-v2/tree/45ebc82c605dd67b730a357ff0917cf1add6e2a6)
+of [Bandit v2 by Karn N. Watcharasupat, Chih-Wei Wu and Iroro Orife](https://zenodo.org/records/12701995).
+The original weights and this adaptation use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Rostrum exported the multilingual checkpoint, kept the speech head, and represented
+complex values as real and imaginary pairs. Audio Quick Editor uses that graph unchanged.
+The [reference implementation](https://github.com/kwatcharasupat/bandit-v2) uses Apache 2.0.

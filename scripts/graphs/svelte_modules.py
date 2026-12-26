@@ -186,12 +186,14 @@ def _build_bridge_registry() -> list[dict]:
 
     processing = {"CMD_SLOWER", "CMD_FASTER", "CMD_VOLUME_DOWN", "CMD_VOLUME_UP", "CMD_REMOVE_PAUSES"}
     recording = {"CMD_RECORD_VOICE", "CMD_STOP_RECORDING", "CMD_PLAY_RECORDING", "CMD_SHOW_RECORDING_FILE", "CMD_SHARE_RECORDING"}
-    denoise = {"CMD_DENOISE_STANDARD", "CMD_RNNOISE", "CMD_DPDFNET", "CMD_VOICE_ONLY"}
+    denoise = {"CMD_DENOISE_STANDARD", "CMD_RNNOISE", "CMD_DPDFNET", "CMD_VOICE_ONLY", "CMD_DIALOGUE"}
     chorus = {"CMD_BACK_CHAIN_PRACTICE", "CMD_BACK_CHAIN_PREVIOUS", "CMD_BACK_CHAIN_NEXT"}
 
     for const_name, command in sorted(cmd_constants.items()):
         if const_name == "CMD_DEREVERB":
             handler = "dereverb_async()"
+        elif const_name == "CMD_DIALOGUE":
+            handler = "dialogue_async()"
         elif const_name in processing:
             handler = "update_state_and_render()"
         elif const_name in denoise or const_name in recording or const_name in chorus:

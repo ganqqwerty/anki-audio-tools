@@ -185,6 +185,11 @@ CORE_CONTRACTS: dict[str, ModuleContract] = {
             SideEffect.TEMP_FILESYSTEM_CLEANUP,
         ),
     ),
+    "runtime_bandit": contract(
+        "runtime_bandit",
+        layer=Layer.IMPORT_SAFE_CORE,
+        allowed_addon_deps=("runtime_install_io", "runtime_lookup", "runtime_manifest", "runtime_paths", "runtime_platform"),
+    ),
     "runtime_install_io": contract(
         "runtime_install_io",
         layer=Layer.IMPORT_SAFE_CORE,

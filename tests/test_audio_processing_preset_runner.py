@@ -102,6 +102,8 @@ class FakeAdapters:
 
     def as_adapters(self) -> ProcessingPresetRunnerAdapters:
         return ProcessingPresetRunnerAdapters(
+            measure_normalization_gain=lambda *_: pytest.fail("Unexpected normalization"),
+            render_measured_gain=lambda *_: pytest.fail("Unexpected gain"),
             make_audio_output_filename=self.make_audio_output_filename,
             make_graph_output_filename=self.make_graph_output_filename,
             temp_output_path=self.temp_output_path,
@@ -149,7 +151,8 @@ def test_run_processing_preset_executes_steps_in_order_and_keeps_final_output(
     assert result.final_audio_path is not None
     assert result.final_audio_path.exists()
     assert result.final_audio_name == "clip.preset.mp3"
-    assert [path.name for path in adapters.paths] == ["clip.preset.mp3", "clip.preset.mp3"]
+    assert [path.name for path in adapters.paths] == ["clip.preset.wav", "clip.preset.mp3"]
+    assert adapters.calls[-1][1] == "clip.preset.wav"
     assert result.graph_svg is None
     assert [step.status for step in result.steps] == ["rendered", "rendered"]
     assert adapters.paths[0].parent.exists() is False

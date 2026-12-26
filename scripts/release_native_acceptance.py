@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import types
+import wave
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -73,6 +74,20 @@ def _check_encoding(root: Path, runtime_root: Path, entries: dict[str, Any]) -> 
     return {key: stream[key] for key in ("codec_name", "sample_rate", "channels", "duration")}
 
 
+def _check_dialogue(package_name: str) -> dict[str, int]:
+    """Run the optional ONNX graph through the packaged platform library."""
+    engine = importlib.import_module(package_name + ".audio_bandit")
+    clip = Path(__file__).resolve().parents[1] / "e2e" / "fixtures" / "audio" / "3d8ca69aee6_input_48k_mono.wav"
+    with wave.open(str(clip), "rb") as speech:
+        speech.setpos(48000)
+        pcm = speech.readframes(48000)
+    result = engine.separate_dialogue(pcm)
+    assert len(result) == len(pcm)
+    assert any(result), "Bandit returned silence for known speech"
+    assert result != pcm, "Bandit bypassed extraction"
+    return {"speech_samples": len(result) // 2}
+
+
 def validate_native_release(archive: Path, report: dict[str, Any]) -> None:
     """Install the archive in isolation and exercise its native dependencies."""
     # Windows keeps imported native wheel DLLs open until this process exits.
@@ -95,6 +110,7 @@ def validate_native_release(archive: Path, report: dict[str, Any]) -> None:
         runtime_root = Path(state["runtime_root"])
         report["native_probes"] = _check_native_tools(runtime_root, entries)
         report["encoded_audio"] = _check_encoding(root, runtime_root, entries)
+        report["dialogue"] = _check_dialogue(package.__name__)
         dereverb_report = root / "dereverb.json"
         verify_dereverb(dereverb_report, runtime_root / entries["ffmpeg"]["path"], addon_dir)
         report["dereverb"] = json.loads(dereverb_report.read_text())
@@ -111,7 +127,7 @@ def main() -> None:
         "archive": str(archive),
         "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
         "python": sys.version,
-        "scope": "Packaged wheels, pitch analysis, native tools, WAV encoding, and all de-reverb engines",
+        "scope": "Packaged wheels, pitch analysis, native tools, WAV encoding, Dialogue and all de-reverb engines",
         "status": "failed",
     }
     try:

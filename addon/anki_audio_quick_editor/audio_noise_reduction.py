@@ -5,15 +5,17 @@ from __future__ import annotations
 import shutil
 import subprocess  # nosec B404
 import tempfile
+import wave
+from array import array
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from . import audio_noise_reduction_bundled as _bundled
 from .audio_commands import (
-    build_audio_encode_command,
     build_deep_filter_command,
     build_deep_filter_prepare_command,
+    build_ffmpeg_command,
 )
 from .audio_external import (
     probe_duration_ms,
@@ -34,6 +36,29 @@ from .audio_tools import (
 )
 from .audio_types import AudioProcessingResult
 from .errors import AudioProcessingError
+
+_DEEP_FILTER_HOP = 480
+
+
+def _extend_deep_filter_input(prepared: Path, model_input: Path) -> int:
+    """Reflect the end through DeepFilterNet's three-hop delay and finish the last hop."""
+    with wave.open(str(prepared), "rb") as source:
+        frames = source.getnframes()
+        if not frames:
+            raise AudioProcessingError("DeepFilterNet needs a non-empty audio clip.")
+        padding = 3 * _DEEP_FILTER_HOP + (-frames % _DEEP_FILTER_HOP)
+        with wave.open(str(model_input), "wb") as target:
+            target.setparams(source.getparams())
+            while block := source.readframes(48000):
+                target.writeframesraw(block)
+            # Zero padding can close the model's noise gate before the last phoneme.
+            source.setpos(max(0, frames - padding))
+            tail = source.readframes(padding)
+            reflected = array("h", tail)
+            reflected.reverse()
+            cycle = reflected.tobytes() + tail
+            target.writeframes((cycle * (1 + padding // frames))[:padding * 2])
+    return frames
 
 
 def select_deep_filter_output(output_dir: Path) -> Path:
@@ -60,12 +85,13 @@ def render_noise_reduced_audio(
         output_path = Path(tempfile.mkstemp(prefix="aqe_denoised_", suffix=output_policy.extension)[1])
 
     work_dir = Path(tempfile.mkdtemp(prefix="aqe_deep_filter_"))
+    prepared = work_dir / "prepared.wav"
     input_wav = work_dir / "input_48k_mono.wav"
     deep_filter_output_dir = work_dir / "deep_filter_output"
     deep_filter_output_dir.mkdir(parents=True, exist_ok=True)
 
     try:
-        prepare_cmd = build_deep_filter_prepare_command(ffmpeg_path, source_path, input_wav)
+        prepare_cmd = build_deep_filter_prepare_command(ffmpeg_path, source_path, prepared)
         _run_audio_stage(
             prepare_cmd,
             "Could not start audio preparation for DeepFilterNet.",
@@ -73,6 +99,7 @@ def render_noise_reduced_audio(
             on_command,
         )
 
+        source_frames = _extend_deep_filter_input(prepared, input_wav)
         deep_filter_cmd = build_deep_filter_command(
             deep_filter_path,
             input_wav,
@@ -87,10 +114,13 @@ def render_noise_reduced_audio(
         )
 
         cleaned_wav = select_deep_filter_output(deep_filter_output_dir)
-        output_policy = _deep_filter_output_policy(cleaned_wav, config, output_path)
-        encode_cmd = build_audio_encode_command(
+        with wave.open(str(cleaned_wav), "rb") as cleaned:
+            if cleaned.getnframes() < source_frames:
+                raise AudioProcessingError("DeepFilterNet returned incomplete audio.")
+        encode_cmd = build_ffmpeg_command(
             ffmpeg_path,
             cleaned_wav,
+            f"atrim=end_sample={source_frames}",
             output_path,
             codec_args_for_output_policy(output_policy),
         )
@@ -106,6 +136,8 @@ def render_noise_reduced_audio(
             command=deep_filter_cmd,
             duration_ms=probe_duration_ms(output_path, config),
         )
+    except (EOFError, wave.Error) as exc:
+        raise AudioProcessingError("Invalid WAV during DeepFilterNet processing.") from exc
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
 
@@ -124,7 +156,7 @@ def _deep_filter_output_policy(
         bits_per_raw_sample=16,
     )
     try:
-        source_metadata = probe_audio_metadata(source_path, config)
+        source_metadata = probe_audio_metadata(config.preset_source_path or source_path, config)
     except AudioProcessingError:
         source_metadata = None
     return resolve_output_policy_from_metadata(

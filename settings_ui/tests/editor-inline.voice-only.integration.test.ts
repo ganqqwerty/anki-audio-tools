@@ -10,6 +10,7 @@ import {
   muteConsole,
   peekPendingCommandPayload,
   renderFields,
+  renderTwoAudioFields,
 } from "./editor-inline.integration.helpers.js";
 
 describe("editor inline Voice Only integration", () => {
@@ -44,5 +45,40 @@ describe("editor inline Voice Only integration", () => {
         denoiseAlgorithm: "voice_only",
       },
     });
+  });
+
+  it("runs Dialogue only on the selected field and keeps Spleeter on the other field", async () => {
+    renderTwoAudioFields();
+    const config = {
+      audioFieldIndices: [0, 1],
+      splitButtonDefaults: {
+        denoiseAlgorithm: "voice_only" as const,
+        pauseAggressiveness: "normal" as const,
+        repeatPauseSeconds: 0,
+        speedStep: 1.5,
+        volumeStepDb: 15,
+      },
+    };
+    initializeEditorRuntime(config);
+    scan(config);
+    const button = (id: string) => document.querySelector<HTMLButtonElement>(`[data-testid="${id}"]`)!;
+    button("aqe-split-1-denoise-standard-menu").click();
+    await Promise.resolve();
+    const dialogue = button("aqe-split-1-denoise-standard-preset-dialogue");
+    expect(dialogue).toHaveTextContent("Dialogue");
+    expect(dialogue.getAttribute("data-aqe-tooltip-content")).toContain("Bandit v2");
+    expect(dialogue.getAttribute("data-aqe-tooltip-content")).toContain("81 MB");
+    dialogue.click();
+    await Promise.resolve();
+    expect(dialogue).toHaveAttribute("aria-pressed", "true");
+    expect(button("aqe-button-1-denoise-standard").getAttribute("data-aqe-tooltip-content")).toContain("Dialogue");
+    expect(button("aqe-button-0-denoise-standard").getAttribute("data-aqe-tooltip-content")).toContain("Spleeter");
+    button("aqe-split-1-denoise-standard-run").click();
+    expect(peekPendingCommandPayload()).toMatchObject({
+      command: "aqe:dialogue",
+      fieldOrd: 1,
+      overrides: { denoiseAlgorithm: "dialogue" },
+    });
+    expect(peekPendingCommandPayload()?.overrides).not.toHaveProperty("dpdfnetAttnLimitDb");
   });
 });

@@ -1,6 +1,6 @@
 [project]
 name = "anki-audio-quick-editor"
-version = "1.9.0rc4"
+version = "1.9.0"
 requires-python = ">=3.13"
 license = "AGPL-3.0-or-later"
 dependencies = [
@@ -336,6 +336,10 @@ source_modules = [
     "anki_audio_quick_editor.audio_export_types",
     "anki_audio_quick_editor.audio_external",
     "anki_audio_quick_editor.audio_output_policy",
+    "anki_audio_quick_editor.audio_normalization",
+    "anki_audio_quick_editor.audio_bandit",
+    "anki_audio_quick_editor.audio_bandit_session",
+    "anki_audio_quick_editor.audio_dialogue",
     "anki_audio_quick_editor.audio_noise_reduction",
     "anki_audio_quick_editor.audio_noise_reduction_bundled",
     "anki_audio_quick_editor.audio_noise_reduction_telemetry",
@@ -355,6 +359,7 @@ source_modules = [
     "anki_audio_quick_editor.audio_state",
     "anki_audio_quick_editor.audio_tools",
     "anki_audio_quick_editor.audio_types",
+    "anki_audio_quick_editor.batch_normalization",
     "anki_audio_quick_editor.batch_operation_processing",
     "anki_audio_quick_editor.batch_operation_types",
     "anki_audio_quick_editor.batch_operations",
@@ -419,6 +424,7 @@ source_modules = [
     "anki_audio_quick_editor.reviewer_template_filter",
     "anki_audio_quick_editor.runtime_archive",
     "anki_audio_quick_editor.runtime_install",
+    "anki_audio_quick_editor.runtime_bandit",
     "anki_audio_quick_editor.runtime_install_io",
     "anki_audio_quick_editor.runtime_lookup",
     "anki_audio_quick_editor.runtime_manager",

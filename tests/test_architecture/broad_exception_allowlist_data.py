@@ -47,6 +47,12 @@ BROAD_EXCEPTION_ALLOWLIST: tuple[BroadExceptionAllowance, ...] = (
         "External Sherpa Spleeter boundary records model and command context before surfacing an add-on error.",
     ),
     BroadExceptionAllowance(
+        "batch_normalization",
+        "normalize_note",
+        1,
+        "Isolate renderer and media writer failures to the current note.",
+    ),
+    BroadExceptionAllowance(
         "batch_operation_processing",
         "process_graph_operation",
         1,

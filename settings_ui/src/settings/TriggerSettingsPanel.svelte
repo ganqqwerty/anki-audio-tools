@@ -1,10 +1,9 @@
 <script lang="ts">
-  import DereverbFields from "$lib/DereverbFields.svelte";
-  import { dereverbValues } from "$lib/dereverb-parameters.js";
   import FieldTooltipTarget from "$lib/FieldTooltipTarget.svelte";
+  import TriggerOperationFields from "./TriggerOperationFields.svelte";
   import { t } from "$lib/i18n.js";
   import { AudioTriggerActionType, AudioTriggerRuleOperation, TriggerEvent, type AudioTriggerRule, type Config, type TriggerNoteTypeOption, type TriggerSettingsMetadata } from "$lib/types.js";
-  import { TRIGGER_OPERATIONS, actionSummary, fieldsForRule, newTriggerRule, normalizeTriggerRule, parametersForTriggerOperation, presetRequiresGraph, validateTriggerRules } from "./trigger-settings-state.js";
+  import { actionSummary, fieldsForRule, newTriggerRule, normalizeTriggerRule, presetRequiresGraph, validateTriggerRules } from "./trigger-settings-state.js";
 
   const {
     config = $bindable(),
@@ -228,26 +227,7 @@
               </label></FieldTooltipTarget>
 
             {#if selectedRule.action_type === AudioTriggerActionType.Operation}
-              <FieldTooltipTarget block content={t("settings.triggers.operation.tooltip")}><label class="settings-field">
-                  <span>{t("settings.presets.operation")}</span>
-                  <select
-                    class="settings-select"
-                    data-testid="trigger-operation"
-                    value={selectedRule.operation ?? AudioTriggerRuleOperation.Convert}
-                    onchange={(event) => {
-                      const operation = event.currentTarget.value as AudioTriggerRuleOperation;
-                      updateRule({
-                        ...selectedRule,
-                        operation,
-                        parameters: parametersForTriggerOperation(operation, config),
-                      });
-                    }}
-                  >
-                    {#each TRIGGER_OPERATIONS as operation}
-                      <option value={operation}>{t(`operation.${operation}`)}</option>
-                    {/each}
-                  </select>
-                </label></FieldTooltipTarget>
+              <TriggerOperationFields {config} rule={selectedRule} onChange={updateRule} />
             {:else}
               <FieldTooltipTarget block content={t("settings.triggers.preset.tooltip")}><label class="settings-field">
                   <span>{t("settings.triggers.preset")}</span>
@@ -264,10 +244,6 @@
                 </label></FieldTooltipTarget>
             {/if}
 
-            {#if selectedRule.action_type === AudioTriggerActionType.Operation && selectedRule.operation === AudioTriggerRuleOperation.Dereverb}
-              <DereverbFields values={dereverbValues({ ...dereverbValues(config), ...selectedRule.parameters })}
-                onChange={(values) => updateRule({ ...selectedRule, parameters: values })} testPrefix="trigger-dereverb" />
-            {/if}
             {#if needsTargetField(selectedRule)}
               <FieldTooltipTarget block content={t("settings.triggers.target_field.tooltip")}><label class="settings-field">
                   <span>{t("settings.triggers.target_field")}</span>

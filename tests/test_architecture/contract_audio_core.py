@@ -68,7 +68,7 @@ AUDIO_CORE_CONTRACTS: dict[str, ModuleContract] = {
         ),
         allowed_side_effects=(SideEffect.TEMP_FILESYSTEM_CLEANUP,),
     ),
-    "audio_pipeline": contract("audio_pipeline", layer=Layer.IMPORT_SAFE_CORE),
+    "audio_pipeline": contract("audio_pipeline", layer=Layer.IMPORT_SAFE_CORE, allowed_addon_deps=("errors",)),
     "audio_artifacts": contract(
         "audio_artifacts",
         layer=Layer.IMPORT_SAFE_CORE,
@@ -80,6 +80,7 @@ AUDIO_CORE_CONTRACTS: dict[str, ModuleContract] = {
         allowed_addon_deps=(
             "audio_commands_runtime",
             "audio_formats",
+            "audio_pipeline",
             "audio_state",
             "audio_types",
             "errors",
@@ -136,6 +137,34 @@ AUDIO_CORE_CONTRACTS: dict[str, ModuleContract] = {
             "permission_guidance",
         ),
         allowed_side_effects=(SideEffect.SUBPROCESS_RUN,),
+    ),
+    "audio_normalization": contract(
+        "audio_normalization",
+        layer=Layer.IMPORT_SAFE_CORE,
+        allowed_addon_deps=(
+            "audio_commands",
+            "audio_external",
+            "audio_output_policy",
+            "audio_rendering",
+            "audio_state",
+            "audio_tools",
+            "errors",
+        ),
+    ),
+    "audio_bandit_session": contract("audio_bandit_session", layer=Layer.IMPORT_SAFE_CORE),
+    "audio_bandit": contract(
+        "audio_bandit",
+        layer=Layer.IMPORT_SAFE_CORE,
+        allowed_addon_deps=("audio_bandit_session", "errors", "runtime_bandit"),
+    ),
+    "audio_dialogue": contract(
+        "audio_dialogue",
+        layer=Layer.IMPORT_SAFE_CORE,
+        allowed_addon_deps=(
+            "audio_bandit", "audio_commands", "audio_external", "audio_output_policy",
+            "audio_state", "audio_tools", "audio_types", "errors", "i18n",
+        ),
+        allowed_side_effects=(SideEffect.TEMP_FILESYSTEM_CLEANUP,),
     ),
     "audio_noise_reduction": contract(
         "audio_noise_reduction",
@@ -269,7 +298,7 @@ AUDIO_CORE_CONTRACTS: dict[str, ModuleContract] = {
     "audio_processor": contract(
         "audio_processor",
         layer=Layer.IMPORT_SAFE_CORE,
-        allowed_addon_deps=("audio_dereverb",
+        allowed_addon_deps=("audio_dereverb", "audio_dialogue",
             "audio_commands",
             "audio_deps",
             "audio_external",

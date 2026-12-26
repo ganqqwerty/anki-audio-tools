@@ -8,6 +8,7 @@ from .dpdfnet_settings import normalize_dpdfnet_attn_limit_db
 from .editor_actions import (
     CMD_CONVERT,
     CMD_DENOISE_STANDARD,
+    CMD_DIALOGUE,
     CMD_DPDFNET,
     CMD_FASTER,
     CMD_PITCH_HUM,
@@ -26,6 +27,14 @@ from .editor_edit_history import UndoEntry
 from .editor_region_delete_request import RegionDeleteRequest
 from .i18n import t
 
+_DENOISE_LABEL_KEYS = {
+    CMD_DENOISE_STANDARD: "settings.denoise_algorithm.standard",
+    CMD_RNNOISE: "settings.denoise_algorithm.rnnoise",
+    CMD_DPDFNET: "settings.denoise_algorithm.dpdfnet",
+    CMD_VOICE_ONLY: "settings.denoise_algorithm.voice_only",
+    CMD_DIALOGUE: "settings.denoise_algorithm.dialogue",
+}
+
 
 def original_audio_status_summary() -> str:
     """Return the status summary for an unmodified source file."""
@@ -42,7 +51,7 @@ def command_status_summary(
         settings = processing_config_for_command(payload, config).dereverb
         labels = {"nara_wpe": "NARA-WPE", "cathar": "Cathar", "localvqe": "LocalVQE"}
         return t("editor.status.operation.dereverb", {"engine": labels[settings.algorithm], "mix": round(settings.mix * 100)})
-    if _is_denoise_command(payload.command):
+    if payload.command in _DENOISE_LABEL_KEYS:
         return _denoise_status_summary(payload, config)
     return _simple_command_status_summary(payload, config)
 
@@ -83,8 +92,8 @@ def _denoise_status_summary(
     payload: EditorCommandPayload,
     config: AudioProcessingConfig,
 ) -> str:
-    algorithm = _denoise_algorithm(payload, config)
-    if algorithm == "dpdfnet":
+    label = t(_DENOISE_LABEL_KEYS[payload.command])
+    if payload.command == CMD_DPDFNET:
         level = _pause_aggressiveness_label(
             _dpdfnet_aggressiveness(
                 payload.overrides.dpdfnet_attn_limit_db
@@ -94,11 +103,11 @@ def _denoise_status_summary(
         )
         return t(
             "editor.status.operation.denoise_dpdfnet",
-            {"algorithm": _denoise_algorithm_label(algorithm), "level": level},
+            {"algorithm": label, "level": level},
         )
     return t(
         "editor.status.operation.denoise",
-        {"algorithm": _denoise_algorithm_label(algorithm)},
+        {"algorithm": label},
     )
 
 
@@ -185,35 +194,6 @@ def _volume_status_summary(command: str, config: AudioProcessingConfig) -> str:
 def _speed_status_summary(command: str, config: AudioProcessingConfig) -> str:
     key = "editor.status.operation.faster" if command == CMD_FASTER else "editor.status.operation.slower"
     return t(key, {"value": _format_speed_multiplier(config.speed_step)})
-
-
-def _is_denoise_command(command: str) -> bool:
-    return command in {
-        CMD_DENOISE_STANDARD,
-        CMD_RNNOISE,
-        CMD_DPDFNET,
-        CMD_VOICE_ONLY,
-    }
-
-
-def _denoise_algorithm(payload: EditorCommandPayload, config: AudioProcessingConfig) -> str:
-    if payload.command == CMD_RNNOISE:
-        return "rnnoise"
-    if payload.command == CMD_DPDFNET:
-        return "dpdfnet"
-    if payload.command == CMD_VOICE_ONLY:
-        return "voice_only"
-    return payload.overrides.denoise_algorithm or config.denoise_algorithm
-
-
-def _denoise_algorithm_label(algorithm: str) -> str:
-    if algorithm == "rnnoise":
-        return t("settings.denoise_algorithm.rnnoise")
-    if algorithm == "dpdfnet":
-        return t("settings.denoise_algorithm.dpdfnet")
-    if algorithm == "voice_only":
-        return t("settings.denoise_algorithm.voice_only")
-    return t("settings.denoise_algorithm.standard")
 
 
 def _dpdfnet_aggressiveness(value: float) -> str:

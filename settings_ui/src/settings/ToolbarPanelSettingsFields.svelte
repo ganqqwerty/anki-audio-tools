@@ -1,7 +1,6 @@
 <script lang="ts">
   import {
     choiceTooltip,
-    denoiseAlgorithmTooltip,
     dpdfnetAggressivenessTooltip,
     pauseAggressivenessTooltip,
     pauseDetectionAlgorithmTooltip,
@@ -22,7 +21,8 @@
   import { t } from "$lib/i18n.js";
   import PauseAdvancedParamsFields from "$lib/PauseAdvancedParamsFields.svelte";
   import UnitNumberInput from "$lib/UnitNumberInput.svelte";
-  import { DenoiseAlgorithm, PauseAggressiveness, PitchHumMode, type Config } from "$lib/types.js";
+  import { PauseAggressiveness, PitchHumMode, type Config } from "$lib/types.js";
+  import DenoiseAlgorithmField from "./DenoiseAlgorithmField.svelte";
   import type { EditorCommand } from "$lib/editor-toolbar-buttons.js";
   import HistorySettingsFields from "./HistorySettingsFields.svelte";
   import OutputFormatField from "./OutputFormatField.svelte";
@@ -118,25 +118,12 @@
     />
   {/if}
 {:else if command === "aqe:denoise-standard"}
-  <label class="settings-field">
-    <span>{t("settings.denoise_algorithm")}</span>
-    <SettingsChoiceGroup
-      ariaLabel={t("settings.denoise_algorithm")}
-      options={[
-        DenoiseAlgorithm.Standard,
-        DenoiseAlgorithm.Rnnoise,
-        DenoiseAlgorithm.Dpdfnet,
-        DenoiseAlgorithm.VoiceOnly,
-      ].map((value) => ({
-        label: t(`settings.denoise_algorithm.${value}`),
-        tooltip: choiceTooltip(t(`settings.denoise_algorithm.${value}`), denoiseAlgorithmTooltip(value)),
-        value,
-      }))}
-      testId="denoise-algorithm"
-      value={config.denoise_algorithm}
-      onSelect={(value) => (config.denoise_algorithm = value as DenoiseAlgorithm)}
-    />
-  </label>
+  <DenoiseAlgorithmField
+    label={t("settings.denoise_algorithm")}
+    testId="denoise-algorithm"
+    value={config.denoise_algorithm}
+    onSelect={(value) => (config.denoise_algorithm = value)}
+  />
   <label class="settings-field">
     <span>{t("settings.dpdfnet_attn_limit_db")}</span>
     <SettingsChoiceGroup

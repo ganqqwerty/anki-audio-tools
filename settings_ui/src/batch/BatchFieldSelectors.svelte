@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NormalizationFields from "./NormalizationFields.svelte";
   import FieldTooltipTarget from "$lib/FieldTooltipTarget.svelte";
   import { t } from "$lib/i18n.js";
   import { BatchParameterKind } from "$lib/types.js";
@@ -44,24 +45,28 @@
   </label>
 {/if}
 
-<label>
-  <span>{t("batch.source_field")}</span>
-  <span class="batch-field-help">{t("batch.source_field.help")}</span>
-  <FieldTooltipTarget block content={t("batch.source_field.help")} {disabledReason}>
-    <select
-      aria-label={t("batch.source_field")}
-      bind:value={form.sourceField}
-      data-testid="batch-source-field"
-      disabled={disabled}
-    >
-      {#each state.field_groups as group}
-        {#each group.fields as field}
-          <option value={field}>{group.notetype_name} / {field}</option>
+{#if selected?.operation === "normalize_volume"}
+  <NormalizationFields {state} bind:form {disabled} />
+{:else}
+  <label>
+    <span>{t("batch.source_field")}</span>
+    <span class="batch-field-help">{t("batch.source_field.help")}</span>
+    <FieldTooltipTarget block content={t("batch.source_field.help")} {disabledReason}>
+      <select
+        aria-label={t("batch.source_field")}
+        bind:value={form.sourceField}
+        data-testid="batch-source-field"
+        disabled={disabled}
+      >
+        {#each state.field_groups as group}
+          {#each group.fields as field}
+            <option value={field}>{group.notetype_name} / {field}</option>
+          {/each}
         {/each}
-      {/each}
-    </select>
-  </FieldTooltipTarget>
-</label>
+      </select>
+    </FieldTooltipTarget>
+  </label>
+{/if}
 
 {#if selected?.requires_target_field}
   <label>

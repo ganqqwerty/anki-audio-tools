@@ -92,6 +92,7 @@ def test_browser_batch_adapter_uses_shared_registry_and_executor() -> None:
             "batch_operations_helpers",
             "diagnostics_runtime",
             "error_codes",
+            "errors",
             "permission_guidance",
             "sound_refs",
         }

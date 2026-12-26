@@ -188,7 +188,11 @@ def _open_stress_editor(anki_mw, ffmpeg_config, scenario: TransformStressScenari
         output_format="mp3",
         pause_aggressiveness="normal",
         repeat_playback_by_default=False,
+        # The VBR conversion of a sine wave is already about 32 kbps.
+        # Use a lower cap so Smaller must write a new file during this stress test.
         size_reduction_mode="normal",
+        size_reduction_bitrate_kbps=16,
+        size_reduction_sample_rate_hz=16000,
     )
     editor, parent = _open_editor(anki_mw, note)
     try:

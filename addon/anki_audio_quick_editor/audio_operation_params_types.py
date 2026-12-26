@@ -8,7 +8,7 @@ MIN_VOLUME_STEP_DB = 1.0
 MAX_VOLUME_STEP_DB = 40.0
 MIN_SPEED_STEP = 1.01
 MAX_SPEED_STEP = 5.0
-DENOISE_ALGORITHMS = frozenset({"standard", "rnnoise", "dpdfnet", "voice_only"})
+DENOISE_ALGORITHMS = frozenset({"standard", "rnnoise", "dpdfnet", "voice_only", "dialogue"})
 
 
 @dataclass(frozen=True)

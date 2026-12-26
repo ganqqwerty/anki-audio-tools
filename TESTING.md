@@ -175,9 +175,18 @@ Test files are named by subsystem. To find tests for a given area:
 Pause removal has focused unit tests because it combines detector-specific commands with shared timeline planning:
 
 - `tests/test_audio_operation_params.py` verifies preset values, active operation-local overrides, clamping, and config immutability.
-- `tests/test_audio_pipeline.py` verifies interval invariants: `min_silence_seconds` is the minimum removable duration, `min_speech_seconds` merges only too-short speech islands, generated keep segments are non-negative/non-overlapping/in bounds, empty detections leave the render plan unchanged, and full-clip pause detection keeps a minimal valid segment.
+- `tests/test_audio_pipeline.py` verifies interval invariants: `min_silence_seconds` is the minimum removable duration, `min_speech_seconds` merges only too-short speech islands, generated keep segments are non-negative/non-overlapping/in bounds, empty detections leave the render plan unchanged, and full-clip pause detection stops the render.
 - `tests/test_audio_pause_pipeline.py` verifies both algorithms render final audio from `working_original`, optional DPDFNet preprocessing changes detector input only, Silencedetect receives threshold/min-silence and post-processes min-speech, Silero receives threshold/min-silence/min-speech and inverts speech intervals at clip boundaries, output timelines contain only cut/keep segments with no sped-up pauses, and manifests record algorithm, active params, preprocessing, detected intervals, removed intervals, timeline, and output.
 - `settings_ui/tests/` verifies Settings, inline editor quick settings, and Browser Bulk keep Advanced Params collapsed by default, preserve algorithm-specific values across detector switches, apply preset clicks to active params, and include manual advanced edits in editor/Bulk command payloads.
+
+## Audio quality checks
+
+- `tests/test_audio_cut_quality.py` checks the actual PCM at manual and automatic joins, protects silent and quiet input, and checks cut duration. `tests/test_batch_pause_guard.py` checks that the Browser and triggers skip those clips without writing media. It also checks malformed Silero output.
+- `tests/test_audio_bandit.py` checks model verification, caching, timing and long-clip joins. `tests/test_audio_dialogue.py` checks encoding, output levels and cleanup. `tests/test_dialogue_routes.py` covers editor, batch, preset and trigger behavior.
+- `e2e/test_dialogue_workflow.py` runs the real Bandit model on a German speech clip mixed with a tone. It checks the result against the clean source, verifies Undo and Redo, and checks that a silent result leaves the note unchanged. Run `python3 scripts/dev.py runtime-install` to provision the model before testing.
+- `tests/test_audio_denoise_alignment.py` checks speech timing, energy at word endings, sample counts, and the output codec and bitrate.
+- `tests/test_audio_preset_encoding.py` checks temporary WAV files, the final MP3, decoded peaks, loudness and cleanup. `tests/test_config_migration_normalization_preset.py` checks the upgrade against custom presets.
+- `e2e/test_processing_format_regressions.py` checks the editor's saved MP3 after a multi-step preset. Browser coverage runs the factory preset on real speech.
 
 ## Mutation Testing
 
@@ -289,7 +298,7 @@ The Svelte UI is covered in `settings_ui/tests/`. Real Browser selection,
 dialog, decoded output, race, and close cleanup paths live in
 `e2e/test_browser_batch_workflow.py` and
 `e2e/test_browser_batch_race_workflow.py`. Decoded semantic coverage for
-convert, speed, volume, denoise, pause removal, size reduction, graph, and
+convert, speed, volume, multi-field loudness normalization, denoise, pause removal, size reduction, graph, and
 preset workflows lives in `e2e/test_browser_batch_operations_workflow.py`;
 multi-note partial failure, missing media, multi-field isolation, and
 barrier-driven cancellation remain in `e2e/test_browser_batch_workflow.py`.

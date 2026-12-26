@@ -342,7 +342,7 @@
     },
     "denoise_algorithm": {
       "type": "string",
-      "enum": ["standard", "rnnoise", "dpdfnet", "voice_only"]
+      "enum": ["standard", "rnnoise", "dpdfnet", "voice_only", "dialogue"]
     },
     "pitch_hum_mode": {
       "type": "string",
@@ -395,7 +395,8 @@
             "slower",
             "faster",
             "volume_down",
-            "volume_up"
+            "volume_up",
+            "normalize_volume"
           ]
         },
         "parameters": { "$ref": "#/definitions/AudioProcessingPresetParameters" }
@@ -441,7 +442,7 @@
         },
         "denoise_algorithm": {
           "type": "string",
-          "enum": ["standard", "rnnoise", "dpdfnet", "voice_only"]
+          "enum": ["standard", "rnnoise", "dpdfnet", "voice_only", "dialogue"]
         },
         "dpdfnet_attn_limit_db": {
           "type": "number",
@@ -658,7 +659,7 @@
         },
         "denoise_algorithm": {
           "type": "string",
-          "enum": ["standard", "rnnoise", "dpdfnet", "voice_only"]
+          "enum": ["standard", "rnnoise", "dpdfnet", "voice_only", "dialogue"]
         },
         "dpdfnet_attn_limit_db": {
           "type": "number",
