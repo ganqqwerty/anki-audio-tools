@@ -124,7 +124,7 @@ add-on-local `user_files/python_vendor/<platform>/` cache, then verifying Graph
 and Pitch Hum run without the ffmpeg/PCM fallback warning.
 
 ## Similar projects
-
+* [Linux version](https://github.com/blad-dev/snappy-audio-editor) inspired by this project, developed independently. 
 * [Onsei by Didier Marin](https://hub.2i2c.mybinder.org/user/itsupera-onsei-79jviu4s/voila/render/work/notebook.ipynb?token=s5dTPB1fQbux8BehMRju2g#:~:text=Onsei%3A%20Japanese%20pitch%20accent%20practice%20tool) works nicely on the web, he also has an anki plugin for comparing pitch
 * [kotu.io by kezi](kotu.io) with [backup of its early version](https://kuuuube.github.io/minimal-pairs/) by kuuube - an amazing set of learning tools, inlcuding the famous minimal pairs trainer
 * [migaku's pitch trainer](https://pitch-demo.migaku.io/)
